@@ -19,7 +19,7 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
 
 <h3>green</h3>
 <ul class="pb-swatches">
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d8f0db</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d2e1d4</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-200)"></div><span class="gg-type-small">green-200 <code>#4ff062</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-300)"></div><span class="gg-type-small">green-300 <code>#2d6431</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-400)"></div><span class="gg-type-small">green-400 <code>#132516</code></span></li>
@@ -56,11 +56,11 @@ D-030. Text needs 4.5:1 on its surface; an action needs 3:1 against the surface 
 | Text or action | On | Contrast | Needs |
 |---|---|---|---|
 | `text.default` | `surface.default` | 15.13:1 | 4.5:1 |
-| `text.default` | `surface.tint` | 14.43:1 | 4.5:1 |
+| `text.default` | `surface.tint` | 12.81:1 | 4.5:1 |
 | `text.muted` | `surface.default` | 6.09:1 | 4.5:1 |
-| `text.muted` | `surface.tint` | 5.80:1 | 4.5:1 |
+| `text.muted` | `surface.tint` | 5.16:1 | 4.5:1 |
 | `text.link` | `surface.default` | 6.13:1 | 4.5:1 |
-| `text.link` | `surface.tint` | 5.84:1 | 4.5:1 |
+| `text.link` | `surface.tint` | 5.19:1 | 4.5:1 |
 | `text.inverse` | `surface.inverse` | 14.00:1 | 4.5:1 |
 | `action.on-default` | `action.default` | 6.13:1 | 4.5:1 |
 | `action.on-bright` | `action.bright` | 11.58:1 | 4.5:1 |
