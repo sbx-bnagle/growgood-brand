@@ -19,34 +19,34 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
 
 <h3>green</h3>
 <ul class="pb-swatches">
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#dee6df</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d8f0db</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-200)"></div><span class="gg-type-small">green-200 <code>#4ff062</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-300)"></div><span class="gg-type-small">green-300 <code>#2d6431</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-400)"></div><span class="gg-type-small">green-400 <code>#323431</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-400)"></div><span class="gg-type-small">green-400 <code>#132516</code></span></li>
 </ul>
 
 <h3>red</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-100)"></div><span class="gg-type-small">red-100 <code>#ffe0db</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-200)"></div><span class="gg-type-small">red-200 <code>#e0513e</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-300)"></div><span class="gg-type-small">red-300 <code>#a93426</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-400)"></div><span class="gg-type-small">red-400 <code>#45231d</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-200)"></div><span class="gg-type-small">red-200 <code>#ff4130</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-300)"></div><span class="gg-type-small">red-300 <code>#a93022</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-400)"></div><span class="gg-type-small">red-400 <code>#420a00</code></span></li>
 </ul>
 
 <h3>gold</h3>
 <ul class="pb-swatches">
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-100)"></div><span class="gg-type-small">gold-100 <code>#ece7cf</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-200)"></div><span class="gg-type-small">gold-200 <code>#ccb528</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-300)"></div><span class="gg-type-small">gold-300 <code>#705c00</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-400)"></div><span class="gg-type-small">gold-400 <code>#332e12</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-100)"></div><span class="gg-type-small">gold-100 <code>#ffffc4</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-200)"></div><span class="gg-type-small">gold-200 <code>#f9ea28</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-300)"></div><span class="gg-type-small">gold-300 <code>#70572f</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-400)"></div><span class="gg-type-small">gold-400 <code>#311e12</code></span></li>
 </ul>
 
 <h3>purple</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-100)"></div><span class="gg-type-small">purple-100 <code>#e7e6f9</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-200)"></div><span class="gg-type-small">purple-200 <code>#947cff</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-300)"></div><span class="gg-type-small">purple-300 <code>#504867</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-400)"></div><span class="gg-type-small">purple-400 <code>#352f47</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-200)"></div><span class="gg-type-small">purple-200 <code>#9c7dff</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-300)"></div><span class="gg-type-small">purple-300 <code>#5d4e82</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-400)"></div><span class="gg-type-small">purple-400 <code>#2f193d</code></span></li>
 </ul>
 
 ## Color roles and contrast
@@ -56,20 +56,20 @@ D-030. Text needs 4.5:1 on its surface; an action needs 3:1 against the surface 
 | Text or action | On | Contrast | Needs |
 |---|---|---|---|
 | `text.default` | `surface.default` | 15.13:1 | 4.5:1 |
-| `text.default` | `surface.tint` | 13.67:1 | 4.5:1 |
+| `text.default` | `surface.tint` | 14.43:1 | 4.5:1 |
 | `text.muted` | `surface.default` | 6.09:1 | 4.5:1 |
-| `text.muted` | `surface.tint` | 5.50:1 | 4.5:1 |
+| `text.muted` | `surface.tint` | 5.80:1 | 4.5:1 |
 | `text.link` | `surface.default` | 6.13:1 | 4.5:1 |
-| `text.link` | `surface.tint` | 5.54:1 | 4.5:1 |
-| `text.inverse` | `surface.inverse` | 10.92:1 | 4.5:1 |
+| `text.link` | `surface.tint` | 5.84:1 | 4.5:1 |
+| `text.inverse` | `surface.inverse` | 14.00:1 | 4.5:1 |
 | `action.on-default` | `action.default` | 6.13:1 | 4.5:1 |
 | `action.on-bright` | `action.bright` | 11.58:1 | 4.5:1 |
-| `action.bright` | `surface.inverse` | 8.36:1 | 3:1 |
+| `action.bright` | `surface.inverse` | 10.72:1 | 3:1 |
 | `action.default` | `surface.default` | 6.13:1 | 3:1 |
 | `text.inverse` | `accent.green` | 6.13:1 | 4.5:1 |
-| `text.inverse` | `accent.red` | 5.69:1 | 4.5:1 |
-| `text.inverse` | `accent.gold` | 5.67:1 | 4.5:1 |
-| `text.inverse` | `accent.purple` | 7.41:1 | 4.5:1 |
+| `text.inverse` | `accent.red` | 5.83:1 | 4.5:1 |
+| `text.inverse` | `accent.gold` | 5.90:1 | 4.5:1 |
+| `text.inverse` | `accent.purple` | 6.34:1 | 4.5:1 |
 
 ## Type
 
