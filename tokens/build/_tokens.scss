@@ -3,25 +3,25 @@ $gg-color-neutral-100: #f0efeb;
 $gg-color-neutral-200: #dadbd9;
 $gg-color-neutral-300: #575a55;
 $gg-color-neutral-400: #1a1a1a;
-$gg-color-green-100: #dee6df;
+$gg-color-green-100: #d8f0db;
 $gg-color-green-200: #4ff062;
 $gg-color-green-300: #2d6431;
-$gg-color-green-400: #323431;
+$gg-color-green-400: #132516;
 $gg-color-red-100: #ffe0db;
-$gg-color-red-200: #e0513e;
-$gg-color-red-300: #a93426;
-$gg-color-red-400: #45231d;
-$gg-color-gold-100: #ece7cf;
-$gg-color-gold-200: #ccb528;
-$gg-color-gold-300: #705c00;
-$gg-color-gold-400: #332e12;
+$gg-color-red-200: #ff4130;
+$gg-color-red-300: #a93022;
+$gg-color-red-400: #420a00;
+$gg-color-gold-100: #ffffc4;
+$gg-color-gold-200: #f9ea28;
+$gg-color-gold-300: #70572f;
+$gg-color-gold-400: #311e12;
 $gg-color-purple-100: #e7e6f9;
-$gg-color-purple-200: #947cff;
-$gg-color-purple-300: #504867;
-$gg-color-purple-400: #352f47;
+$gg-color-purple-200: #9c7dff;
+$gg-color-purple-300: #5d4e82;
+$gg-color-purple-400: #2f193d;
 $gg-role-surface-default: #f0efeb;
-$gg-role-surface-tint: #dee6df;
-$gg-role-surface-inverse: #323431;
+$gg-role-surface-tint: #d8f0db;
+$gg-role-surface-inverse: #132516;
 $gg-role-text-default: #1a1a1a;
 $gg-role-text-muted: #575a55;
 $gg-role-text-inverse: #f0efeb;
@@ -32,9 +32,9 @@ $gg-role-action-on-default: #f0efeb;
 $gg-role-action-bright: #4ff062;
 $gg-role-action-on-bright: #1a1a1a;
 $gg-role-accent-green: #2d6431;
-$gg-role-accent-red: #a93426;
-$gg-role-accent-gold: #705c00;
-$gg-role-accent-purple: #504867;
+$gg-role-accent-red: #a93022;
+$gg-role-accent-gold: #70572f;
+$gg-role-accent-purple: #5d4e82;
 $gg-font-family-sans: 'Alegreya Sans', 'Gill Sans', 'Trebuchet MS', sans-serif;
 $gg-font-weight-regular: 400;
 $gg-font-weight-bold: 700;
@@ -114,10 +114,10 @@ $gg-grid-selected-maxWidth: 2100px;
 
 $gg-colors: (
   neutral: (100: #f0efeb, 200: #dadbd9, 300: #575a55, 400: #1a1a1a),
-  green: (100: #dee6df, 200: #4ff062, 300: #2d6431, 400: #323431),
-  red: (100: #ffe0db, 200: #e0513e, 300: #a93426, 400: #45231d),
-  gold: (100: #ece7cf, 200: #ccb528, 300: #705c00, 400: #332e12),
-  purple: (100: #e7e6f9, 200: #947cff, 300: #504867, 400: #352f47)
+  green: (100: #d8f0db, 200: #4ff062, 300: #2d6431, 400: #132516),
+  red: (100: #ffe0db, 200: #ff4130, 300: #a93022, 400: #420a00),
+  gold: (100: #ffffc4, 200: #f9ea28, 300: #70572f, 400: #311e12),
+  purple: (100: #e7e6f9, 200: #9c7dff, 300: #5d4e82, 400: #2f193d)
 );
 
 $gg-type: (
