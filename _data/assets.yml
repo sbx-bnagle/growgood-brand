@@ -308,19 +308,6 @@ items:
     alt: Leah Fagan sitting on the edge of a raised planting bed of violets, with a garden arch behind her
     credit: ""
     rights: owned
-  - id: A-0022
-    url: /assets/library/A-0022-ggg-logo-fpo.svg
-    type: logo
-    style: primary
-    subjects:
-      - wordmark
-    season: any
-    orientation: square
-    width: 723
-    height: 723
-    alt: Grow Good Gardens
-    credit: ""
-    rights: owned
   - id: A-0023
     url: /assets/library/A-0023-spot-aster.svg
     type: spot
@@ -936,19 +923,6 @@ items:
     credit: ""
     rights: owned
 logos:
-  - id: A-0022
-    url: /assets/library/A-0022-ggg-logo-fpo.svg
-    type: logo
-    style: primary
-    subjects:
-      - wordmark
-    season: any
-    orientation: square
-    width: 723
-    height: 723
-    alt: Grow Good Gardens
-    credit: ""
-    rights: owned
   - id: A-0032
     url: /assets/library/A-0032-primary.svg
     type: logo
