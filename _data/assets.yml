@@ -321,6 +321,620 @@ items:
     alt: Grow Good Gardens
     credit: ""
     rights: owned
+  - id: A-0023
+    url: /assets/library/A-0023-spot-aster.svg
+    type: spot
+    style: spot
+    subjects:
+      - aster
+      - flower
+      - native plant
+    season: fall
+    orientation: square
+    width: 609
+    height: 621
+    alt: Hand-drawn aster in black ink
+    credit: ""
+    rights: owned
+  - id: A-0024
+    url: /assets/library/A-0024-spot-bird.svg
+    type: spot
+    style: spot
+    subjects:
+      - bird
+      - wildlife
+    season: spring
+    orientation: landscape
+    width: 735
+    height: 655
+    alt: Hand-drawn long-billed bird with a fanned tail
+    credit: ""
+    rights: owned
+  - id: A-0026
+    url: /assets/library/A-0026-spot-glove.svg
+    type: spot
+    style: spot
+    subjects:
+      - gardening glove
+      - tools
+    season: any
+    orientation: portrait
+    width: 433
+    height: 642
+    alt: Hand-drawn gardening glove
+    credit: ""
+    rights: owned
+  - id: A-0027
+    url: /assets/library/A-0027-spot-oak.svg
+    type: spot
+    style: spot
+    subjects:
+      - oak leaf
+      - tree
+    season: fall
+    orientation: portrait
+    width: 528
+    height: 663
+    alt: Hand-drawn oak leaf
+    credit: ""
+    rights: owned
+  - id: A-0028
+    url: /assets/library/A-0028-spot-pruner.svg
+    type: spot
+    style: spot
+    subjects:
+      - pruning shears
+      - tools
+    season: any
+    orientation: square
+    width: 540
+    height: 587
+    alt: Hand-drawn pair of pruning shears
+    credit: ""
+    rights: owned
+  - id: A-0029
+    url: /assets/library/A-0029-spot-rabbit.svg
+    type: spot
+    style: spot
+    subjects:
+      - rabbit
+      - wildlife
+    season: spring
+    orientation: square
+    width: 665
+    height: 671
+    alt: Hand-drawn rabbit sitting
+    credit: ""
+    rights: owned
+  - id: A-0030
+    url: /assets/library/A-0030-spot-watercan.svg
+    type: spot
+    style: spot
+    subjects:
+      - watering can
+      - watering
+      - tools
+    season: summer
+    orientation: landscape
+    width: 649
+    height: 568
+    alt: Hand-drawn watering can
+    credit: ""
+    rights: owned
+  - id: A-0031
+    url: /assets/library/A-0031-spot-worm.svg
+    type: spot
+    style: spot
+    subjects:
+      - worm
+      - soil
+    season: any
+    orientation: square
+    width: 724
+    height: 659
+    alt: Hand-drawn striped worm
+    credit: ""
+    rights: owned
+  - id: A-0032
+    url: /assets/library/A-0032-primary.svg
+    type: logo
+    style: primary
+    subjects:
+      - wordmark
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0033
+    url: /assets/library/A-0033-primary-aster.svg
+    type: logo
+    style: primary__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0034
+    url: /assets/library/A-0034-primary-bird.svg
+    type: logo
+    style: primary__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0036
+    url: /assets/library/A-0036-primary-glove.svg
+    type: logo
+    style: primary__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0037
+    url: /assets/library/A-0037-primary-oak.svg
+    type: logo
+    style: primary__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0038
+    url: /assets/library/A-0038-primary-pruner.svg
+    type: logo
+    style: primary__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0039
+    url: /assets/library/A-0039-primary-rabbit.svg
+    type: logo
+    style: primary__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0040
+    url: /assets/library/A-0040-primary-watercan.svg
+    type: logo
+    style: primary__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0041
+    url: /assets/library/A-0041-primary-worm.svg
+    type: logo
+    style: primary__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0042
+    url: /assets/library/A-0042-hor-1.svg
+    type: logo
+    style: hor-1
+    subjects:
+      - wordmark
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 262
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0043
+    url: /assets/library/A-0043-hor-1-aster.svg
+    type: logo
+    style: hor-1__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 269
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0044
+    url: /assets/library/A-0044-hor-1-bird.svg
+    type: logo
+    style: hor-1__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 336
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0046
+    url: /assets/library/A-0046-hor-1-glove.svg
+    type: logo
+    style: hor-1__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 328
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0047
+    url: /assets/library/A-0047-hor-1-oak.svg
+    type: logo
+    style: hor-1__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 347
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0048
+    url: /assets/library/A-0048-hor-1-pruner.svg
+    type: logo
+    style: hor-1__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 357
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0049
+    url: /assets/library/A-0049-hor-1-rabbit.svg
+    type: logo
+    style: hor-1__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 338
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0050
+    url: /assets/library/A-0050-hor-1-watercan.svg
+    type: logo
+    style: hor-1__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 293
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0051
+    url: /assets/library/A-0051-hor-1-worm.svg
+    type: logo
+    style: hor-1__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 314
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0052
+    url: /assets/library/A-0052-hor-2.svg
+    type: logo
+    style: hor-2
+    subjects:
+      - wordmark
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 551
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0053
+    url: /assets/library/A-0053-hor-2-aster.svg
+    type: logo
+    style: hor-2__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 559
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0054
+    url: /assets/library/A-0054-hor-2-bird.svg
+    type: logo
+    style: hor-2__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 618
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0056
+    url: /assets/library/A-0056-hor-2-glove.svg
+    type: logo
+    style: hor-2__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 575
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0057
+    url: /assets/library/A-0057-hor-2-oak.svg
+    type: logo
+    style: hor-2__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: landscape
+    width: 1785
+    height: 623
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0058
+    url: /assets/library/A-0058-hor-2-pruner.svg
+    type: logo
+    style: hor-2__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: landscape
+    width: 1787
+    height: 615
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0059
+    url: /assets/library/A-0059-hor-2-rabbit.svg
+    type: logo
+    style: hor-2__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 601
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0060
+    url: /assets/library/A-0060-hor-2-watercan.svg
+    type: logo
+    style: hor-2__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 576
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0061
+    url: /assets/library/A-0061-hor-2-worm.svg
+    type: logo
+    style: hor-2__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 594
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0062
+    url: /assets/library/A-0062-tri.svg
+    type: logo
+    style: tri
+    subjects:
+      - wordmark
+    season: any
+    orientation: square
+    width: 590
+    height: 615
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0063
+    url: /assets/library/A-0063-tri-aster.svg
+    type: logo
+    style: tri__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: square
+    width: 649
+    height: 636
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0064
+    url: /assets/library/A-0064-tri-bird.svg
+    type: logo
+    style: tri__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: square
+    width: 590
+    height: 639
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0066
+    url: /assets/library/A-0066-tri-glove.svg
+    type: logo
+    style: tri__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: square
+    width: 614
+    height: 631
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0067
+    url: /assets/library/A-0067-tri-oak.svg
+    type: logo
+    style: tri__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: square
+    width: 593
+    height: 649
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0068
+    url: /assets/library/A-0068-tri-pruner.svg
+    type: logo
+    style: tri__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: square
+    width: 590
+    height: 615
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0069
+    url: /assets/library/A-0069-tri-rabbit.svg
+    type: logo
+    style: tri__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: square
+    width: 637
+    height: 631
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0070
+    url: /assets/library/A-0070-tri-watercan.svg
+    type: logo
+    style: tri__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: square
+    width: 593
+    height: 631
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0071
+    url: /assets/library/A-0071-tri-worm.svg
+    type: logo
+    style: tri__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: square
+    width: 621
+    height: 642
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
 logos:
   - id: A-0022
     url: /assets/library/A-0022-ggg-logo-fpo.svg
@@ -332,6 +946,506 @@ logos:
     orientation: square
     width: 723
     height: 723
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0032
+    url: /assets/library/A-0032-primary.svg
+    type: logo
+    style: primary
+    subjects:
+      - wordmark
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0033
+    url: /assets/library/A-0033-primary-aster.svg
+    type: logo
+    style: primary__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0034
+    url: /assets/library/A-0034-primary-bird.svg
+    type: logo
+    style: primary__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0036
+    url: /assets/library/A-0036-primary-glove.svg
+    type: logo
+    style: primary__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0037
+    url: /assets/library/A-0037-primary-oak.svg
+    type: logo
+    style: primary__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0038
+    url: /assets/library/A-0038-primary-pruner.svg
+    type: logo
+    style: primary__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0039
+    url: /assets/library/A-0039-primary-rabbit.svg
+    type: logo
+    style: primary__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0040
+    url: /assets/library/A-0040-primary-watercan.svg
+    type: logo
+    style: primary__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0041
+    url: /assets/library/A-0041-primary-worm.svg
+    type: logo
+    style: primary__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0042
+    url: /assets/library/A-0042-hor-1.svg
+    type: logo
+    style: hor-1
+    subjects:
+      - wordmark
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 262
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0043
+    url: /assets/library/A-0043-hor-1-aster.svg
+    type: logo
+    style: hor-1__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 269
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0044
+    url: /assets/library/A-0044-hor-1-bird.svg
+    type: logo
+    style: hor-1__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 336
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0046
+    url: /assets/library/A-0046-hor-1-glove.svg
+    type: logo
+    style: hor-1__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 328
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0047
+    url: /assets/library/A-0047-hor-1-oak.svg
+    type: logo
+    style: hor-1__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 347
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0048
+    url: /assets/library/A-0048-hor-1-pruner.svg
+    type: logo
+    style: hor-1__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 357
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0049
+    url: /assets/library/A-0049-hor-1-rabbit.svg
+    type: logo
+    style: hor-1__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 338
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0050
+    url: /assets/library/A-0050-hor-1-watercan.svg
+    type: logo
+    style: hor-1__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 293
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0051
+    url: /assets/library/A-0051-hor-1-worm.svg
+    type: logo
+    style: hor-1__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 314
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0052
+    url: /assets/library/A-0052-hor-2.svg
+    type: logo
+    style: hor-2
+    subjects:
+      - wordmark
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 551
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0053
+    url: /assets/library/A-0053-hor-2-aster.svg
+    type: logo
+    style: hor-2__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 559
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0054
+    url: /assets/library/A-0054-hor-2-bird.svg
+    type: logo
+    style: hor-2__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 618
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0056
+    url: /assets/library/A-0056-hor-2-glove.svg
+    type: logo
+    style: hor-2__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 575
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0057
+    url: /assets/library/A-0057-hor-2-oak.svg
+    type: logo
+    style: hor-2__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: landscape
+    width: 1785
+    height: 623
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0058
+    url: /assets/library/A-0058-hor-2-pruner.svg
+    type: logo
+    style: hor-2__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: landscape
+    width: 1787
+    height: 615
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0059
+    url: /assets/library/A-0059-hor-2-rabbit.svg
+    type: logo
+    style: hor-2__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 601
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0060
+    url: /assets/library/A-0060-hor-2-watercan.svg
+    type: logo
+    style: hor-2__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 576
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0061
+    url: /assets/library/A-0061-hor-2-worm.svg
+    type: logo
+    style: hor-2__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: landscape
+    width: 1792
+    height: 594
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0062
+    url: /assets/library/A-0062-tri.svg
+    type: logo
+    style: tri
+    subjects:
+      - wordmark
+    season: any
+    orientation: square
+    width: 590
+    height: 615
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0063
+    url: /assets/library/A-0063-tri-aster.svg
+    type: logo
+    style: tri__aster
+    subjects:
+      - wordmark
+      - aster
+    season: any
+    orientation: square
+    width: 649
+    height: 636
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0064
+    url: /assets/library/A-0064-tri-bird.svg
+    type: logo
+    style: tri__bird
+    subjects:
+      - wordmark
+      - bird
+    season: any
+    orientation: square
+    width: 590
+    height: 639
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0066
+    url: /assets/library/A-0066-tri-glove.svg
+    type: logo
+    style: tri__glove
+    subjects:
+      - wordmark
+      - glove
+    season: any
+    orientation: square
+    width: 614
+    height: 631
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0067
+    url: /assets/library/A-0067-tri-oak.svg
+    type: logo
+    style: tri__oak
+    subjects:
+      - wordmark
+      - oak
+    season: any
+    orientation: square
+    width: 593
+    height: 649
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0068
+    url: /assets/library/A-0068-tri-pruner.svg
+    type: logo
+    style: tri__pruner
+    subjects:
+      - wordmark
+      - pruner
+    season: any
+    orientation: square
+    width: 590
+    height: 615
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0069
+    url: /assets/library/A-0069-tri-rabbit.svg
+    type: logo
+    style: tri__rabbit
+    subjects:
+      - wordmark
+      - rabbit
+    season: any
+    orientation: square
+    width: 637
+    height: 631
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0070
+    url: /assets/library/A-0070-tri-watercan.svg
+    type: logo
+    style: tri__watercan
+    subjects:
+      - wordmark
+      - watercan
+    season: any
+    orientation: square
+    width: 593
+    height: 631
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0071
+    url: /assets/library/A-0071-tri-worm.svg
+    type: logo
+    style: tri__worm
+    subjects:
+      - wordmark
+      - worm
+    season: any
+    orientation: square
+    width: 621
+    height: 642
     alt: Grow Good Gardens
     credit: ""
     rights: owned
