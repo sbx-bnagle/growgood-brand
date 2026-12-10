@@ -69,9 +69,10 @@ export function imageSize(buf) {
   if (svg) {
     const attr = (n) => { const m = svg[0].match(new RegExp(`\\b${n}\\s*=\\s*["']([\\d.]+)(px)?["']`, 'i')); return m ? Math.round(Number(m[1])) : null; };
     const w = attr('width'); const h = attr('height');
-    if (w && h) return { width: w, height: h };
+    // An SVG is drawn at any size, so its numbers give shape, not resolution (D-061).
+    if (w && h) return { width: w, height: h, vector: true };
     const vb = svg[0].match(/viewBox\s*=\s*["'][\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)["']/i);
-    if (vb) return { width: Math.round(Number(vb[1])), height: Math.round(Number(vb[2])) };
+    if (vb) return { width: Math.round(Number(vb[1])), height: Math.round(Number(vb[2])), vector: true };
   }
   return null;
 }
@@ -82,9 +83,10 @@ export const orientation = ({ width, height }) => {
 };
 
 // Problems that keep a measured file out of the library: unreadable, or bigger than web size.
+// The pixel limit is for bitmaps; an SVG has no pixels, so only its file size counts (D-061).
 export function sizeProblem(size, bytes) {
   if (!size) return 'its size cannot be read';
-  if (Math.max(size.width, size.height) > LIMITS.edge) return `it is ${size.width}×${size.height}px; the longest edge may be ${LIMITS.edge}px`;
+  if (!size.vector && Math.max(size.width, size.height) > LIMITS.edge) return `it is ${size.width}×${size.height}px; the longest edge may be ${LIMITS.edge}px`;
   if (bytes > LIMITS.bytes) return `it is ${(bytes / 1e6).toFixed(1)}MB; the limit is ${LIMITS.bytes / 1e6}MB`;
   return null;
 }
