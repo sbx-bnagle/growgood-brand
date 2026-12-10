@@ -50,8 +50,8 @@ test('sizes are read from PNG, GIF, JPEG, WebP and SVG headers', () => {
   assert.deepEqual(imageSize(gif(365, 238)), { width: 365, height: 238 });
   assert.deepEqual(imageSize(jpeg(1600, 781)), { width: 1600, height: 781 });
   assert.deepEqual(imageSize(webp(1200, 900)), { width: 1200, height: 900 });
-  assert.deepEqual(imageSize(Buffer.from('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="320px" height="80">')), { width: 320, height: 80 });
-  assert.deepEqual(imageSize(Buffer.from('<svg viewBox="0 0 512.5 128" xmlns="http://www.w3.org/2000/svg">')), { width: 513, height: 128 });
+  assert.deepEqual(imageSize(Buffer.from('<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="320px" height="80">')), { width: 320, height: 80, vector: true });
+  assert.deepEqual(imageSize(Buffer.from('<svg viewBox="0 0 512.5 128" xmlns="http://www.w3.org/2000/svg">')), { width: 513, height: 128, vector: true });
   assert.equal(imageSize(Buffer.from('not an image')), null);
 });
 
@@ -60,6 +60,11 @@ test('files past web size are kept out', () => {
   assert.match(sizeProblem({ width: 3000, height: 2000 }, 1_000_000), /longest edge may be 2400px/);
   assert.match(sizeProblem({ width: 800, height: 600 }, 2_500_000), /2.5MB/);
   assert.match(sizeProblem(null, 10), /cannot be read/);
+  // An SVG has no pixels: a wide logo is still web size, but the 2MB limit holds (D-061).
+  const wide = imageSize(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="3164.09" height="262.3" viewBox="0 0 3164.09 262.3"></svg>'));
+  assert.deepEqual(wide, { width: 3164, height: 262, vector: true });
+  assert.equal(sizeProblem(wide, 900_000), null);
+  assert.match(sizeProblem(wide, 2_500_000), /2.5MB/);
 });
 
 test('manifest items carry the register’s alt text and the measured size', () => {

@@ -433,3 +433,9 @@ Affects: `_data/request-formats.yml`, `request/`, `request-app/`, `tools/draft-r
 Twelve of the twenty primitives change, from Brad’s Illustrator update: green 100 and 400; red 200, 300 and 400; all four golds; purple 200, 300 and 400. The neutrals are unchanged. Every color two levels apart, in a family and across families (100 with 300, 200 with 400), reaches at least 4.5:1; the closest is red 200 on purple 400, at 4.56:1. The role pairs (D-030) pass `tokens:check`, and cream on every card color stays at 4.9:1 or more on hover. Green 400 is `surface.inverse`, so the footer and contact band turn from near-neutral to deep green. The new values reach Figma through the GG Tokens plugin’s Load tokens once this merges.
 Why: the ramp to go with the new logo system and its spot illustrations.
 Affects: `tokens/color.json`, `tokens/build/`, the theme’s token Sass, Figma variables, the site with the next release.
+
+### D-061 SVG assets are measured by file size only
+2026-12-10, made by Claude for Brad Nagle. Refines D-053. Replace this entry to change it.
+The sync and `assets:check` keep the 2400px limit for bitmaps (JPEG, PNG, GIF, WebP) and drop it for SVG files, which have no pixels: their width and height give shape, not resolution. The 2MB file limit still applies to every file.
+Why: the new logos are SVG, and the one-line wordmark is 3164 units wide; a pixel limit would have kept it out for no reason.
+Affects: `tools/lib/assets.mjs`, the asset sync and check.
