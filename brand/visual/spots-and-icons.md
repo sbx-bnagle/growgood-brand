@@ -4,13 +4,13 @@ title: Spots and icons
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.1.0
-last_reviewed: 2026-11-16
+version: 0.2.0
+last_reviewed: 2026-12-11
 lane: mixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: SPOT
 depends_on: [visual.imagery, asset-library]
-decisions: [D-024, D-053]
+decisions: [D-024, D-053, D-063]
 ---
 
 # Spots and icons
@@ -23,8 +23,8 @@ Spots are the small hand-drawn illustrations, black line with a yellow wash, tha
 *Why:* that is how the site uses them, and it keeps them small companions to the words rather than the picture.
 *Check:* reviewer.
 
-**SPOT-002.** A spot is never the main image of a page, flyer, postcard or post.
-*Why:* spots are 365×238px; enlarged, the line loses its hand-drawn texture (IMG-004).
+**SPOT-002.** A spot may be the main image of a design, on its own or as a mask for a photograph, from its SVG file. Never stretch, crop into or redraw it, and never enlarge a bitmap spot past its file size.
+*Why:* the hand-drawn spots are vector files and keep their line at any size (D-063); the older bitmap spots are 365×238px and lose their texture when enlarged (IMG-004).
 *Check:* reviewer.
 
 **SPOT-003.** Choose the spot whose subject matches the item, from its `subjects` in the register. If none fits, leave the item without a spot rather than stretch the meaning.

@@ -4,13 +4,13 @@ title: Logo
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.1.0
-last_reviewed: 2026-11-16
+version: 0.2.0
+last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: LOGO
 depends_on: [asset-library, system.components]
-decisions: [D-025, D-037, D-053]
+decisions: [D-025, D-037, D-053, D-062, D-063]
 ---
 
 # Logo
@@ -27,13 +27,17 @@ The Grow Good wordmark, and which version goes where. The current mark is provis
 *Why:* one variant exists. More are expected for different contexts, each added as a register row, a component variant and a rule here.
 *Check:* `components:check` rejects a variant the contract does not list.
 
-**LOGO-003.** Never redraw, recolor, stretch, outline or add effects to the mark, and never set the name in type as a substitute, except as the include’s own text fallback.
-*Why:* the mark is one drawing; versions made on the spot multiply.
+**LOGO-003.** The mark is one color, set by its context: the color theme’s logo role, or the shared ink `#231f20` in black and white. Nobody picks it by hand. Never redraw, stretch, outline or add effects to the mark, and never set the name in type as a substitute, except as the include’s own text fallback.
+*Why:* a theme sets the logo color so it holds against the surface (D-062, D-063); a color picked on the spot, or a version made on the spot, multiplies.
 *Check:* reviewer.
 
 **LOGO-004.** Partner and sponsor logos come from the register’s `partner-logo` rows, at the size the partner asks for, and never larger than the Grow Good mark.
 *Why:* partners are credited, and the piece stays Grow Good’s.
 *Check:* reviewer.
+
+**LOGO-005.** A logo with a spot never appears beside the same spot, as the illustration or as an image mask. Beside a different spot, a spot mask or a collage with a spot, prefer the plain logo: suggestions weigh against the pairing, but it is allowed (D-063).
+*Why:* the same spot twice reads as a mistake; two different spots compete, but sometimes work.
+*Check:* the request drafter’s suggestions; reviewer.
 
 ## Open lane
 
