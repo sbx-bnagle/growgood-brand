@@ -6,7 +6,8 @@ Color, type, spacing and layout values, shared by the Figma file, this repo’s 
 
 | File | Holds | Decisions |
 |---|---|---|
-| `color.json` | Five color families, four levels each | D-021 |
+| `color.json` | Five color families, six levels each in three pairs; green has no 400 | D-021, D-062 |
+| `themes.json` | Draft: fifteen color themes, three per family, each role pointing at a primitive. Checked, not yet built. | D-062 |
 | `color-roles.json` | Roles (surface, text, action, accent) that point at the primitives | D-030 |
 | `type.json` | Alegreya Sans, weights, and both size sets | D-020, D-026, D-027 |
 | `space.json` | Spacing on the 4px baseline, as the site Sass has it | D-012 |
@@ -22,7 +23,7 @@ The files are DTCG JSON, two-space indented with one trailing newline. That is t
 npm run tokens:check
 ```
 
-Checks the tokens against their rules: structure and references, D-021 (contrast and order), D-030 (role pairs), TYPE-003 (4px line heights and spacing), TYPE-004 (lead matches heading 1), size order and minimum leading.
+Checks the tokens against their rules: structure and references, D-021 (contrast and order), D-062 (the middle pair and every theme’s text roles), D-030 (role pairs), TYPE-003 (4px line heights and spacing), TYPE-004 (lead matches heading 1), size order and minimum leading.
 
 ```bash
 npm run tokens:build

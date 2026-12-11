@@ -44,8 +44,8 @@ test('loading creates every variable, wires aliases and builds 18 text styles', 
 
   const v = (collection, name) => mock.variables.find((x) => x.name === name && x.variableCollectionId === mock.collections.find((c) => c.name === collection).id);
   const mode = (collection) => mock.collections.find((c) => c.name === collection).defaultModeId;
-  const green300 = v('Color', 'green/300');
-  assert.deepEqual(v('Color roles', 'text/link').valuesByMode[mode('Color roles')], { type: 'VARIABLE_ALIAS', id: green300.id });
+  const green500 = v('Color', 'green/500');
+  assert.deepEqual(v('Color roles', 'text/link').valuesByMode[mode('Color roles')], { type: 'VARIABLE_ALIAS', id: green500.id });
   assert.deepEqual(v('Type', 'type/lead/wide/size').valuesByMode[mode('Type')], { type: 'VARIABLE_ALIAS', id: v('Type', 'type/h1/wide/size').id });
   assert.equal(v('Type', 'type/display/wide/size').valuesByMode[mode('Type')], 119);
   assert.deepEqual(plain(v('Type', 'type/display/wide/size').scopes), ['FONT_SIZE']);
@@ -60,6 +60,29 @@ test('loading creates every variable, wires aliases and builds 18 text styles', 
   assert.equal(display.fontName.style, 'ExtraBold');
   assert.equal(display.fontSize, 58);
   assert.equal(display.bound.fontSize, v('Type', 'type/display/narrow/size').id);
+});
+
+test('a file with the four-level ramp is renamed first, so bindings keep their color (D-062)', async () => {
+  const mock = mockFigma();
+  const c = mock.figma.variables.createVariableCollection('Color');
+  const old = {};
+  for (const [name, hex] of [['purple/200', '#9c7dff'], ['purple/300', '#5d4e82'], ['purple/400', '#2f193d'], ['neutral/200', '#dadbd9'], ['neutral/300', '#575a55'], ['neutral/400', '#1a1a1a']]) {
+    const x = mock.figma.variables.createVariable(name, c, 'COLOR');
+    x.setValueForMode(c.defaultModeId, hexToRgb(hex));
+    old[name] = x.id;
+  }
+  const send = run(mock);
+  await send({ type: 'import' });
+  const err = mock.messages.find((m) => m.type === 'error');
+  assert.equal(err, undefined, err && err.message);
+  const byId = (id) => mock.variables.find((x) => x.id === id);
+  assert.equal(byId(old['purple/200']).name, 'purple/300');
+  assert.equal(byId(old['purple/300']).name, 'purple/500');
+  assert.equal(byId(old['purple/400']).name, 'purple/600');
+  assert.equal(byId(old['neutral/200']).name, 'neutral/200');
+  assert.equal(byId(old['neutral/300']).name, 'neutral/500');
+  assert.equal(mock.variables.filter((x) => x.variableCollectionId === c.id && x.name === 'purple/300').length, 1);
+  assert.equal(mock.messages.find((m) => m.type === 'imported').result.renamed, 5);
 });
 
 test('loading twice changes nothing and adds nothing', async () => {

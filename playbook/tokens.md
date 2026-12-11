@@ -13,40 +13,49 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-100)"></div><span class="gg-type-small">neutral-100 <code>#f0efeb</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-200)"></div><span class="gg-type-small">neutral-200 <code>#dadbd9</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-300)"></div><span class="gg-type-small">neutral-300 <code>#575a55</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-400)"></div><span class="gg-type-small">neutral-400 <code>#1a1a1a</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-300)"></div><span class="gg-type-small">neutral-300 <code>#81857f</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-400)"></div><span class="gg-type-small">neutral-400 <code>#696c67</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-500)"></div><span class="gg-type-small">neutral-500 <code>#575a55</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-600)"></div><span class="gg-type-small">neutral-600 <code>#1a1a1a</code></span></li>
 </ul>
 
 <h3>green</h3>
 <ul class="pb-swatches">
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d2e1d4</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-200)"></div><span class="gg-type-small">green-200 <code>#4ff062</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-300)"></div><span class="gg-type-small">green-300 <code>#2d6431</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-400)"></div><span class="gg-type-small">green-400 <code>#132516</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d8f0db</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-200)"></div><span class="gg-type-small">green-200 <code>#bfe3c4</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-300)"></div><span class="gg-type-small">green-300 <code>#4ff062</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-500)"></div><span class="gg-type-small">green-500 <code>#2d6431</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-600)"></div><span class="gg-type-small">green-600 <code>#132516</code></span></li>
 </ul>
 
 <h3>red</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-100)"></div><span class="gg-type-small">red-100 <code>#ffe0db</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-200)"></div><span class="gg-type-small">red-200 <code>#ff4130</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-300)"></div><span class="gg-type-small">red-300 <code>#a93022</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-400)"></div><span class="gg-type-small">red-400 <code>#420a00</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-200)"></div><span class="gg-type-small">red-200 <code>#ffc8c1</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-300)"></div><span class="gg-type-small">red-300 <code>#ff4130</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-400)"></div><span class="gg-type-small">red-400 <code>#cd0f01</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-500)"></div><span class="gg-type-small">red-500 <code>#a93022</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-red-600)"></div><span class="gg-type-small">red-600 <code>#420a00</code></span></li>
 </ul>
 
 <h3>gold</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-100)"></div><span class="gg-type-small">gold-100 <code>#ffffc4</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-200)"></div><span class="gg-type-small">gold-200 <code>#f9ea28</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-300)"></div><span class="gg-type-small">gold-300 <code>#70572f</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-400)"></div><span class="gg-type-small">gold-400 <code>#311e12</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-200)"></div><span class="gg-type-small">gold-200 <code>#fffb92</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-300)"></div><span class="gg-type-small">gold-300 <code>#f9ea28</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-400)"></div><span class="gg-type-small">gold-400 <code>#8d6f08</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-500)"></div><span class="gg-type-small">gold-500 <code>#70572f</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-600)"></div><span class="gg-type-small">gold-600 <code>#311e12</code></span></li>
 </ul>
 
 <h3>purple</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-100)"></div><span class="gg-type-small">purple-100 <code>#e7e6f9</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-200)"></div><span class="gg-type-small">purple-200 <code>#9c7dff</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-300)"></div><span class="gg-type-small">purple-300 <code>#5d4e82</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-400)"></div><span class="gg-type-small">purple-400 <code>#2f193d</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-200)"></div><span class="gg-type-small">purple-200 <code>#d8d1fa</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-300)"></div><span class="gg-type-small">purple-300 <code>#9c7dff</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-400)"></div><span class="gg-type-small">purple-400 <code>#7653b9</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-500)"></div><span class="gg-type-small">purple-500 <code>#5d4e82</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-600)"></div><span class="gg-type-small">purple-600 <code>#2f193d</code></span></li>
 </ul>
 
 ## Color roles and contrast
@@ -56,11 +65,11 @@ D-030. Text needs 4.5:1 on its surface; an action needs 3:1 against the surface 
 | Text or action | On | Contrast | Needs |
 |---|---|---|---|
 | `text.default` | `surface.default` | 15.13:1 | 4.5:1 |
-| `text.default` | `surface.tint` | 12.81:1 | 4.5:1 |
+| `text.default` | `surface.tint` | 14.43:1 | 4.5:1 |
 | `text.muted` | `surface.default` | 6.09:1 | 4.5:1 |
-| `text.muted` | `surface.tint` | 5.16:1 | 4.5:1 |
+| `text.muted` | `surface.tint` | 5.80:1 | 4.5:1 |
 | `text.link` | `surface.default` | 6.13:1 | 4.5:1 |
-| `text.link` | `surface.tint` | 5.19:1 | 4.5:1 |
+| `text.link` | `surface.tint` | 5.84:1 | 4.5:1 |
 | `text.inverse` | `surface.inverse` | 14.00:1 | 4.5:1 |
 | `action.on-default` | `action.default` | 6.13:1 | 4.5:1 |
 | `action.on-bright` | `action.bright` | 11.58:1 | 4.5:1 |

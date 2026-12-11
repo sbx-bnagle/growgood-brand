@@ -39,15 +39,15 @@
   *
   */
 
-// Values come from the Grow Good tokens (growgood-brand D-021, D-046). Each site level maps to the
-// token level the Phase 1 ramps recorded for it.
+// Values come from the Grow Good tokens (growgood-brand D-021, D-046, D-062). Each site level maps to the
+// token level the Phase 1 ramps recorded for it, renumbered for the six-level ramp (D-062).
 @import 'gg/tokens';
 $colors   : (
-  neutral : (X: $gg-color-neutral-100, XX: $gg-color-neutral-200, XXX: $gg-color-neutral-400),
-  green   : (X: $gg-color-green-100,   XX: $gg-color-green-200,   XXX: $gg-color-green-400),
-  red     : (X: $gg-color-red-200,     XX: $gg-color-red-300),
-  gold    : (X: $gg-color-gold-200,    XX: $gg-color-gold-300),
-  purple  : (X: $gg-color-purple-200,  XX: $gg-color-purple-300,  XXX: $gg-color-purple-400),
+  neutral : (X: $gg-color-neutral-100, XX: $gg-color-neutral-200, XXX: $gg-color-neutral-600),
+  green   : (X: $gg-color-green-100,   XX: $gg-color-green-300,   XXX: $gg-color-green-600),
+  red     : (X: $gg-color-red-300,     XX: $gg-color-red-500),
+  gold    : (X: $gg-color-gold-300,    XX: $gg-color-gold-500),
+  purple  : (X: $gg-color-purple-300,  XX: $gg-color-purple-500,  XXX: $gg-color-purple-600),
 );
 
 

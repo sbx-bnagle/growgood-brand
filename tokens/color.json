@@ -1,5 +1,5 @@
 {
-  "$description": "Color primitives: five families, four levels each (D-021). 100 lightest, 200 bright accent, 300 and 400 dark. Seeded from the site Sass; after seeding, Figma is where values change (D-012).",
+  "$description": "Color primitives: five families, six levels each in three pairs (D-062). 100 and 200 are the light pair, 300 and 400 the middle pair, 500 and 600 the dark pair. Within a pair the second is a small step darker, enough to read as a change of background. 400 reaches 4.5:1 with 100, and 300 with 600. Green has no 400: green 300 is the highlight and stands alone. After seeding, Figma is where values change (D-012).",
   "color": {
     "$type": "color",
     "neutral": {
@@ -10,23 +10,32 @@
         "$value": "#dadbd9"
       },
       "300": {
-        "$value": "#575a55"
+        "$value": "#81857f"
       },
       "400": {
+        "$value": "#696c67"
+      },
+      "500": {
+        "$value": "#575a55"
+      },
+      "600": {
         "$value": "#1a1a1a"
       }
     },
     "green": {
       "100": {
-        "$value": "#d2e1d4"
+        "$value": "#d8f0db"
       },
       "200": {
-        "$value": "#4ff062"
+        "$value": "#bfe3c4"
       },
       "300": {
+        "$value": "#4ff062"
+      },
+      "500": {
         "$value": "#2d6431"
       },
-      "400": {
+      "600": {
         "$value": "#132516"
       }
     },
@@ -35,12 +44,18 @@
         "$value": "#ffe0db"
       },
       "200": {
-        "$value": "#ff4130"
+        "$value": "#ffc8c1"
       },
       "300": {
-        "$value": "#a93022"
+        "$value": "#ff4130"
       },
       "400": {
+        "$value": "#cd0f01"
+      },
+      "500": {
+        "$value": "#a93022"
+      },
+      "600": {
         "$value": "#420a00"
       }
     },
@@ -49,12 +64,18 @@
         "$value": "#ffffc4"
       },
       "200": {
-        "$value": "#f9ea28"
+        "$value": "#fffb92"
       },
       "300": {
-        "$value": "#70572f"
+        "$value": "#f9ea28"
       },
       "400": {
+        "$value": "#8d6f08"
+      },
+      "500": {
+        "$value": "#70572f"
+      },
+      "600": {
         "$value": "#311e12"
       }
     },
@@ -63,12 +84,18 @@
         "$value": "#e7e6f9"
       },
       "200": {
-        "$value": "#9c7dff"
+        "$value": "#d8d1fa"
       },
       "300": {
-        "$value": "#5d4e82"
+        "$value": "#9c7dff"
       },
       "400": {
+        "$value": "#7653b9"
+      },
+      "500": {
+        "$value": "#5d4e82"
+      },
+      "600": {
         "$value": "#2f193d"
       }
     }

@@ -204,8 +204,8 @@ async function buildFoundations(ctx) {
   await text(ctx, head, 'Foundations', 'display', 'role.text.default', { fill: true });
   await text(ctx, head, 'Built by GG Tokens from this file’s variables and text styles. Building again replaces this frame, so change values in the variables, not here.', 'body', 'role.text.muted', { fill: true });
 
-  // Color primitives (D-021)
-  const color = await section(ctx, root, 'Color', 'Four levels per family (D-021). 100 is the lightest, 200 the bright accent, 300 and 400 dark.');
+  // Color primitives (D-021, D-062)
+  const color = await section(ctx, root, 'Color', 'Six levels per family in three pairs (D-062): 100 and 200 light, 300 and 400 middle, 500 and 600 dark. Green has no 400; green 300 is the highlight.');
   for (const family of Object.keys(TOKENS['color.json'].color)) {
     if (family.charAt(0) === '$') continue;
     const row = stack(family, 'HORIZONTAL');
@@ -564,7 +564,7 @@ const COMPONENTS = [
         const spot = figma.createEllipse();
         spot.name = 'Spot';
         spot.resize(96, 96);
-        fillWith(spot, ctx, 'color.green.200');
+        fillWith(spot, ctx, 'color.green.300');
         c.appendChild(spot);
         spot.x = pos[1];
         spot.y = pos[2];

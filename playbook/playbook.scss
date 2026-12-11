@@ -56,7 +56,7 @@
 
 // Live progress and the image picker (D-057, D-058).
 .rq-state { padding: var(--gg-space-sm); border-left: 4px solid var(--gg-role-action-default); background: var(--gg-role-surface-tint); }
-.rq-state--stalled, .rq-state--ask { border-left-color: var(--gg-color-gold-300); }
+.rq-state--stalled, .rq-state--ask { border-left-color: var(--gg-color-gold-500); }
 .rq-steps { margin: var(--gg-space-xs) 0 0; padding-left: var(--gg-space-md); }
 .rq-steps li { color: var(--gg-role-text-muted); }
 .rq-step--done { color: var(--gg-role-text-default); text-decoration: line-through; }

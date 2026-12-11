@@ -1,5 +1,5 @@
 {
-  "$description": "Color roles, the second tier over the primitives. Each role points at a primitive. Mapping confirmed as D-030; expect adjustments in Phase 3.",
+  "$description": "Color roles, the second tier over the primitives. Each role points at a primitive. Mapping confirmed as D-030, renumbered for the six-level ramp (D-062).",
   "role": {
     "$type": "color",
     "surface": {
@@ -12,25 +12,25 @@
         "$description": "Pale green sections"
       },
       "inverse": {
-        "$value": "{color.green.400}",
+        "$value": "{color.green.600}",
         "$description": "Dark footer and contact band"
       }
     },
     "text": {
       "default": {
-        "$value": "{color.neutral.400}",
+        "$value": "{color.neutral.600}",
         "$description": "Body and headings on light surfaces"
       },
       "muted": {
-        "$value": "{color.neutral.300}",
+        "$value": "{color.neutral.500}",
         "$description": "Captions, sign-offs, secondary text"
       },
       "inverse": {
         "$value": "{color.neutral.100}",
-        "$description": "Text on dark surfaces and 300 accents"
+        "$description": "Text on dark surfaces and 500 accents"
       },
       "link": {
-        "$value": "{color.green.300}",
+        "$value": "{color.green.500}",
         "$description": "Links on light surfaces"
       }
     },
@@ -42,7 +42,7 @@
     },
     "action": {
       "default": {
-        "$value": "{color.green.300}",
+        "$value": "{color.green.500}",
         "$description": "Buttons on light surfaces"
       },
       "on-default": {
@@ -50,29 +50,29 @@
         "$description": "Text on action.default"
       },
       "bright": {
-        "$value": "{color.green.200}",
+        "$value": "{color.green.300}",
         "$description": "Buttons on dark surfaces"
       },
       "on-bright": {
-        "$value": "{color.neutral.400}",
+        "$value": "{color.neutral.600}",
         "$description": "Text on action.bright"
       }
     },
     "accent": {
       "green": {
-        "$value": "{color.green.300}",
+        "$value": "{color.green.500}",
         "$description": "Card and panel surfaces, with text.inverse"
       },
       "red": {
-        "$value": "{color.red.300}",
+        "$value": "{color.red.500}",
         "$description": "Card and panel surfaces, with text.inverse"
       },
       "gold": {
-        "$value": "{color.gold.300}",
+        "$value": "{color.gold.500}",
         "$description": "Card and panel surfaces, with text.inverse"
       },
       "purple": {
-        "$value": "{color.purple.300}",
+        "$value": "{color.purple.500}",
         "$description": "Card and panel surfaces, with text.inverse"
       }
     }
