@@ -39,6 +39,23 @@
 .pb-frame { border: 1px solid var(--gg-role-border-default); background: var(--gg-role-border-default); }
 .pb-example__frame { display: block; width: 100%; border: 1px solid var(--gg-role-border-default); background: var(--gg-role-surface-default); }
 
+// Color themes (D-062). Each card sets its roles as --t-* custom properties.
+.pb-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gg-space-md); }
+.pb-theme-item { margin: 0; }
+.pb-theme-item figcaption { margin-top: var(--gg-space-xs); }
+.pb-theme { padding: var(--gg-space-sm); border: 1px solid var(--gg-role-border-default); background: var(--t-surface); color: var(--t-ink); }
+.pb-theme p { margin: 0; }
+.pb-theme__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pb-theme__logo { display: block; width: 48px; height: 48px; color: var(--t-logo); fill: currentColor; }
+.pb-theme__ink, .pb-theme__muted { margin-top: var(--gg-space-xs); font-size: var(--gg-type-h3-size); line-height: var(--gg-type-h3-line); font-weight: var(--gg-font-weight-extrabold); }
+.pb-theme__muted { margin-top: 0; color: var(--t-ink-muted); }
+.pb-theme__rule { margin: var(--gg-space-sm) 0; border: 0; border-top: 2px solid var(--t-rule); }
+.pb-theme .pb-theme__panel { margin-top: var(--gg-space-xs); padding: var(--gg-space-xs); }
+.pb-theme__panel--subtle { min-height: 64px; background: var(--t-surface-subtle); color: var(--t-ink-on-subtle); }
+.pb-theme__panel--highlight { background: var(--t-highlight); color: var(--t-ink-on-highlight); }
+.pb-theme__panel--strong { min-height: 64px; background: var(--t-surface-strong); color: var(--t-ink-on-strong); }
+.pb-theme__ratios { margin: var(--gg-space-xxs) 0 0; padding-left: var(--gg-space-sm); }
+
 // The request pages (Phase 8, D-057).
 .rq-form fieldset { border: 0; padding: 0; margin: 0; }
 .rq-form legend { font-weight: var(--gg-font-weight-bold); margin-bottom: var(--gg-space-xs); }
