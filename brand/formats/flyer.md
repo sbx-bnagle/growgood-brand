@@ -49,7 +49,7 @@ You never set these. They are listed so you know what the spec feeds.
 **FLY-005.** `where`: up to three lines, no commas at the ends. The place as people say it; then, if the request gives one, which part of it, lowercase (‘community room’, ‘meeting at the corner of Larkin and Oak’); then the street address and city with no periods in abbreviations (‘450 N Maple Ave, Chicago’).
 *Check:* the brand judge.
 
-**FLY-006.** `cost`: one line. A free event is ‘Free event’; add a condition after a semicolon: ‘Free event; registration required’. A price comes from the request in its exact wording.
+**FLY-006.** `cost`: one line. A free event is ‘Free event’; add a condition after a semicolon: ‘Free event; registration required’. A price comes from the request with its figures unchanged; the house mechanics still apply, so a range takes an en dash: ‘Plants $5–$15; cash only’.
 *Check:* the brand judge.
 
 **FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The note is the practical line: parking, what to bring, access.
