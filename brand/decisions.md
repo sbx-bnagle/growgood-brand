@@ -46,8 +46,8 @@ Until launch every check warns (D-054). Each rule carries a proposed level for l
 Affects: `checks/`, branch protection in both repos, D-047.
 
 ### O-21 Black and white print
-Raised 2026-11-17 in Phase 6. Narrowed 2026-12-11 by D-064: only the postcards print in black and white.
-Still to settle for the postcards: grayscale or pure black, and how photographs and the colored spots print. Until then, print preflight checks size, margin, fonts and image resolution, and leaves color out.
+Raised 2026-11-17 in Phase 6. Narrowed 2026-12-11 by D-064, then D-065: both flyers print in pure black, with no photographs; the 4-up flyer replaces the postcard.
+Still to settle: nothing for flyers. Close this once Brad confirms the 4-up flyer replaces the D-007 postcard. Until then, print preflight checks size, margin, fonts and image resolution, and leaves color out.
 Affects: D-006, D-007, `formats/flyer.md`, `formats/postcard.md`, `visual/color.md`, the format templates, print preflight.
 
 ### Closed
@@ -458,3 +458,10 @@ Affects: `brand/visual/logo.md`, `brand/visual/spots-and-icons.md`, the request 
 Two formats join the system: an 11×17in poster and a Chicago bus bench ad. Every format is in color except the postcards, printed four to a Letter sheet (D-007), which print in black and white. Posters print on a print shop’s laser printer, such as FedEx Office, so they follow the flyer’s rules: no bleed, everything inside a printer-safe margin (D-006). Bench ads are printed by the bench operator, such as Wright Advertising. The usual bench is 7×2ft (84×24in) with a safe copy area of about 82.5×22.5in, but it varies by bench, so each run is checked against that operator’s spec. Brad will mock up each format in Figma, marking what can change, and the suggestion tables follow from the mock-ups.
 Why: Brad’s direction on 2026-12-11, ahead of the mock-ups; the reasons are his to add.
 Affects: the Figma Templates page (Poster / Tabloid and Bench / Ad frames), `_data/request-formats.yml` and the renderers once the mock-ups exist, O-21.
+
+### D-065 Flyer rules: black on pastel paper, a 3pt baseline grid, and a spec the template draws
+2026-12-11, Brad Nagle, from his flyer mock-ups (`flyer-examples.pdf`, 14 pages). Narrows O-21 and D-064; Leah reviews it with the other development decisions.
+Both flyers, the full Letter flyer and the 4-up (four quarter-Letter flyers to a Letter sheet), print in pure black on pastel office paper: no grays, no photographs; the only images are the plain primary logo and one spot. Type sits on a 3pt baseline grid (print only; the web keeps its 4px grid). The template in `tools/flyer/render.mjs` owns the grid, type, spacing and how the layout closes up around missing fields; a model or a person fills a short spec with the words, line breaks, spot and logo corner, and the render report checks it. New mechanics from the mock-ups: an ampersand only in titles (MECH-014), no comma at a line end (MECH-015), a one-digit day zero-padded (NAMES-003), no periods in abbreviations (NAMES-006), and ‘Free event’ (NAMES-007).
+Why: Brad’s mock-ups and direction on 2026-12-11. A template that does the measuring lets a lower-effort model match a higher-effort one, since its only choices are words, breaks and placement.
+Affects: `brand/formats/flyer.md` (new), `verbal/mechanics.md`, `verbal/names-and-dates.md`, `tools/flyer/`, O-21 (flyers settled as pure black; postcards as D-007 described them are now the 4-up flyer).
+

@@ -4,13 +4,13 @@ title: Names, places and dates
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.1.0
-last_reviewed: 2026-11-13
+version: 0.2.0
+last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: NAMES
 depends_on: [verbal.mechanics, claims]
-decisions: [D-023]
+decisions: [D-023, D-065]
 ---
 
 # Names, places and dates
@@ -26,7 +26,7 @@ One form for each name, place, date and time, so every format and every tool wri
 **NAMES-002.** ‘Upper Midwest’, capitalized. ‘Chicagoland’ for the metro area.
 *Check:* `lint-copy`.
 
-**NAMES-003.** Event dates: weekday, month, day, written out. ‘Saturday, May 16’. Add the year only when the event is more than six months away.
+**NAMES-003.** Event dates: weekday, month, day, written out, with a one-digit day zero-padded. ‘Saturday, May 16’, ‘Saturday, May 05’. Hours are not padded (NAMES-004). Add the year only when the event is more than six months away.
 *Why:* the weekday is what people check against their week.
 *Check:* reviewer now; `lint-copy` from Phase 6.
 
@@ -36,8 +36,11 @@ One form for each name, place, date and time, so every format and every tool wri
 **NAMES-005.** A date and time together: ‘Saturday, May 16, 10:00am–noon’.
 *Check:* reviewer now; `lint-copy` from Phase 6.
 
-**NAMES-006.** Places as people say them (the park, the library branch), followed once by the street address. Neighborhood names as the City of Chicago spells them. Addresses come from the request, never from memory.
+**NAMES-006.** Places as people say them (the park, the library branch), followed once by the street address. Neighborhood names as the City of Chicago spells them. Addresses come from the request, never from memory. No periods in abbreviations: ‘450 N Maple Ave, Chicago’.
 *Check:* reviewer; the brand judge checks addresses against the request (CLAIM-002).
+
+**NAMES-007.** A free event’s cost is ‘Free event’, never ‘Free’ alone. A condition follows a semicolon: ‘Free event; registration required’.
+*Check:* the flyer render report; reviewer elsewhere.
 
 ## Open lane
 
