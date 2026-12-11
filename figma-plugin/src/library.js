@@ -736,6 +736,18 @@ const TEMPLATES = [
     },
   },
   {
+    name: 'Poster / Tabloid',
+    row: 1,
+    build: function (ctx, made) {
+      // 11×17in, in color, laid out like the flyer until the mock-ups say otherwise (D-064).
+      const f = sheet(ctx, 'Poster / Tabloid', 792, 1224, 'VERTICAL', 'space.lg');
+      place(f, instanceOf(made, 'Wordmark'));
+      place(f, instanceOf(made, 'Art placeholder'), true, true);
+      place(f, instanceOf(made, 'Event details', 'Set=Wide'), true);
+      return f;
+    },
+  },
+  {
     name: 'Postcard / Front',
     row: 1,
     build: function (ctx, made) {
