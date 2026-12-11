@@ -4,18 +4,18 @@ title: Flyers
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.1.0
+version: 0.2.0
 last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [flyer]
 rule_prefix: FLY
 depends_on: [verbal.mechanics, verbal.names-and-dates, verbal.voice, claims, visual.logo, visual.spots-and-icons]
-decisions: [D-006, D-007, D-063, D-064, D-065]
+decisions: [D-006, D-007, D-063, D-064, D-065, D-066]
 ---
 
 # Flyers
 
-Two flyers, both printed black on pastel office paper: the full flyer (Letter) and the 4-up flyer (quarter Letter, four to a Letter sheet). The template sets the grid, type and spacing. You fill in a spec: the text with its line breaks, the spot, and where the logo goes. The template draws it and reports anything that does not fit.
+Two flyers, both printed black on pastel office paper: the full flyer (Letter) and the 4-up flyer (quarter Letter, four to a Letter sheet). The template sets the grid, type and spacing. You fill in a spec: the text with its line breaks, the spot and which side it sits on, and any questions for the requester. The template draws it and reports anything that does not fit.
 
 ## What the template fixes
 
@@ -25,8 +25,9 @@ You never set these. They are listed so you know what the spec feeds.
 - Alegreya Sans. Title 30pt bold on 27pt leading. Everything else 8pt on 9pt leading: the What line bold, the rest regular. All baselines sit on a 3pt grid.
 - Full flyer: 0.25in margin, four equal columns with 0.25in gutters. A 2pt rule across the page, its top 156pt (about 2.2in) above the bottom edge. The text hangs from it.
 - 4-up flyer: 0.25in margin, two equal columns with 0.25in gutters. The text sits at the bottom of the card and the rule rides above the title, so shorter text moves down and the space between blocks stays the same.
-- A 0.4pt hairline above the note, when it follows the details.
+- A 0.4pt hairline above the note, when it follows the details. The note starts with ‘Note:’, which the template adds.
 - The plain primary logo (`A-0032`, no spot inside) and one spot, both from their SVG files. Nothing else is an image on a flyer.
+- The spot’s size and the logo’s place and size. The spot is as large as it can be while the space left holds the logo with room around it; the logo goes near the middle of the largest open space. On the 4-up the spot stands on the rule, and the rule is cut through its full height wherever the spot comes near it.
 
 ## Rules
 
@@ -34,42 +35,44 @@ You never set these. They are listed so you know what the spec feeds.
 *Why:* the template closes up around missing fields (see ‘Missing fields’); invented text breaks CLAIM-002.
 *Check:* the brand judge.
 
-**FLY-002.** `title`: the event’s name, in as few lines as fit, at most 3. Try one line first; break only when the render reports the line too wide (about 20 characters fit). When it breaks, break where the phrase breaks (‘Soil & compost / workshop / for everyone’), never inside a name or between a number and its word, and of the breaks that fit, choose the one with the closest line lengths. An ampersand may replace ‘and’ in a title, to keep a line short.
-*Check:* the template reports a line wider than the title column.
+**FLY-002.** `title`: the event’s name, at most 50 characters, in as few lines as fit, at most 3. Try one line first; break only when the render reports the line too wide (about 20 characters fit). When it breaks, break where the phrase breaks (‘Soil & compost / workshop / for everyone’), never inside a name or between a number and its word, and of the breaks that fit, choose the one with the closest line lengths. An ampersand may replace ‘and’ in a title, to keep a line short. If the name runs over 50 characters, the title is its main phrase and the rest becomes the What line, as a subtitle; add a question (FLY-013).
+*Check:* the template reports a title over 50 characters or a line wider than the title column.
 
-**FLY-003.** `what`: one plain phrase, the what of VOICE-010, no period. Full flyer: two lines of about 40 characters, broken at a phrase. 4-up: one line, up to about 80 characters; break into two only when it is longer.
-*Check:* the template reports a line wider than its column.
+**FLY-003.** `what`: one plain phrase, the what of VOICE-010, no period. Full flyer: at most 70 characters, two lines of about 40, broken at a phrase. 4-up: at most 80 characters on one line. If the request’s phrase is longer, shorten it to its point and add a question with the request’s wording (FLY-013).
+*Check:* the template reports a phrase over the limit or a line wider than its column.
 
 **FLY-004.** `when`: the weekday and date with the day zero-padded (‘Thursday, April 29’, ‘Saturday, May 05’), and the time as NAMES-004 (‘6:00–7:30pm’). Hours are not padded. At most 3 lines.
 - One date: the date on line 1, the time on line 2.
 - Two or more times on one date: the date on line 1, then the times together on line 2, joined by ‘and’: ‘9:00–11:00am and 1:00–3:00pm’.
 - Two or more dates: one line each, the date and its time together: ‘Saturday, May 01, 9:00–11:00am’.
-*Check:* the brand judge.
+*Check:* the template reports padded hours, an unpadded day and times joined by a comma.
 
-**FLY-005.** `where`: up to three lines, no commas at the ends. The place as people say it; then, if the request gives one, which part of it, lowercase (‘community room’, ‘meeting at the corner of Larkin and Oak’); then the street address and city with no periods in abbreviations (‘450 N Maple Ave, Chicago’).
-*Check:* the brand judge.
+**FLY-005.** `where`: up to three lines, no commas at the ends, each line starting with a capital. The place as people say it; then, if the request gives one, which part of it (‘Community room’, ‘Meet at the corner of Larkin and Oak’); then the street address and city with no periods in abbreviations (‘450 N Maple Ave, Chicago’).
+*Check:* the template reports a lowercase start and periods in abbreviations.
 
-**FLY-006.** `cost`: one line. A free event is ‘Free event’; add a condition after a semicolon: ‘Free event; registration required’. A price comes from the request with its figures unchanged; the house mechanics still apply, so a range takes an en dash: ‘Plants $5–$15; cash only’.
-*Check:* the brand judge.
+**FLY-006.** `cost`: one line that says what the money is for. A free event is ‘Free event’; add a condition after a semicolon: ‘Free event; registration required’. A price keeps the request’s figures, with what they pay for: ‘$10 admission’, ‘$5 suggested donation’, ‘Plants $5–$15; cash only’ (NAMES-007). If the request gives only a figure for coming to the event, write ‘admission’ after it and add a question (FLY-013).
+*Check:* the template reports a bare figure.
 
-**FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The note is the practical line: parking, what to bring, access.
-*Check:* the template reports text that runs past the bottom margin. Shorten nothing yourself: if it overflows, stop and ask the requester which sentence to drop (LADDER-004).
+**FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The description is at most 470 characters. If it is longer, drop whole sentences, first those that repeat another field, then those that matter least, until it fits; never reword a fact. List what you dropped in a question (FLY-013). The note is the practical line: parking, what to bring, access. Do not start it with ‘Note:’; the template adds it.
+*Check:* the template reports a description over 470 characters, or text past the bottom margin.
 
-**FLY-008.** `spot`: suggest the spot that fits the event, using the table below; the requester may name another, and their choice wins. Name up to two alternates.
+**FLY-008.** `spot`: the spot for what the event is about, using the table below, not for a word in its name. A watering can is for watering; a rain garden is about plants that need no watering. If the event is about a spot’s subject (a talk on birds), use that spot. The requester may name another, and their choice wins. Name up to two alternates.
 *Check:* reviewer.
 
-**FLY-009.** `logo.corner`: `tl`, `tr`, `bl` or `br`, the corner of the image area the logo sits in. The template puts the spot in the space that is left and keeps the two apart. Vary the corner across a set of flyers. `logo.size` in points: full flyer 96–126, 4-up 42–60. A 4-up sheet may show variations: give `cards`, 1–4 entries of `spot` and `logo`, and the four cards use them in order. The text is the same on every card.
-*Check:* the template reports a size out of range.
+**FLY-009.** `spot.place`: `left`, `center` or `right`, where the spot sits along the bottom of the image area. The template sizes it and places the logo in the space left, so `left` or `right` gives the logo a side of its own, and `center` suits a wide spot. A 4-up sheet may show variations: give `cards`, 1–4 entries of `spot`, and the four cards use them in order. Vary `place` across the cards. Change the spot only when another fits the subject as well (aster and bird for pollinators); otherwise every card keeps it. The text is the same on every card.
+*Check:* reviewer.
 
-**FLY-010.** 4-up only: `spot.overlap`, 0–12pt, how far the spot may come down over the rule. The template knocks the rule out around it. Use 0 for spots with a flat base (watercan, glove cuff) and up to 12 for one that should look as if it stands in front of the rule.
-*Check:* the template reports a value out of range.
+**FLY-010.** Retired by D-066: the template sets how far a 4-up spot comes over the rule.
 
 **FLY-011.** Check your spec: run `node tools/flyer/render.mjs <spec.json> --out <dir>` and fix every error it reports, then run it again. Warnings are advice. Do not change a fact to clear an error.
 *Check:* the render report.
 
-**FLY-012.** Stop and ask (LADDER-004), returning `{"ask": "…"}` instead of a spec, when: the name will not fit in 3 title lines without changing it; the What line will not fit its lines without dropping words; the description or note runs past the bottom margin; the request’s weekday and date disagree; or a fact the event needs is unclear. If the request gives a date without a weekday or year, the year is the next time that date comes after today; work the weekday out from it.
-*Why:* each of these needs the requester’s decision, not a smaller font or a shorter sentence.
+**FLY-012.** Stop and ask (LADDER-004), returning `{"ask": "…"}` instead of a spec, only when the request’s weekday and date disagree, or a fact the event needs is unclear. If the request gives a date without a weekday or year, the year is the next time that date comes after today; work the weekday out from it. Everything else renders, with questions (FLY-013).
+*Why:* a flyer with questions gives the requester something to react to; a stop gives them nothing.
 *Check:* the brand judge.
+
+**FLY-013.** `questions`: a list of short questions for the requester, one for each choice they should confirm: a title or What line you shortened, sentences you dropped, ‘admission’ you added, a spot that fits only loosely. If the flyer has neither a What line nor a description, ask for a one-line summary and a few sentences about the event; render it as it is meanwhile. Leave the list empty when there is nothing to confirm.
+*Check:* the render report lists them.
 
 ## Missing fields
 
@@ -80,6 +83,7 @@ The template handles these; nothing changes in the spec except the empty field.
 - No `what` and no `description`: the details move to column 3, the note to column 4.
 - A missing detail (`when`, `where` or `cost`): its block is dropped and the blocks below close up.
 - No `note`: no hairline.
+- No `what` and no `description`: the flyer renders; ask for them (FLY-013).
 - 4-up: everything above a missing field moves down, rule included.
 
 ## Spots
@@ -87,13 +91,13 @@ The template handles these; nothing changes in the spec except the empty field.
 | Spot | Fits |
 |---|---|
 | aster | fall; native plants, pollinators, flowers |
-| bird | spring; wildlife, birds, habitat |
+| bird | spring; wildlife, birds, habitat, pollinators |
 | fern | spring; shade gardens, woodland |
 | glove | any season; volunteering, community planting, tools |
 | oak | fall; trees, leaves, woodland |
 | pruner | winter or fall; pruning, care |
 | rabbit | spring; wildlife, small spaces |
-| watercan | summer; watering, rain, new plantings |
+| watercan | summer; watering, new plantings (not rain gardens) |
 | worm | any season; soil, compost |
 
 ## The spec
@@ -107,11 +111,11 @@ Return only this JSON. Units are points (72 per inch).
   "what": ["An evening workshop on reading your soil", "and starting a compost pile"],
   "description": "Most garden problems start below the surface, …",
   "when": ["Thursday, April 29", "6:00–7:30pm"],
-  "where": ["The Maple branch library", "community room", "450 N Maple Ave, Chicago"],
+  "where": ["The Maple branch library", "Community room", "450 N Maple Ave, Chicago"],
   "cost": "Free event; registration required",
   "note": "The room holds 30 people, so register ahead. …",
-  "spot": { "name": "worm", "alternates": ["glove"], "overlap": 0 },
-  "logo": { "corner": "tl", "size": 108 }
+  "spot": { "name": "worm", "alternates": ["glove"], "place": "right" },
+  "questions": []
 }
 ```
 
@@ -119,7 +123,7 @@ Return only this JSON. Units are points (72 per inch).
 
 ```json
 "cards": [
-  { "spot": { "name": "worm", "overlap": 8 }, "logo": { "corner": "tr", "size": 48 } },
-  { "spot": { "name": "aster", "overlap": 0 }, "logo": { "corner": "tl", "size": 48 } }
+  { "spot": { "name": "bird", "place": "left" } },
+  { "spot": { "name": "bird", "place": "right" } }
 ]
 ```

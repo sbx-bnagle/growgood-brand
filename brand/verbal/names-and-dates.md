@@ -4,13 +4,13 @@ title: Names, places and dates
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.2.0
+version: 0.3.0
 last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: NAMES
 depends_on: [verbal.mechanics, claims]
-decisions: [D-023, D-065]
+decisions: [D-023, D-065, D-066]
 ---
 
 # Names, places and dates
@@ -39,7 +39,7 @@ One form for each name, place, date and time, so every format and every tool wri
 **NAMES-006.** Places as people say them (the park, the library branch), followed once by the street address. Neighborhood names as the City of Chicago spells them. Addresses come from the request, never from memory. No periods in abbreviations: ‘450 N Maple Ave, Chicago’.
 *Check:* reviewer; the brand judge checks addresses against the request (CLAIM-002).
 
-**NAMES-007.** A free event’s cost is ‘Free event’, never ‘Free’ alone. A condition follows a semicolon: ‘Free event; registration required’.
+**NAMES-007.** A free event’s cost is ‘Free event’, never ‘Free’ alone. A price says what it is for: ‘$10 admission’, ‘$5 suggested donation’, ‘Plants $5–$15’. A condition follows a semicolon: ‘Free event; registration required’.
 *Check:* the flyer render report; reviewer elsewhere.
 
 ## Open lane
