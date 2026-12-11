@@ -42,19 +42,51 @@ for (const t of tokens) {
   if (t.type === 'dimension' && !(typeof v === 'object' && typeof v.value === 'number' && ['px', 'rem'].includes(v.unit))) fail('STRUCTURE', `${t.path} is not a {value, unit} dimension`);
 }
 
-// ---- color: D-021 -------------------------------------------------------------------------
+// ---- color: D-021, D-062 ------------------------------------------------------------------
+// Six levels in three pairs: 100/200 light, 300/400 middle, 500/600 dark. Green has no 400.
+const LEVELS = ['100', '200', '300', '400', '500', '600'];
 const families = [...new Set(tokens.filter((t) => t.path.startsWith('color.')).map((t) => t.path.split('.')[1]))];
+const has = (f, lv) => resolved.has(`color.${f}.${lv}`);
 let worst = { r: Infinity };
-for (const f of families) for (const g of families) for (const lv of ['300', '400']) {
+for (const f of families) for (const g of families) for (const lv of ['500', '600']) {
+  if (!has(f, '100') || !has(g, lv)) { fail('D-062', `${!has(f, '100') ? f + '-100' : g + '-' + lv} is missing`); continue; }
   const r = ratio(get(`color.${f}.100`), get(`color.${g}.${lv}`));
   if (r < worst.r) worst = { r, pair: `${f}-100 on ${g}-${lv}` };
   if (r < 4.5) fail('D-021', `${f}-100 on ${g}-${lv} is ${r.toFixed(2)}:1, needs 4.5:1`);
 }
-if (worst.r >= 4.5) pass('D-021', `every 100 reaches 4.5:1 on every 300 and 400 (lowest ${worst.r.toFixed(2)}:1, ${worst.pair})`);
+if (worst.r >= 4.5) pass('D-021', `every 100 reaches 4.5:1 on every 500 and 600 (lowest ${worst.r.toFixed(2)}:1, ${worst.pair})`);
 for (const f of families) {
-  const y = ['100', '200', '300', '400'].map((l) => luminance(get(`color.${f}.${l}`)));
-  if (y[0] > y[1] && y[1] > y[2] && y[2] > y[3]) pass('D-021', `${f} runs light to dark`);
+  const present = LEVELS.filter((lv) => has(f, lv));
+  const missing = LEVELS.filter((lv) => !has(f, lv) && !(f === 'green' && lv === '400'));
+  if (missing.length) fail('D-062', `${f} is missing ${missing.join(', ')}`);
+  const y = present.map((l) => luminance(get(`color.${f}.${l}`)));
+  if (y.every((v, i) => i === 0 || y[i - 1] > v)) pass('D-021', `${f} runs light to dark`);
   else fail('D-021', `${f} is out of light-to-dark order`);
+  // The middle pair against the far ends: 300 with 600, and 400 with 100.
+  for (const [a, b] of [['300', '600'], ['400', '100']]) {
+    if (!has(f, a) || !has(f, b)) continue;
+    const r = ratio(get(`color.${f}.${a}`), get(`color.${f}.${b}`));
+    const what = `${f}-${a} with ${f}-${b}: ${r.toFixed(2)}:1 (needs 4.5)`;
+    r >= 4.5 ? pass('D-062', what) : fail('D-062', what);
+  }
+}
+
+// ---- themes: D-062 (draft) -----------------------------------------------------------------
+// Every text role on the surface it sits on. Logos are exempt from contrast rules; not checked.
+const THEME_PAIRS = [['ink', 'surface'], ['ink-muted', 'surface'], ['ink-on-subtle', 'surface-subtle'], ['ink-on-strong', 'surface-strong'], ['ink-on-highlight', 'highlight']];
+let themes = {};
+try { themes = JSON.parse(readFileSync(join(dir, 'themes.json'), 'utf8')).theme ?? {}; } catch (e) { fail('D-062', `themes.json does not parse: ${e.message}`); }
+for (const [name, roles] of Object.entries(themes)) {
+  if (name.startsWith('$')) continue;
+  const val = (role) => { const v = roles[role]?.$value; return v && resolved.get(v.slice(1, -1)); };
+  const low = [];
+  for (const [fg, bg] of THEME_PAIRS) {
+    const a = val(fg); const b = val(bg);
+    if (!a || !b) { low.push(`${fg} or ${bg} does not resolve`); continue; }
+    const r = ratio(a, b);
+    if (r < 4.5) low.push(`${fg} on ${bg} is ${r.toFixed(2)}:1`);
+  }
+  low.length ? fail('D-062', `theme ${name}: ${low.join('; ')}, needs 4.5:1`) : pass('D-062', `theme ${name}: every text role reaches 4.5:1`);
 }
 
 // ---- color roles: D-030 --------------------------------------------------------------------

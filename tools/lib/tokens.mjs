@@ -7,7 +7,7 @@
 export const TOKEN_FILES = ['color.json', 'color-roles.json', 'type.json', 'space.json', 'layout.json'];
 
 // Which Figma variable collection each token file becomes. `root` is the first path segment,
-// dropped from variable names inside that collection (color.green.300 -> Color / green/300).
+// dropped from variable names inside that collection (color.green.500 -> Color / green/500).
 export const SYNC = [
   { file: 'color.json', collection: 'Color', root: 'color' },
   { file: 'color-roles.json', collection: 'Color roles', root: 'role' },
@@ -245,6 +245,25 @@ export function githubHint(info, repo, base) {
 
 // D-030: each text or action role and the surface it sits on, with the contrast it needs (WCAG 2.x).
 // Read by tokens:check and by the Foundations page the plugin builds.
+// D-062 renumbered the four-level ramp to six levels: 400 became 600, 300 became 500, and every
+// 200 but neutral's became 300. Renaming a Figma file's old variables before a load keeps
+// whatever is bound to them on the same color. Takes the names in the Color collection
+// (like 'purple/300') and returns [from, to] pairs, in an order that never collides.
+export function rampRenames(names) {
+  const set = {};
+  names.forEach(function (n) { set[n] = true; });
+  const out = [];
+  names.forEach(function (n) {
+    const m = /^([a-z]+)\/400$/.exec(n);
+    if (!m || set[m[1] + '/600']) return;
+    const f = m[1];
+    out.push([f + '/400', f + '/600']);
+    if (set[f + '/300']) out.push([f + '/300', f + '/500']);
+    if (f !== 'neutral' && set[f + '/200']) out.push([f + '/200', f + '/300']);
+  });
+  return out;
+}
+
 export const ROLE_PAIRS = [
   ['role.text.default', 'role.surface.default', 4.5], ['role.text.default', 'role.surface.tint', 4.5],
   ['role.text.muted', 'role.surface.default', 4.5], ['role.text.muted', 'role.surface.tint', 4.5],

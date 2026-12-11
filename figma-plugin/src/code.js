@@ -38,6 +38,16 @@ async function importTokens() {
   const specs = toFigmaSpecs(TOKENS);
   const byName = await collectionsByName();
   const existing = await figma.variables.getLocalVariablesAsync();
+  // A file loaded before D-062 has four color levels; rename them first so bindings keep their color.
+  let renamed = 0;
+  if (byName['Color']) {
+    const inColor = {};
+    existing.forEach(function (v) { if (v.variableCollectionId === byName['Color'].id) inColor[v.name] = v; });
+    rampRenames(Object.keys(inColor)).forEach(function (p) {
+      inColor[p[0]].name = p[1];
+      renamed++;
+    });
+  }
   const byKey = {};
   existing.forEach(function (v) { byKey[v.variableCollectionId + '|' + v.name] = v; });
 
@@ -80,7 +90,7 @@ async function importTokens() {
   }
 
   const styles = await buildTextStyles(byPath);
-  return { total: specs.length, created: created, changed: changed, styles: styles.count, unbound: styles.unbound };
+  return { total: specs.length, created: created, changed: changed, renamed: renamed, styles: styles.count, unbound: styles.unbound };
 }
 
 // One text style per type role per set, bound to the size and line height variables.

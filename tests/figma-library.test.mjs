@@ -66,7 +66,7 @@ test('Foundations: every color, every role pair with its contrast, both type set
   const nodes = walk(frames[0]);
   const texts = nodes.filter((n) => n.type === 'TEXT');
 
-  assert.equal(nodes.filter((n) => n.name === 'Swatch').length, 20);
+  assert.equal(nodes.filter((n) => n.name === 'Swatch').length, 29); // six levels in five families, less green 400 (D-062)
   const pairs = texts.filter((t) => /:1, needs/.test(t.characters));
   assert.equal(pairs.length, ROLE_PAIRS.length);
   ROLE_PAIRS.forEach(([fg, bg, min], i) => {
