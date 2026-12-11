@@ -121,50 +121,64 @@ function dt1(f, n) {
   for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
   return d;
 }
-// The largest circle that fits in the logo area, kept 'gap' from the spot's ink. Returns its
-// centre and radius in points.
-function openSpace(m, sp, LA, gap, cell) {
-  const nx = Math.ceil((LA[2] - LA[0]) / cell), ny = Math.ceil((LA[3] - LA[1]) / cell);
+// The open space left in the logo area, split into areas where the spot pinches it. R is, for
+// each cell, the radius of the largest circle centred there that keeps 'gap' from the ink and
+// stays inside the area. Areas are grown from the widest places down (a watershed): where two
+// meet at a pinch, they stay apart unless the narrower one is barely wider than the pinch. Each
+// area has a size (cells) and a peak (its widest circle).
+function openSpace(m, sp, LA, gap, cell, prominence) {
+  const nx = Math.ceil((LA[2] - LA[0]) / cell), ny = Math.ceil((LA[3] - LA[1]) / cell), N = nx * ny;
   const k = m.W / sp.w;
-  const g = new Float64Array(nx * ny);
+  const g = new Float64Array(N);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const x = LA[0] + i * cell, y = LA[1] + j * cell;
     g[j * nx + i] = inkIn(m, (x - sp.x) * k, (y - sp.y) * k, (x + cell - sp.x) * k, (y + cell - sp.y) * k) ? 0 : 1e20;
   }
   const col = new Float64Array(ny);
   for (let i = 0; i < nx; i++) { for (let j = 0; j < ny; j++) col[j] = g[j * nx + i]; const d = dt1(col, ny); for (let j = 0; j < ny; j++) g[j * nx + i] = d[j]; }
-  const row = new Float64Array(nx), R = new Float64Array(nx * ny);
-  let top = -1;
+  const row = new Float64Array(nx), R = new Float64Array(N);
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) row[i] = g[j * nx + i];
     const d = dt1(row, nx);
     for (let i = 0; i < nx; i++) {
       const x = LA[0] + (i + 0.5) * cell, y = LA[1] + (j + 0.5) * cell;
       R[j * nx + i] = Math.min(Math.sqrt(d[i]) * cell - cell - gap, x - LA[0], LA[2] - x, y - LA[1], LA[3] - y);
-      if (R[j * nx + i] > top) top = R[j * nx + i];
     }
   }
-  // at(r): where a logo of radius r goes. Of all the places it fits, take the largest connected
-  // region and its middle, so the logo sits towards the centre of the open space, not in a corner.
-  const at = (need) => {
-    const ok = (q) => R[q] >= need, seen = new Uint8Array(nx * ny);
-    let pick = null;
-    for (let q0 = 0; q0 < nx * ny; q0++) {
-      if (seen[q0] || !ok(q0)) continue;
-      const comp = [], stack = [q0]; seen[q0] = 1;
-      while (stack.length) {
-        const q = stack.pop(); comp.push(q); const i = q % nx, j = (q - i) / nx;
-        [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]].forEach(([a, b]) => { if (a >= 0 && b >= 0 && a < nx && b < ny) { const n = b * nx + a; if (!seen[n] && ok(n)) { seen[n] = 1; stack.push(n); } } });
-      }
-      if (!pick || comp.length > pick.length) pick = comp;
+  const order = []; for (let q = 0; q < N; q++) if (R[q] > 0) order.push(q);
+  order.sort((p, q) => R[q] - R[p]);
+  const parent = new Int32Array(N).fill(-1), peak = new Float64Array(N), size = new Int32Array(N);
+  const find = (q) => { while (parent[q] !== q) { parent[q] = parent[parent[q]]; q = parent[q]; } return q; };
+  for (const q of order) {
+    const i = q % nx, j = (q - i) / nx, roots = [];
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const a = i + di, b = j + dj;
+      if ((di || dj) && a >= 0 && b >= 0 && a < nx && b < ny && parent[b * nx + a] >= 0) { const r = find(b * nx + a); if (!roots.includes(r)) roots.push(r); }
     }
-    if (!pick) return null;
-    let cx = 0, cy = 0; pick.forEach((q) => { cx += q % nx; cy += Math.floor(q / nx); }); cx /= pick.length; cy /= pick.length;
-    const dd = (p) => (p % nx - cx) ** 2 + (Math.floor(p / nx) - cy) ** 2;
-    let q = pick[0]; pick.forEach((p) => { if (dd(p) < dd(q)) q = p; });
-    return { x: LA[0] + (q % nx + 0.5) * cell, y: LA[1] + (Math.floor(q / nx) + 0.5) * cell };
+    if (!roots.length) { parent[q] = q; peak[q] = R[q]; size[q] = 1; continue; }
+    roots.sort((p, r) => peak[r] - peak[p]);
+    const best = roots[0];
+    for (const r of roots.slice(1)) if (peak[r] - R[q] < prominence) { parent[r] = best; size[best] += size[r]; }
+    parent[q] = best; size[best]++;
+  }
+  const areas = [];
+  for (const q of order) if (parent[q] === q) areas.push({ id: q, size: size[q] * cell * cell, peak: peak[q] });
+  areas.sort((p, q) => q.size - p.size);
+  // Where in an area a logo of radius r goes: the middle of its widest part, off the page's
+  // centre line when it can be.
+  const at = (area, r) => {
+    const mid = (LA[0] + LA[2]) / 2, band = (LA[2] - LA[0]) * 0.06;
+    let cells = order.filter((q) => R[q] >= Math.max(r, area.peak - 3) && find(q) === area.id);
+    const xOf = (q) => LA[0] + (q % nx + 0.5) * cell, yOf = (q) => LA[1] + (Math.floor(q / nx) + 0.5) * cell;
+    const off = cells.filter((q) => Math.abs(xOf(q) - mid) > band);
+    if (off.length) cells = off;
+    if (!cells.length) return null;
+    let cx = 0, cy = 0; cells.forEach((q) => { cx += xOf(q); cy += yOf(q); }); cx /= cells.length; cy /= cells.length;
+    let best = cells[0]; const dd = (q) => (xOf(q) - cx) ** 2 + (yOf(q) - cy) ** 2;
+    cells.forEach((q) => { if (dd(q) < dd(best)) best = q; });
+    return { x: xOf(best), y: yOf(best) };
   };
-  return { r: top, at };
+  return { areas, at };
 }
 // 4-up: the rule columns the spot comes within 2.5pt of. Each is cut through the rule's
 // full height, so no thin strip of rule is left under the spot. Returns [x0, x1] runs in points,
@@ -192,19 +206,23 @@ function ruleCuts(m, sp, ruleTop, clear) {
 }
 
 // Sizes and places the spot and the logo in the image area. The spot sits at the bottom of the
-// area (4-up: on the rule) at its 'place', as large as it can be while the open space left still
-// holds the logo; the logo goes at the centre of the largest open space.
+// area (4-up: on the rule) at its 'place', as large as it can be while the largest open area left
+// still holds the logo with room around it; the logo goes in the middle of that area's widest part.
 async function placeArt(f, fmt, ov, art, place, ruleTop, errors, warnings) {
   const m = await artMask(art.spot);
   const four = fmt === '4up';
   const A = [f.image[0], f.image[1], f.image[2], four ? ruleTop : f.image[3]];
   const LA = [A[0], A[1], A[2], four ? ruleTop - f.gap : A[3]];
   const a = art.spot.w / art.spot.h;
-  const wMax = Math.min(A[2] - A[0], (A[3] - A[1]) * a);
+  // The spot is at most 85% of the area's width, so it always sits to one side; the logo takes
+  // the largest open area that holds it with room around it.
+  const wMax = Math.min((A[2] - A[0]) * 0.85, (A[3] - A[1]) * a);
+  const need = f.logo[0] * f.room / 2, want = f.logoTarget * f.room / 2;
+  const choose = (o) => o.areas.find((ar) => ar.peak >= need) || null;
   let pick = null;
   for (let w = wMax; w > wMax * 0.25; w *= 0.97) {
     const h = w / a;
-    const x = place === 'left' ? A[0] : place === 'right' ? A[2] - w : (A[0] + A[2] - w) / 2;
+    const x = place === 'left' ? A[0] : A[2] - w;
     let y = A[3] - h, cuts = null;
     if (four) { // lowest ink 1pt below the rule's foot, then as far down as 12pt to cover more
       const lowest = (m.lowest + 1) * h / m.H;
@@ -216,18 +234,19 @@ async function placeArt(f, fmt, ov, art, place, ruleTop, errors, warnings) {
       y = ruleTop + best.ovl - h; cuts = best.c.runs;
     }
     const sp = { x, y, w, h };
-    const o = openSpace(m, sp, LA, f.gap, four ? 1.5 : 2);
-    pick = { sp, o, cuts };
-    if (2 * o.r >= f.logoTarget * f.room) break;
+    const o = openSpace(m, sp, LA, f.gap, four ? 1.5 : 3, want * 0.2);
+    const area = choose(o);
+    pick = { sp, o, cuts, area };
+    if (area && area.peak >= want) break;
   }
-  const { sp, o, cuts } = pick;
-  const size = Math.min(f.logo[1], 2 * o.r / f.room);
-  if (size < f.logo[0]) errors.push('no room for the logo beside the spot; try another spot.place');
-  const c = o.at(size / 2);
+  const { sp, o, cuts, area } = pick;
+  const size = area ? Math.min(f.logo[1], 2 * area.peak / f.room) : 0;
+  if (!area) errors.push('no room for the logo beside the spot; try the other spot.place');
+  const c = area ? o.at(area, size / 2 * f.room * 0.9) || o.at(area, size / 2) : null;
   if (cuts) cuts.forEach(([x0, x1]) => rect(ov, x0, ruleTop - 0.25, x1 - x0, 2.5, '#fff'));
   const out = { spot: svg(ov, art.spot, sp.x, sp.y, sp.w) };
-  if (size >= f.logo[0] && c) out.logo = svg(ov, art.logo, c.x - size / 2, c.y - size / 2, size);
-  if (sp.w * sp.h < (A[2] - A[0]) * (A[3] - A[1]) * 0.3) warnings.push('the spot came out small (' + sp.w.toFixed(0) + '×' + sp.h.toFixed(0) + 'pt); try another spot.place');
+  if (area && c) out.logo = svg(ov, art.logo, c.x - size / 2, c.y - size / 2, size);
+  if (sp.w * sp.h < (A[2] - A[0]) * (A[3] - A[1]) * 0.3) warnings.push('the spot came out small (' + sp.w.toFixed(0) + '×' + sp.h.toFixed(0) + 'pt); try the other spot.place');
   return out;
 }
 
@@ -277,8 +296,8 @@ window.renderFlyer = async function (spec, art) {
   if (f.max.description) count('description', description.length);
   const spot = spec.spot || {};
   if (!art.spot) errors.push('spot.name ‘' + spot.name + '’ is not a spot');
-  const place = spot.place || 'center';
-  if (!['left', 'center', 'right'].includes(place)) errors.push('spot.place must be left, center or right');
+  const place = spot.place || 'right';
+  if (!['left', 'right'].includes(place)) errors.push('spot.place must be left or right; a centred spot makes the flyer symmetrical');
 
   const page = el(document.body, 'page', 0, 0, f.w); page.style.height = f.h + 'pt';
   const ov = layer(page, f.w, f.h);
@@ -412,6 +431,7 @@ async function renderOne(browser, file, outDir) {
   await page.screenshot({ path: path.join(outDir, name + '.png'), clip: { x: 0, y: 0, width: 816, height: 1056 } });
   await page.close();
   report.questions = Array.isArray(spec.questions) ? spec.questions : [];
+  report.spotGap = (spec.spot && spec.spot.gap) || '';
   fs.writeFileSync(path.join(outDir, name + '.report.json'), JSON.stringify(report, null, 2) + '\n');
   return { name, report };
 }

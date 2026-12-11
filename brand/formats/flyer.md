@@ -4,13 +4,13 @@ title: Flyers
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.2.0
+version: 0.3.0
 last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [flyer]
 rule_prefix: FLY
 depends_on: [verbal.mechanics, verbal.names-and-dates, verbal.voice, claims, visual.logo, visual.spots-and-icons]
-decisions: [D-006, D-007, D-063, D-064, D-065, D-066]
+decisions: [D-006, D-007, D-063, D-064, D-065, D-066, D-067]
 ---
 
 # Flyers
@@ -27,7 +27,7 @@ You never set these. They are listed so you know what the spec feeds.
 - 4-up flyer: 0.25in margin, two equal columns with 0.25in gutters. The text sits at the bottom of the card and the rule rides above the title, so shorter text moves down and the space between blocks stays the same.
 - A 0.4pt hairline above the note, when it follows the details. The note starts with ‘Note:’, which the template adds.
 - The plain primary logo (`A-0032`, no spot inside) and one spot, both from their SVG files. Nothing else is an image on a flyer.
-- The spot’s size and the logo’s place and size. The spot is as large as it can be while the space left holds the logo with room around it; the logo goes near the middle of the largest open space. On the 4-up the spot stands on the rule, and the rule is cut through its full height wherever the spot comes near it.
+- The spot’s size and the logo’s place and size. The spot sits to one side, never centered, and is as large as it can be while the open space left holds the logo with room around it. Where the spot pinches the open space, the pinch divides it into separate areas; the logo goes in the middle of the widest part of the largest area, off the page’s center line. On the 4-up the spot stands on the rule, and the rule is cut through its full height wherever the spot comes near it.
 
 ## Rules
 
@@ -56,11 +56,11 @@ You never set these. They are listed so you know what the spec feeds.
 **FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The description is at most 470 characters. If it is longer, drop whole sentences, first those that repeat another field, then those that matter least, until it fits; never reword a fact. List what you dropped in a question (FLY-013). The note is the practical line: parking, what to bring, access. Do not start it with ‘Note:’; the template adds it.
 *Check:* the template reports a description over 470 characters, or text past the bottom margin.
 
-**FLY-008.** `spot`: the spot for what the event is about, using the table below, not for a word in its name. A watering can is for watering; a rain garden is about plants that need no watering. If the event is about a spot’s subject (a talk on birds), use that spot. The requester may name another, and their choice wins. Name up to two alternates.
-*Check:* reviewer.
+**FLY-008.** `spot`: the spot for what the event is about, using the table below, not for a word in its name. A watering can is for watering; a rain garden is about plants that need no watering. If the event is about a spot’s subject (a talk on birds), use that spot. A spot’s season is no reason to change it or to ask: the aster stands for any flower. The requester may name another, and their choice wins. Name up to two alternates. When no spot fits the subject well, use the closest and write the subject in `spot.gap` (‘rain gardens’, ‘seeds’); these are tallied to find which spots to draw next.
+*Check:* reviewer; `node tools/flyer/spot-tally.mjs <dir>` counts the spots used and the gaps.
 
-**FLY-009.** `spot.place`: `left`, `center` or `right`, where the spot sits along the bottom of the image area. The template sizes it and places the logo in the space left, so `left` or `right` gives the logo a side of its own, and `center` suits a wide spot. A 4-up sheet may show variations: give `cards`, 1–4 entries of `spot`, and the four cards use them in order. Vary `place` across the cards. Change the spot only when another fits the subject as well (aster and bird for pollinators); otherwise every card keeps it. The text is the same on every card.
-*Check:* reviewer.
+**FLY-009.** `spot.place`: `left` or `right`, the side of the image area the spot sits on. Never center it. The template sizes it and puts the logo in the space left. A 4-up sheet may show variations: give `cards`, 1–4 entries of `spot`, and the four cards use them in order. Alternate `place` across the cards. Change the spot only when another fits the subject as well (aster and bird for pollinators); otherwise every card keeps it. The text is the same on every card.
+*Check:* the template reports a place that is not left or right.
 
 **FLY-010.** Retired by D-066: the template sets how far a 4-up spot comes over the rule.
 
@@ -90,15 +90,15 @@ The template handles these; nothing changes in the spec except the empty field.
 
 | Spot | Fits |
 |---|---|
-| aster | fall; native plants, pollinators, flowers |
-| bird | spring; wildlife, birds, habitat, pollinators |
-| fern | spring; shade gardens, woodland |
-| glove | any season; volunteering, community planting, tools |
-| oak | fall; trees, leaves, woodland |
-| pruner | winter or fall; pruning, care |
-| rabbit | spring; wildlife, small spaces |
-| watercan | summer; watering, new plantings (not rain gardens) |
-| worm | any season; soil, compost |
+| aster | any flower or bloom; native plants, pollinators, plant sales |
+| bird | wildlife, birds, habitat, pollinators |
+| fern | shade gardens, woodland |
+| glove | volunteering, community planting, tools |
+| oak | trees, leaves, woodland |
+| pruner | pruning, care |
+| rabbit | wildlife, small spaces |
+| watercan | watering, new plantings (not rain gardens) |
+| worm | soil, compost |
 
 ## The spec
 
@@ -114,7 +114,7 @@ Return only this JSON. Units are points (72 per inch).
   "where": ["The Maple branch library", "Community room", "450 N Maple Ave, Chicago"],
   "cost": "Free event; registration required",
   "note": "The room holds 30 people, so register ahead. …",
-  "spot": { "name": "worm", "alternates": ["glove"], "place": "right" },
+  "spot": { "name": "worm", "alternates": ["glove"], "place": "right", "gap": "" },
   "questions": []
 }
 ```
