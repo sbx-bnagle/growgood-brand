@@ -52,7 +52,7 @@ Keeper for every file: Leah Fagan. Maintainer for every file: Brad Nagle.
 | `visual/spots-and-icons.md` | Animated spot illustrations, icon font | mixed | SPOT | draft |
 | `formats/web-page.md` | Page types and section order | mixed | WEB | planned |
 | `formats/flyer.md` | Full and 4-up flyers, black on pastel paper | fixed | FLY | draft |
-| `formats/postcard.md` | Quarter-Letter card, four to a sheet | fixed | CARD | planned |
+| `formats/postcard.md` | Replaced by the 4-up flyer in `formats/flyer.md` (D-065) | fixed | CARD | deprecated |
 | `formats/social.md` | Feed, story and event cover | fixed | SOC | planned |
 | `system/components.md` | Include contracts and how to compose them | fixed | COMP | draft |
 | `system/accessibility.md` | WCAG 2.2 AA targets for every format | mixed | A11Y | draft |

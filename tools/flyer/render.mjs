@@ -75,9 +75,11 @@ function svg(parent, art, x, y, w, halo) {
 function checkWords(spec, errors, warnings) {
   const lines = (k) => (Array.isArray(spec[k]) ? spec[k] : []);
   for (const k of ['title', 'what', 'when', 'where']) lines(k).forEach((l, i) => { if (/,\s*$/.test(l)) errors.push(k + ' line ' + (i + 1) + ' ends in a comma'); });
-  const date = lines('when')[0];
-  if (date && /\b[A-Z][a-z]+ \d\b/.test(date)) errors.push('when: zero-pad a one-digit day (‘May 05’): ' + date);
-  if (lines('when')[1] && /\b0\d:/.test(lines('when')[1])) errors.push('when: hours are not zero-padded: ' + lines('when')[1]);
+  lines('when').forEach((l) => {
+    if (/\b[A-Z][a-z]+ \d\b/.test(l)) errors.push('when: zero-pad a one-digit day (‘May 05’): ' + l);
+    if (/\b0\d:/.test(l)) errors.push('when: hours are not zero-padded: ' + l);
+    if (/(\d:\d\d|am|pm|noon)\s*,\s*\d{1,2}:/.test(l)) errors.push('when: join two times with ‘and’, not a comma: ' + l);
+  });
   const abbrev = /\b(St|Ave|Blvd|Rd|Dr|Pl|Ct|Pkwy|N|S|E|W)\./;
   lines('where').forEach((l) => { if (abbrev.test(l)) errors.push('where: no periods in abbreviations: ' + l); });
   if (/^free$/i.test((spec.cost || '').trim())) errors.push('cost: write ‘Free event’, not ‘Free’');
@@ -104,7 +106,7 @@ window.renderFlyer = function (spec, art) {
   if (!title.length) errors.push('title is empty');
   if (title.length > 3) errors.push('title has ' + title.length + ' lines; the most is 3');
   if (what.length > 2) errors.push('what has ' + what.length + ' lines; the most is 2');
-  if (when.length > 2) errors.push('when has ' + when.length + ' lines; the most is 2');
+  if (when.length > 3) errors.push('when has ' + when.length + ' lines; the most is 3');
   if (where.length > 3) errors.push('where has ' + where.length + ' lines; the most is 3');
   checkWords(spec, errors, warnings);
   const logo = spec.logo || {}, spot = spec.spot || {};
@@ -233,15 +235,30 @@ async function renderOne(browser, file, outDir) {
   const page = await browser.newPage({ viewport: { width: 816, height: 1056 } });
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><script>${PAGE_SCRIPT}</script></body></html>`);
   await page.evaluate(() => document.fonts.load("700 30pt 'Alegreya Sans'").then(() => document.fonts.load("400 8pt 'Alegreya Sans'")));
-  const report = await page.evaluate(([s, a]) => window.renderFlyer(s, a), [spec, art]);
+  let report;
   if (spec.format === '4up') {
-    // Four copies to a Letter sheet, with cut lines between them.
+    // Four cards to a Letter sheet, with cut lines between them. `cards` (1–4 entries of spot and
+    // logo) gives variations, repeated in order; without it every card uses `spot` and `logo`.
+    const cards = Array.isArray(spec.cards) && spec.cards.length ? spec.cards.slice(0, 4) : [{ spot: spec.spot, logo: spec.logo }];
+    const errors = new Set(), warnings = new Set(), layout = [];
+    for (let i = 0; i < 4; i++) {
+      const v = cards[i % cards.length];
+      const s = Object.assign({}, spec, { spot: v.spot || spec.spot, logo: v.logo || spec.logo });
+      const a = { logo: art.logo, spot: SPOTS[s.spot && s.spot.name] ? svgParts(SPOTS[s.spot.name]) : null };
+      const r = await page.evaluate(([s, a, i]) => { const r = window.renderFlyer(s, a); const p = document.querySelectorAll('.page'); const c = p[p.length - 1]; c.style.left = (i % 2) * 306 + 'pt'; c.style.top = Math.floor(i / 2) * 396 + 'pt'; return r; }, [s, a, i]);
+      const tag = cards.length > 1 ? 'card ' + (i % cards.length + 1) + ': ' : '';
+      r.errors.forEach((e) => errors.add(/^(logo|spot)/.test(e) ? tag + e : e));
+      r.warnings.forEach((w) => warnings.add(/spot|logo/.test(w) ? tag + w : w));
+      layout.push(r.layout);
+    }
+    if (Array.isArray(spec.cards) && spec.cards.length > 4) errors.add('cards has ' + spec.cards.length + ' entries; a sheet holds 4');
+    report = { errors: [...errors], warnings: [...warnings], layout };
     await page.evaluate(() => {
-      const card = document.querySelector('.page');
-      for (let i = 1; i < 4; i++) { const c = card.cloneNode(true); c.style.left = (i % 2) * 306 + 'pt'; c.style.top = Math.floor(i / 2) * 396 + 'pt'; document.body.appendChild(c); }
       const cut = (x, y, w, h) => { const d = document.createElement('div'); d.className = 'cut'; Object.assign(d.style, { left: x + 'pt', top: y + 'pt', width: w + 'pt', height: h + 'pt' }); document.body.appendChild(d); };
       cut(305.75, 18, 0.5, 756); cut(18, 395.75, 576, 0.5);
     });
+  } else {
+    report = await page.evaluate(([s, a]) => window.renderFlyer(s, a), [spec, art]);
   }
   const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight));
   const fontOk = await page.evaluate(() => document.fonts.check("700 30pt 'Alegreya Sans'") && document.fonts.check("400 8pt 'Alegreya Sans'"));

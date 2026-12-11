@@ -40,7 +40,10 @@ You never set these. They are listed so you know what the spec feeds.
 **FLY-003.** `what`: one plain phrase, the what of VOICE-010, no period. Full flyer: two lines of about 40 characters, broken at a phrase. 4-up: one line, up to about 80 characters; break into two only when it is longer.
 *Check:* the template reports a line wider than its column.
 
-**FLY-004.** `when`: two lines. Line 1, the weekday and date with the day zero-padded: ‘Thursday, April 29’, ‘Saturday, May 05’. Line 2, the time range as NAMES-004: ‘6:00–7:30pm’. Hours are not padded.
+**FLY-004.** `when`: the weekday and date with the day zero-padded (‘Thursday, April 29’, ‘Saturday, May 05’), and the time as NAMES-004 (‘6:00–7:30pm’). Hours are not padded. At most 3 lines.
+- One date: the date on line 1, the time on line 2.
+- Two or more times on one date: the date on line 1, then the times together on line 2, joined by ‘and’: ‘9:00–11:00am and 1:00–3:00pm’.
+- Two or more dates: one line each, the date and its time together: ‘Saturday, May 01, 9:00–11:00am’.
 *Check:* the brand judge.
 
 **FLY-005.** `where`: up to three lines, no commas at the ends. The place as people say it; then, if the request gives one, which part of it, lowercase (‘community room’, ‘meeting at the corner of Larkin and Oak’); then the street address and city with no periods in abbreviations (‘450 N Maple Ave, Chicago’).
@@ -55,7 +58,7 @@ You never set these. They are listed so you know what the spec feeds.
 **FLY-008.** `spot`: suggest the spot that fits the event, using the table below; the requester may name another, and their choice wins. Name up to two alternates.
 *Check:* reviewer.
 
-**FLY-009.** `logo.corner`: `tl`, `tr`, `bl` or `br`, the corner of the image area the logo sits in. The template puts the spot in the space that is left and keeps the two apart. Vary the corner across a set of flyers. `logo.size` in points: full flyer 96–126, 4-up 42–60.
+**FLY-009.** `logo.corner`: `tl`, `tr`, `bl` or `br`, the corner of the image area the logo sits in. The template puts the spot in the space that is left and keeps the two apart. Vary the corner across a set of flyers. `logo.size` in points: full flyer 96–126, 4-up 42–60. A 4-up sheet may show variations: give `cards`, 1–4 entries of `spot` and `logo`, and the four cards use them in order. The text is the same on every card.
 *Check:* the template reports a size out of range.
 
 **FLY-010.** 4-up only: `spot.overlap`, 0–12pt, how far the spot may come down over the rule. The template knocks the rule out around it. Use 0 for spots with a flat base (watercan, glove cuff) and up to 12 for one that should look as if it stands in front of the rule.
@@ -112,4 +115,11 @@ Return only this JSON. Units are points (72 per inch).
 }
 ```
 
-`format` is `full` or `4up`. For `4up`, leave `description` empty.
+`format` is `full` or `4up`. For `4up`, leave `description` empty, and add `cards` for variations:
+
+```json
+"cards": [
+  { "spot": { "name": "worm", "overlap": 8 }, "logo": { "corner": "tr", "size": 48 } },
+  { "spot": { "name": "aster", "overlap": 0 }, "logo": { "corner": "tl", "size": 48 } }
+]
+```
