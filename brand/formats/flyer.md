@@ -34,7 +34,7 @@ You never set these. They are listed so you know what the spec feeds.
 *Why:* the template closes up around missing fields (see ‘Missing fields’); invented text breaks CLAIM-002.
 *Check:* the brand judge.
 
-**FLY-002.** `title`: the event’s name, as lines. Break where the phrase breaks (‘Soil & compost / workshop / for everyone’), never inside a name or between a number and its word. Keep line lengths close; a short last line under half the longest is a break to move. At most 3 lines, about 20 characters each. An ampersand may replace ‘and’ in a title, to keep a line short.
+**FLY-002.** `title`: the event’s name, in as few lines as fit, at most 3. Try one line first; break only when the render reports the line too wide (about 20 characters fit). When it breaks, break where the phrase breaks (‘Soil & compost / workshop / for everyone’), never inside a name or between a number and its word, and of the breaks that fit, choose the one with the closest line lengths. An ampersand may replace ‘and’ in a title, to keep a line short.
 *Check:* the template reports a line wider than the title column.
 
 **FLY-003.** `what`: one plain phrase, the what of VOICE-010, no period. Full flyer: two lines of about 40 characters, broken at a phrase. 4-up: one line, up to about 80 characters; break into two only when it is longer.
