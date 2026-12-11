@@ -35,7 +35,7 @@ Plugins, Development, GG Tokens, then Build pages and components. Load tokens fi
 |---|---|
 | Foundations | One frame, rebuilt every time from this file’s variables: color swatches, each D-030 role pair with its contrast, a card per color theme with the logo and the contrast of each text role (D-062), both type sets, spacing, breakpoints and grids |
 | Components | Wordmark, Button, Card, CTA block, Hero, Header, Footer, FAQ item, Subscribe, Event details (Wide and Narrow), Art placeholder, Image with spot (D-033). Colors, spacing and text styles are bound to the tokens; properties are named after the include parameters. |
-| Templates | Web event page, flyer, 11×17in poster, postcard front and back, the sheet of four, and social feed, story and event cover, at their sizes, made of component instances (D-036) |
+| Templates | Web event page, flyer, 11×17in poster, bus bench ad, postcard front and back, the sheet of four, and social feed, story and event cover, at their sizes, made of component instances (D-036) |
 
 Building again rebuilds Foundations and adds only what is missing. A component or template that exists is never changed, so design them by hand from here (D-031). To get a fresh copy of one, delete it and build again.
 
