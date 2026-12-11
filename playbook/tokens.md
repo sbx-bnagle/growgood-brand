@@ -44,7 +44,7 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
 <h3>purple</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-100)"></div><span class="gg-type-small">purple-100 <code>#e7e6f9</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-200)"></div><span class="gg-type-small">purple-200 <code>#9c7dff</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-200)"></div><span class="gg-type-small">purple-200 <code>#7c59c0</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-300)"></div><span class="gg-type-small">purple-300 <code>#5d4e82</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-purple-400)"></div><span class="gg-type-small">purple-400 <code>#2f193d</code></span></li>
 </ul>
