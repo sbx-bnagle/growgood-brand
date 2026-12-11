@@ -1,70 +1,35 @@
 {
-  "$description": "Color themes (D-062), draft. Three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Each role points at a primitive. tools/check-tokens.mjs checks every text role on its surface at 4.5:1. tools/build-tokens.mjs builds one gg-theme-* class per theme into the theme’s styles; not yet in Figma.",
+  "$description": "Color themes (D-062), draft. Three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Each role points at a primitive. tools/check-tokens.mjs checks every text role on its surface at 4.5:1. tools/build-tokens.mjs builds one gg-theme-* class per theme into the theme’s styles, and the GG Tokens plugin loads them as the Figma collection Themes.",
   "theme": {
     "$type": "color",
-    "purple-dark": {
+    "neutral-light": {
       "surface": {
-        "$value": "{color.purple.600}"
-      },
-      "logo": {
-        "$value": "{color.purple.300}"
-      },
-      "ink": {
         "$value": "{color.neutral.100}"
       },
-      "ink-muted": {
-        "$value": "{color.red.100}"
-      },
-      "rule": {
-        "$value": "{color.purple.500}"
-      },
-      "surface-subtle": {
-        "$value": "{color.purple.500}"
-      },
-      "ink-on-subtle": {
-        "$value": "{color.purple.100}"
-      },
-      "surface-strong": {
-        "$value": "{color.purple.200}"
-      },
-      "ink-on-strong": {
-        "$value": "{color.purple.600}"
-      },
-      "highlight": {
-        "$value": "{color.green.300}"
-      },
-      "ink-on-highlight": {
-        "$value": "{color.neutral.600}"
-      }
-    },
-    "purple-middle": {
-      "surface": {
-        "$value": "{color.purple.400}"
-      },
       "logo": {
-        "$value": "{color.red.100}"
+        "$value": "{color.neutral.600}"
       },
       "ink": {
+        "$value": "{color.neutral.600}"
+      },
+      "ink-muted": {
+        "$value": "{color.neutral.400}"
+      },
+      "rule": {
+        "$value": "{color.neutral.300}"
+      },
+      "surface-subtle": {
+        "$value": "{color.neutral.200}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.neutral.600}"
+      },
+      "surface-strong": {
+        "$value": "{color.neutral.600}"
+      },
+      "ink-on-strong": {
         "$value": "{color.neutral.100}"
       },
-      "ink-muted": {
-        "$value": "{color.red.100}"
-      },
-      "rule": {
-        "$value": "{color.purple.500}"
-      },
-      "surface-subtle": {
-        "$value": "{color.purple.600}"
-      },
-      "ink-on-subtle": {
-        "$value": "{color.red.100}"
-      },
-      "surface-strong": {
-        "$value": "{color.purple.200}"
-      },
-      "ink-on-strong": {
-        "$value": "{color.purple.600}"
-      },
       "highlight": {
         "$value": "{color.green.300}"
       },
@@ -72,47 +37,12 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "purple-light": {
+    "neutral-middle": {
       "surface": {
-        "$value": "{color.purple.100}"
+        "$value": "{color.neutral.500}"
       },
       "logo": {
-        "$value": "{color.purple.500}"
-      },
-      "ink": {
-        "$value": "{color.purple.600}"
-      },
-      "ink-muted": {
-        "$value": "{color.purple.500}"
-      },
-      "rule": {
-        "$value": "{color.purple.500}"
-      },
-      "surface-subtle": {
-        "$value": "{color.purple.200}"
-      },
-      "ink-on-subtle": {
-        "$value": "{color.purple.600}"
-      },
-      "surface-strong": {
-        "$value": "{color.purple.600}"
-      },
-      "ink-on-strong": {
-        "$value": "{color.red.100}"
-      },
-      "highlight": {
-        "$value": "{color.green.300}"
-      },
-      "ink-on-highlight": {
-        "$value": "{color.neutral.600}"
-      }
-    },
-    "gold-dark": {
-      "surface": {
-        "$value": "{color.gold.600}"
-      },
-      "logo": {
-        "$value": "{color.gold.300}"
+        "$value": "{color.neutral.100}"
       },
       "ink": {
         "$value": "{color.neutral.100}"
@@ -121,19 +51,19 @@
         "$value": "{color.green.100}"
       },
       "rule": {
-        "$value": "{color.gold.500}"
+        "$value": "{color.neutral.200}"
       },
       "surface-subtle": {
-        "$value": "{color.gold.500}"
+        "$value": "{color.neutral.200}"
       },
       "ink-on-subtle": {
-        "$value": "{color.green.100}"
+        "$value": "{color.neutral.600}"
       },
       "surface-strong": {
-        "$value": "{color.gold.100}"
+        "$value": "{color.neutral.600}"
       },
       "ink-on-strong": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.green.100}"
       },
       "highlight": {
         "$value": "{color.green.300}"
@@ -142,33 +72,33 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "gold-middle": {
+    "neutral-dark": {
       "surface": {
-        "$value": "{color.gold.300}"
+        "$value": "{color.neutral.600}"
       },
       "logo": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.neutral.100}"
       },
       "ink": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.neutral.100}"
       },
       "ink-muted": {
-        "$value": "{color.gold.500}"
-      },
-      "rule": {
-        "$value": "{color.gold.400}"
-      },
-      "surface-subtle": {
-        "$value": "{color.gold.600}"
-      },
-      "ink-on-subtle": {
         "$value": "{color.green.100}"
       },
+      "rule": {
+        "$value": "{color.neutral.300}"
+      },
+      "surface-subtle": {
+        "$value": "{color.neutral.500}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.neutral.100}"
+      },
       "surface-strong": {
-        "$value": "{color.gold.100}"
+        "$value": "{color.neutral.100}"
       },
       "ink-on-strong": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.neutral.600}"
       },
       "highlight": {
         "$value": "{color.green.300}"
@@ -177,30 +107,100 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "gold-light": {
+    "green-dark": {
       "surface": {
-        "$value": "{color.gold.100}"
+        "$value": "{color.green.600}"
       },
       "logo": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.green.300}"
       },
       "ink": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.neutral.100}"
       },
       "ink-muted": {
-        "$value": "{color.gold.500}"
+        "$value": "{color.gold.100}"
       },
       "rule": {
-        "$value": "{color.gold.400}"
+        "$value": "{color.green.500}"
       },
       "surface-subtle": {
-        "$value": "{color.gold.200}"
+        "$value": "{color.green.500}"
       },
       "ink-on-subtle": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.green.100}"
       },
       "surface-strong": {
-        "$value": "{color.gold.600}"
+        "$value": "{color.green.100}"
+      },
+      "ink-on-strong": {
+        "$value": "{color.green.600}"
+      },
+      "highlight": {
+        "$value": "{color.green.300}"
+      },
+      "ink-on-highlight": {
+        "$value": "{color.neutral.600}"
+      }
+    },
+    "green-middle": {
+      "surface": {
+        "$value": "{color.green.500}"
+      },
+      "logo": {
+        "$value": "{color.green.300}"
+      },
+      "ink": {
+        "$value": "{color.neutral.100}"
+      },
+      "ink-muted": {
+        "$value": "{color.green.300}"
+      },
+      "rule": {
+        "$value": "{color.green.600}"
+      },
+      "surface-subtle": {
+        "$value": "{color.green.600}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.gold.100}"
+      },
+      "surface-strong": {
+        "$value": "{color.green.100}"
+      },
+      "ink-on-strong": {
+        "$value": "{color.green.600}"
+      },
+      "highlight": {
+        "$value": "{color.green.300}"
+      },
+      "ink-on-highlight": {
+        "$value": "{color.neutral.600}"
+      }
+    },
+    "green-light": {
+      "surface": {
+        "$value": "{color.green.100}"
+      },
+      "logo": {
+        "$value": "{color.green.500}"
+      },
+      "ink": {
+        "$value": "{color.neutral.600}"
+      },
+      "ink-muted": {
+        "$value": "{color.green.500}"
+      },
+      "rule": {
+        "$value": "{color.green.500}"
+      },
+      "surface-subtle": {
+        "$value": "{color.green.200}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.green.600}"
+      },
+      "surface-strong": {
+        "$value": "{color.green.600}"
       },
       "ink-on-strong": {
         "$value": "{color.green.100}"
@@ -317,33 +317,33 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "green-dark": {
+    "gold-dark": {
       "surface": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.600}"
       },
       "logo": {
-        "$value": "{color.green.300}"
+        "$value": "{color.gold.300}"
       },
       "ink": {
         "$value": "{color.neutral.100}"
       },
       "ink-muted": {
+        "$value": "{color.green.100}"
+      },
+      "rule": {
+        "$value": "{color.gold.500}"
+      },
+      "surface-subtle": {
+        "$value": "{color.gold.500}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.green.100}"
+      },
+      "surface-strong": {
         "$value": "{color.gold.100}"
       },
-      "rule": {
-        "$value": "{color.green.500}"
-      },
-      "surface-subtle": {
-        "$value": "{color.green.500}"
-      },
-      "ink-on-subtle": {
-        "$value": "{color.green.100}"
-      },
-      "surface-strong": {
-        "$value": "{color.green.100}"
-      },
       "ink-on-strong": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.600}"
       },
       "highlight": {
         "$value": "{color.green.300}"
@@ -352,33 +352,33 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "green-middle": {
+    "gold-middle": {
       "surface": {
-        "$value": "{color.green.500}"
+        "$value": "{color.gold.300}"
       },
       "logo": {
-        "$value": "{color.green.300}"
+        "$value": "{color.gold.600}"
       },
       "ink": {
-        "$value": "{color.neutral.100}"
+        "$value": "{color.gold.600}"
       },
       "ink-muted": {
-        "$value": "{color.green.300}"
+        "$value": "{color.gold.500}"
       },
       "rule": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.400}"
       },
       "surface-subtle": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.600}"
       },
       "ink-on-subtle": {
+        "$value": "{color.green.100}"
+      },
+      "surface-strong": {
         "$value": "{color.gold.100}"
       },
-      "surface-strong": {
-        "$value": "{color.green.100}"
-      },
       "ink-on-strong": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.600}"
       },
       "highlight": {
         "$value": "{color.green.300}"
@@ -387,100 +387,30 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "green-light": {
+    "gold-light": {
       "surface": {
-        "$value": "{color.green.100}"
+        "$value": "{color.gold.100}"
       },
       "logo": {
-        "$value": "{color.green.500}"
+        "$value": "{color.gold.600}"
       },
       "ink": {
-        "$value": "{color.neutral.600}"
+        "$value": "{color.gold.600}"
       },
       "ink-muted": {
-        "$value": "{color.green.500}"
+        "$value": "{color.gold.500}"
       },
       "rule": {
-        "$value": "{color.green.500}"
+        "$value": "{color.gold.400}"
       },
       "surface-subtle": {
-        "$value": "{color.green.200}"
+        "$value": "{color.gold.200}"
       },
       "ink-on-subtle": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.600}"
       },
       "surface-strong": {
-        "$value": "{color.green.600}"
-      },
-      "ink-on-strong": {
-        "$value": "{color.green.100}"
-      },
-      "highlight": {
-        "$value": "{color.green.300}"
-      },
-      "ink-on-highlight": {
-        "$value": "{color.neutral.600}"
-      }
-    },
-    "neutral-light": {
-      "surface": {
-        "$value": "{color.neutral.100}"
-      },
-      "logo": {
-        "$value": "{color.neutral.600}"
-      },
-      "ink": {
-        "$value": "{color.neutral.600}"
-      },
-      "ink-muted": {
-        "$value": "{color.neutral.400}"
-      },
-      "rule": {
-        "$value": "{color.neutral.300}"
-      },
-      "surface-subtle": {
-        "$value": "{color.neutral.200}"
-      },
-      "ink-on-subtle": {
-        "$value": "{color.neutral.600}"
-      },
-      "surface-strong": {
-        "$value": "{color.neutral.600}"
-      },
-      "ink-on-strong": {
-        "$value": "{color.neutral.100}"
-      },
-      "highlight": {
-        "$value": "{color.green.300}"
-      },
-      "ink-on-highlight": {
-        "$value": "{color.neutral.600}"
-      }
-    },
-    "neutral-middle": {
-      "surface": {
-        "$value": "{color.neutral.500}"
-      },
-      "logo": {
-        "$value": "{color.neutral.100}"
-      },
-      "ink": {
-        "$value": "{color.neutral.100}"
-      },
-      "ink-muted": {
-        "$value": "{color.green.100}"
-      },
-      "rule": {
-        "$value": "{color.neutral.200}"
-      },
-      "surface-subtle": {
-        "$value": "{color.neutral.200}"
-      },
-      "ink-on-subtle": {
-        "$value": "{color.neutral.600}"
-      },
-      "surface-strong": {
-        "$value": "{color.neutral.600}"
+        "$value": "{color.gold.600}"
       },
       "ink-on-strong": {
         "$value": "{color.green.100}"
@@ -492,33 +422,103 @@
         "$value": "{color.neutral.600}"
       }
     },
-    "neutral-dark": {
+    "purple-dark": {
       "surface": {
-        "$value": "{color.neutral.600}"
+        "$value": "{color.purple.600}"
       },
       "logo": {
-        "$value": "{color.neutral.100}"
+        "$value": "{color.purple.300}"
       },
       "ink": {
         "$value": "{color.neutral.100}"
       },
       "ink-muted": {
-        "$value": "{color.green.100}"
+        "$value": "{color.red.100}"
       },
       "rule": {
-        "$value": "{color.neutral.300}"
+        "$value": "{color.purple.500}"
       },
       "surface-subtle": {
-        "$value": "{color.neutral.500}"
+        "$value": "{color.purple.500}"
       },
       "ink-on-subtle": {
-        "$value": "{color.neutral.100}"
+        "$value": "{color.purple.100}"
       },
       "surface-strong": {
-        "$value": "{color.neutral.100}"
+        "$value": "{color.purple.200}"
       },
       "ink-on-strong": {
+        "$value": "{color.purple.600}"
+      },
+      "highlight": {
+        "$value": "{color.green.300}"
+      },
+      "ink-on-highlight": {
         "$value": "{color.neutral.600}"
+      }
+    },
+    "purple-middle": {
+      "surface": {
+        "$value": "{color.purple.400}"
+      },
+      "logo": {
+        "$value": "{color.red.100}"
+      },
+      "ink": {
+        "$value": "{color.neutral.100}"
+      },
+      "ink-muted": {
+        "$value": "{color.red.100}"
+      },
+      "rule": {
+        "$value": "{color.purple.500}"
+      },
+      "surface-subtle": {
+        "$value": "{color.purple.600}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.red.100}"
+      },
+      "surface-strong": {
+        "$value": "{color.purple.200}"
+      },
+      "ink-on-strong": {
+        "$value": "{color.purple.600}"
+      },
+      "highlight": {
+        "$value": "{color.green.300}"
+      },
+      "ink-on-highlight": {
+        "$value": "{color.neutral.600}"
+      }
+    },
+    "purple-light": {
+      "surface": {
+        "$value": "{color.purple.100}"
+      },
+      "logo": {
+        "$value": "{color.purple.500}"
+      },
+      "ink": {
+        "$value": "{color.purple.600}"
+      },
+      "ink-muted": {
+        "$value": "{color.purple.500}"
+      },
+      "rule": {
+        "$value": "{color.purple.500}"
+      },
+      "surface-subtle": {
+        "$value": "{color.purple.200}"
+      },
+      "ink-on-subtle": {
+        "$value": "{color.purple.600}"
+      },
+      "surface-strong": {
+        "$value": "{color.purple.600}"
+      },
+      "ink-on-strong": {
+        "$value": "{color.red.100}"
       },
       "highlight": {
         "$value": "{color.green.300}"

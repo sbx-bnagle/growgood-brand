@@ -14,6 +14,7 @@ export const SYNC = [
   { file: 'type.json', collection: 'Type', root: null },
   { file: 'space.json', collection: 'Space', root: 'space' },
   { file: 'layout.json', collection: 'Layout', root: null },
+  { file: 'themes.json', collection: 'Themes', root: 'theme' }, // D-062: each role aliases a Color variable
 ];
 
 const FIGMA_TYPE = { color: 'COLOR', dimension: 'FLOAT', number: 'FLOAT', fontWeight: 'FLOAT', fontFamily: 'STRING' };

@@ -169,6 +169,16 @@ function bottomOf(page) {
   return y;
 }
 
+// Every shape in an imported SVG takes one color variable; its frames stay clear.
+function paintShapes(node, ctx, path) {
+  if (node.children) {
+    if (node.type === 'FRAME') node.fills = [];
+    node.children.forEach(function (c) { paintShapes(c, ctx, path); });
+  } else {
+    fillWith(node, ctx, path);
+  }
+}
+
 // ---- Foundations ------------------------------------------------------------------------
 async function section(ctx, parent, title, note) {
   const s = stack(title, 'VERTICAL', parent.width - parent.paddingLeft - parent.paddingRight);
@@ -251,6 +261,61 @@ async function buildFoundations(ctx) {
     await text(ctx, tile, ratio.toFixed(2) + ':1, needs ' + pair[2] + ':1' + (ok ? '' : '. Fails D-030.'), 'small', fg, { fill: true, bold: !ok });
   }
 
+  // Color themes (D-062): one card per theme, like the playbook's, bound to the Themes variables
+  const themes = await section(ctx, root, 'Themes', 'Fifteen color themes, three per family (D-062). The neutral themes are the main ones; the others are for highlights and event graphics. Each role is a variable in the Themes collection that points at a Color variable, so a theme changes with the ramp. Every text role needs 4.5:1 on its surface.');
+  let failingThemes = 0;
+  let row = null;
+  let rowFamily = null;
+  for (const name of Object.keys(TOKENS['themes.json'].theme)) {
+    if (name.charAt(0) === '$') continue;
+    const family = name.split('-')[0];
+    if (family !== rowFamily) {
+      rowFamily = family;
+      row = stack(family, 'HORIZONTAL');
+      bindSpace(row, ['itemSpacing'], ctx, 'space.sm');
+      themes.appendChild(row);
+    }
+    const at = function (role) { return 'theme.' + name + '.' + role; };
+    const col = stack(name, 'VERTICAL', 320);
+    bindSpace(col, ['itemSpacing'], ctx, 'space.xs');
+    row.appendChild(col);
+    const card = stack('Card', 'VERTICAL', 320);
+    fillWith(card, ctx, at('surface'));
+    strokeWith(card, ctx, 'color.neutral.200', 1);
+    bindSpace(card, PAD_ALL, ctx, 'space.sm');
+    bindSpace(card, ['itemSpacing'], ctx, 'space.xs');
+    col.appendChild(card);
+    const logo = figma.createNodeFromSvg(LOGO_SVG);
+    logo.name = 'Logo';
+    logo.rescale(56 / logo.width);
+    paintShapes(logo, ctx, at('logo'));
+    card.appendChild(logo);
+    await text(ctx, card, 'Ink on the surface', 'h3', at('ink'), { fill: true });
+    await text(ctx, card, 'Muted ink', 'h3', at('ink-muted'), { fill: true });
+    const rule = figma.createRectangle();
+    rule.name = 'Rule';
+    rule.resize(288, 2);
+    fillWith(rule, ctx, at('rule'));
+    card.appendChild(rule);
+    rule.layoutSizingHorizontal = 'FILL';
+    for (const panel of [['surface-subtle', 'ink-on-subtle', 'Ink on the subtle panel'], ['highlight', 'ink-on-highlight', 'Ink on the highlight'], ['surface-strong', 'ink-on-strong', 'Ink on the strong panel']]) {
+      const box = stack(panel[0], 'VERTICAL');
+      fillWith(box, ctx, at(panel[0]));
+      bindSpace(box, PAD_ALL, ctx, 'space.xs');
+      card.appendChild(box);
+      box.layoutSizingHorizontal = 'FILL';
+      await text(ctx, box, panel[2], 'body', at(panel[1]), { fill: true });
+    }
+    const label = name.replace('-', ', ').replace(/^./, function (c) { return c.toUpperCase(); });
+    await text(ctx, col, label, 'h4', 'role.text.default', { fill: true });
+    for (const pair of [['ink', 'surface'], ['ink-muted', 'surface'], ['ink-on-subtle', 'surface-subtle'], ['ink-on-strong', 'surface-strong'], ['ink-on-highlight', 'highlight']]) {
+      const ratio = contrastRatio(ctx.hex(at(pair[0])), ctx.hex(at(pair[1])));
+      const ok = ratio >= 4.5;
+      if (!ok) failingThemes++;
+      await text(ctx, col, pair[0].replace(/-/g, ' ') + ': ' + ratio.toFixed(2) + ':1' + (ok ? '' : '. Fails D-062.'), 'small', 'role.text.muted', { fill: true, bold: !ok });
+    }
+  }
+
   // Type (TYPE-002, D-026, D-027)
   const type = await section(ctx, root, 'Type', 'Alegreya Sans only (D-020). Wide for 768px and up (D-026); Narrow under 768px (D-027). Every line height sits on the 4px baseline (TYPE-003).');
   const cols = stack('Sets', 'HORIZONTAL');
@@ -312,7 +377,7 @@ async function buildFoundations(ctx) {
   // Logo
   await section(ctx, root, 'Logo', 'The existing logo is the provisional mark (D-025). Its files go in Brand Assets / Logos; the Wordmark component holds its place until then.');
 
-  return { rebuilt: rebuilt, failingPairs: failing };
+  return { rebuilt: rebuilt, failingPairs: failing, failingThemes: failingThemes };
 }
 
 // ---- components (D-033) -----------------------------------------------------------------

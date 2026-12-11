@@ -207,3 +207,21 @@ test('Load tokens redraws a Foundations frame already built, and leaves a file w
   assert.notEqual(after[0], first);
   assert.deepEqual([after[0].x, after[0].y], [first.x, first.y]);
 });
+
+test('Foundations draws a card per theme, bound to the Themes variables, with the logo in the theme’s logo color (D-062)', async () => {
+  const { mock, err, result } = await built();
+  assert.equal(err, undefined, err && err.message);
+  assert.equal(result.foundations.failingThemes, 0);
+  const themesVars = mock.variables.filter((v) => v.variableCollectionId === mock.collections.find((c) => c.name === 'Themes').id);
+  assert.equal(themesVars.length, 15 * 11);
+  const foundations = top(mock, 'Foundations').find((n) => n.name === 'Foundations');
+  const section = foundations.children.find((n) => n.name === 'Themes');
+  const cards = [...walk(section)].filter((n) => n.name === 'Card');
+  assert.equal(cards.length, 15);
+  const byId = (id) => mock.variables.find((v) => v.id === id);
+  const goldMiddle = section.children.find((r) => r.name === 'gold').children.find((c) => c.name === 'gold-middle').children[0];
+  assert.equal(byId(goldMiddle.fills[0].boundVariables.color.id).name, 'gold-middle/surface');
+  const logo = goldMiddle.children.find((n) => n.name === 'Logo');
+  assert.equal(logo.width, 56);
+  assert.equal(byId(logo.children[0].fills[0].boundVariables.color.id).name, 'gold-middle/logo');
+});

@@ -16,15 +16,16 @@ Plugins, Development, GG Tokens, then Load tokens. It creates or updates:
 
 | Collection | Variables | Holds |
 |---|---|---|
-| Color | 20 | `green/300` and the rest of the primitives |
+| Color | 29 | `green/300` and the rest of the primitives, six levels per family (D-062) |
 | Color roles | 16 | Aliases to Color, such as `text/link` |
 | Type | 49 | Family, weights, and size and line height per role and set. The lead is aliased to heading 1. |
 | Space | 8 | Spacing |
 | Layout | 19 | Breakpoints and grids |
+| Themes | 165 | The fifteen color themes (D-062), eleven roles each, such as `gold-middle/surface`; each is an alias to Color |
 
 It also creates 18 text styles: `Wide/…` for 768px and up, and `Narrow/…` for under 768px, each bound to its size and line height variables. Every collection has one mode, named Value, because Starter allows one.
 
-Loading again updates values in place and deletes nothing. After token changes land in the repo, pull, run `npm run figma:build`, then Load tokens.
+Loading again updates values in place and deletes nothing. If the Foundations frame is already built, Load tokens redraws it too. After token changes land in the repo, pull, run `npm run figma:build`, then Load tokens.
 
 ## Build pages and components
 
@@ -32,7 +33,7 @@ Plugins, Development, GG Tokens, then Build pages and components. Load tokens fi
 
 | Page | What the plugin puts there |
 |---|---|
-| Foundations | One frame, rebuilt every time from this file’s variables: color swatches, each D-030 role pair with its contrast, both type sets, spacing, breakpoints and grids |
+| Foundations | One frame, rebuilt every time from this file’s variables: color swatches, each D-030 role pair with its contrast, a card per color theme with the logo and the contrast of each text role (D-062), both type sets, spacing, breakpoints and grids |
 | Components | Wordmark, Button, Card, CTA block, Hero, Header, Footer, FAQ item, Subscribe, Event details (Wide and Narrow), Art placeholder, Image with spot (D-033). Colors, spacing and text styles are bound to the tokens; properties are named after the include parameters. |
 | Templates | Web event page, flyer, postcard front and back, the sheet of four, and social feed, story and event cover, at their sizes, made of component instances (D-036) |
 
