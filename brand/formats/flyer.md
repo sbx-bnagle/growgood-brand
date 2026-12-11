@@ -32,7 +32,7 @@ You never set these. They are listed so you know what the spec feeds.
 
 ## Rules
 
-**FLY-001.** Fill the spec from the request only. A missing field stays empty: `[]` or `""`. Never write a field to fill space. Never write the website line, or a web address from the request into the note; the template prints the website on every flyer.
+**FLY-001.** Fill the spec from the request only. A missing field stays empty: `[]` or `""`. Never write a field to fill space. Never write the website line; the template prints ‘growgoodgardens.com’ on every flyer, so leave that bare address out. A web address the request gives for a page of its own (signing up, reserving, a list) stays, in the note, without ‘https://’: ‘Sign up at growgoodgardens.com/events.’
 *Why:* the template closes up around missing fields (see ‘Missing fields’); invented text breaks CLAIM-002.
 *Check:* the brand judge.
 
@@ -54,7 +54,7 @@ You never set these. They are listed so you know what the spec feeds.
 **FLY-006.** `cost`: one line that says what the money is for. A free event is ‘Free event’; add a condition after a semicolon: ‘Free event; registration required’. A price keeps the request’s figures, with what they pay for: ‘$10 admission’, ‘$5 suggested donation’, ‘Plants $5–$15; cash only’ (NAMES-007). If the request gives only a figure for coming to the event, write ‘admission’ after it and add a question (FLY-013).
 *Check:* the template reports a bare figure.
 
-**FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The description is at most 470 characters. If it is longer, drop whole sentences, first those that repeat another field, then those that matter least, until it fits; never reword a fact. List what you dropped in a question (FLY-013). The note is the practical line: parking, what to bring, access. Do not start it with ‘Note:’; the template adds it.
+**FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The description is at most 470 characters. If it is longer, drop whole sentences, first those that repeat another field, then those that matter least, until it fits; never reword a fact. List what you dropped in a question (FLY-013). The note is the practical line: parking, what to bring, access. Do not start it with ‘Note:’; the template adds it. On the full flyer the note shares the details column with the website line; if it runs past the bottom margin, drop whole note sentences until it fits, keeping first anything about access, safety or a web address, then what to bring, then the rest, and list what you dropped in a question (FLY-013).
 *Check:* the template reports a description over 470 characters, or text past the bottom margin.
 
 **FLY-008.** `spot`: the spot for what the event is about, using the table below, not for a word in its name. A watering can is for watering; a rain garden is about plants that need no watering. If the event is about a spot’s subject (a talk on birds), use that spot. A spot’s season is no reason to change it or to ask: the aster stands for any flower. The requester may name another, and their choice wins. Name up to two alternates. When no spot fits the subject well, use the closest and write the subject in `spot.gap` (‘rain gardens’, ‘seeds’); these are tallied to find which spots to draw next.
