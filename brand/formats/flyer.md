@@ -4,13 +4,13 @@ title: Flyers
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.3.0
+version: 0.4.0
 last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [flyer]
 rule_prefix: FLY
 depends_on: [verbal.mechanics, verbal.names-and-dates, verbal.voice, claims, visual.logo, visual.spots-and-icons]
-decisions: [D-006, D-007, D-063, D-064, D-065, D-066, D-067]
+decisions: [D-006, D-007, D-063, D-064, D-065, D-066, D-067, D-068]
 ---
 
 # Flyers
@@ -23,15 +23,16 @@ You never set these. They are listed so you know what the spec feeds.
 
 - Black only, no grays (D-065). The page color is the paper.
 - Alegreya Sans. Title 30pt bold on 27pt leading. Everything else 8pt on 9pt leading: the What line bold, the rest regular. All baselines sit on a 3pt grid.
-- Full flyer: 0.25in margin, four equal columns with 0.25in gutters. A 2pt rule across the page, its top 156pt (about 2.2in) above the bottom edge. The text hangs from it.
+- Full flyer: 0.25in margin, four equal columns with 0.25in gutters. A 2pt rule across the page, its top 162pt (2.25in) above the bottom edge. The text hangs from it.
 - 4-up flyer: 0.25in margin, two equal columns with 0.25in gutters. The text sits at the bottom of the card and the rule rides above the title, so shorter text moves down and the space between blocks stays the same.
 - A 0.4pt hairline above the note, when it follows the details. The note starts with ‘Note:’, which the template adds.
+- The website line, bold, last on every flyer: ‘For more info: growgoodgardens.com’ (C-019). On the full flyer it goes under the note, or in the note’s place when there is none, with a hairline above it when something is above it. On the 4-up it sits on the card’s last baseline, under a hairline.
 - The plain primary logo (`A-0032`, no spot inside) and one spot, both from their SVG files. Nothing else is an image on a flyer.
 - The spot’s size and the logo’s place and size. The spot sits to one side, never centered, and is as large as it can be while the open space left holds the logo with room around it. Where the spot pinches the open space, the pinch divides it into separate areas; the logo goes in the middle of the widest part of the largest area, off the page’s center line. On the 4-up the spot stands on the rule, and the rule is cut through its full height wherever the spot comes near it.
 
 ## Rules
 
-**FLY-001.** Fill the spec from the request only. A missing field stays empty: `[]` or `""`. Never write a field to fill space.
+**FLY-001.** Fill the spec from the request only. A missing field stays empty: `[]` or `""`. Never write a field to fill space. Never write the website line, or a web address from the request into the note; the template prints the website on every flyer.
 *Why:* the template closes up around missing fields (see ‘Missing fields’); invented text breaks CLAIM-002.
 *Check:* the brand judge.
 
@@ -82,7 +83,7 @@ The template handles these; nothing changes in the spec except the empty field.
 - No `description` (full flyer): `what` and the details move to column 3; the note moves to the top of column 4 without its hairline.
 - No `what` and no `description`: the details move to column 3, the note to column 4.
 - A missing detail (`when`, `where` or `cost`): its block is dropped and the blocks below close up.
-- No `note`: no hairline.
+- No `note`: no hairline above it; the website line takes its place.
 - No `what` and no `description`: the flyer renders; ask for them (FLY-013).
 - 4-up: everything above a missing field moves down, rule included.
 

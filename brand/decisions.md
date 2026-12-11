@@ -472,3 +472,9 @@ Affects: `brand/formats/flyer.md`, `verbal/names-and-dates.md` (NAMES-007), `too
 The spot sits left or right, never centered, and is at most 85% of the image width, so no flyer is symmetrical. The template splits the open space where the spot pinches it and puts the logo in the middle of the widest part of the largest area, off the center line, with room around it that grows with the space. A spot’s season is no reason to change it; the aster stands for any flower. When no spot fits, the spec names the subject in `spot.gap`, and `tools/flyer/spot-tally.mjs` counts spots and gaps, so the aster’s use and the missing spots can be watched over time.
 Why: Brad’s ratings on 2026-12-11: centered flyers felt symmetrical, logos sat at pinch points or close to the spot, and the aster may be overused.
 Affects: `brand/formats/flyer.md` (FLY-008, FLY-009, the spots table), `tools/flyer/`.
+
+### D-068 Every flyer ends with the website line
+2026-12-11, Brad Nagle, from his mock-ups of the full and 4-up flyers. Amends D-065; Leah reviews it with the other development decisions.
+Every flyer’s last line is ‘For more info: growgoodgardens.com’, bold, under a 0.4pt hairline. On the full flyer it goes under the note in the details column, or in the note’s place when there is none. The full flyer’s rule moves up 6pt, to 162pt above the bottom edge, so that column holds the extra line; the image area ends 18pt above it as before. The template adds the line, so a spec never carries it. The website joins the claims as C-019.
+Why: Brad’s direction on 2026-12-11. A flyer should send readers somewhere for more.
+Affects: `brand/formats/flyer.md`, `brand/claims.md` (C-019), `tools/flyer/render.mjs`.

@@ -28,8 +28,9 @@ function svgParts(id) {
 
 const PAGE_SCRIPT = String.raw`
 const PT = 4 / 3; // CSS px per pt
+const WEB = 'For more info: growgoodgardens.com'; // C-019; the last line of every flyer, bold
 const FMT = {
-  full: { w: 612, h: 792, ruleTop: 636, titleCol: 279, whatCol: 130.5, cols: [18, 166.5, 315, 463.5], colW: 130.5, bottom: 771, image: [18, 18, 594, 618], logo: [96, 126], logoTarget: 108, room: 1.3, gap: 18, max: { title: 50, what: 70, description: 470 } },
+  full: { w: 612, h: 792, ruleTop: 630, titleCol: 279, whatCol: 130.5, cols: [18, 166.5, 315, 463.5], colW: 130.5, bottom: 771, image: [18, 18, 594, 612], logo: [96, 126], logoTarget: 108, room: 1.3, gap: 18, max: { title: 50, what: 70, description: 470 } },
   '4up': { w: 306, h: 396, titleCol: 270, whatCol: 270, cols: [18, 162], colW: 126, last: 366, image: [18, 18, 288, null], logo: [42, 60], logoTarget: 51, room: 1.8, gap: 9, minImage: 96, max: { title: 50, what: 80 } },
 };
 const offsets = {};
@@ -321,23 +322,29 @@ window.renderFlyer = async function (spec, art) {
       if (what.length) last = Math.max(last, lines(what, 'what', 18, tb[tb.length - 1] + 18, 9, f.whatCol, 'what').pop());
       const n = para(page, 'body', f.cols[2], body0, f.colW, description); last = Math.max(last, body0 + (n - 1) * 9);
       let y = detailItems.length ? stack(f.cols[3], body0, detailItems) : null;
-      if (note) {
+      // The note, then the website line, each under a hairline when something is above it.
+      for (const [cls, text] of (note ? [['body', 'Note: ' + note]] : []).concat([['what', WEB]])) {
         let nb = body0;
         if (y != null) { rect(ov, f.cols[3], y + 9 - 0.2, f.colW, 0.4); nb = y + 18; }
-        const nn = para(page, 'body', f.cols[3], nb, f.colW, 'Note: ' + note); y = nb + (nn - 1) * 9;
+        if (cls === 'what') { wide(line(page, 'what', f.cols[3], nb, text), f.colW, 'the website line'); y = nb; }
+        else { const nn = para(page, 'body', f.cols[3], nb, f.colW, text); y = nb + (nn - 1) * 9; }
       }
-      if (y != null) last = Math.max(last, y);
+      last = Math.max(last, y);
     } else {
       const items = (what.length ? [{ lines: what, cls: 'what', label: 'what' }] : []).concat(detailItems);
       if (items.length) last = Math.max(last, stack(f.cols[2], body0, items.map((it) => (it.cls === 'what' ? Object.assign({}, it) : it))));
-      if (note) { const nn = para(page, 'body', f.cols[3], body0, f.colW, 'Note: ' + note); last = Math.max(last, body0 + (nn - 1) * 9); }
-      if (!items.length && !note) warnings.push('only a title: columns 3 and 4 are empty');
+      let y = null;
+      if (note) { const nn = para(page, 'body', f.cols[3], body0, f.colW, 'Note: ' + note); y = body0 + (nn - 1) * 9; }
+      if (y != null) { rect(ov, f.cols[3], y + 9 - 0.2, f.colW, 0.4); y += 18; } else y = body0;
+      wide(line(page, 'what', f.cols[3], y, WEB), f.colW, 'the website line'); last = Math.max(last, y);
+      if (!items.length && !note) warnings.push('only a title and the website line: column 3 is empty');
     }
     if (title.length) last = Math.max(last, tb[tb.length - 1]);
     if (last > f.bottom) errors.push('text runs to a baseline at ' + last + 'pt, past the bottom margin (' + f.bottom + 'pt)');
   } else {
     // 4-up: build from the bottom up so shorter text moves down.
-    let b = f.last; // the next block's first baseline sits relative to this
+    const base = f.last - 18; // the website line sits on the last baseline, under a hairline
+    let b = base; // the next block's first baseline sits relative to this
     const nn = note ? measureLines('body', 270, 'Note: ' + note) : 0;
     let noteFirst = null, hair = null, detLast = null, whatFirst = null;
     if (note) { noteFirst = b - (nn - 1) * 9; b = noteFirst - 18; hair = noteFirst - 9; }
@@ -347,13 +354,13 @@ window.renderFlyer = async function (spec, art) {
     const detOff = Math.max(col1Off, col2Off);
     let detFirst = null;
     if (detOff >= 0) { detLast = b; detFirst = detLast - detOff; b = detFirst - 15; }
-    else if (!note) b = f.last + 15; // nothing below the what line
+    else if (!note) b = base + 15; // nothing below the what line
     let whatLast = null;
     if (what.length) {
-      whatLast = detFirst != null ? detFirst - 15 : note ? hair - 9 : f.last;
+      whatLast = detFirst != null ? detFirst - 15 : note ? hair - 9 : base;
       whatFirst = whatLast - (what.length - 1) * 9;
     }
-    const below = whatFirst != null ? whatFirst : detFirst != null ? detFirst : noteFirst != null ? hair : f.last + 27;
+    const below = whatFirst != null ? whatFirst : detFirst != null ? detFirst : noteFirst != null ? hair : base + 27;
     const titleLast = below - (whatFirst != null ? 18 : 27); // the What line sits 18pt under the title, as on the full flyer
     const titleFirst = titleLast - (title.length - 1) * 27;
     ruleTop = titleFirst - 36;
@@ -367,6 +374,8 @@ window.renderFlyer = async function (spec, art) {
       if (where.length) lines(where, 'body', f.cols[1], detFirst, 9, f.colW, 'where');
     }
     if (note) { if (detFirst != null || what.length) rect(ov, 18, hair - 0.2, 270, 0.4); para(page, 'body', 18, noteFirst, 270, 'Note: ' + note); }
+    rect(ov, 18, f.last - 9 - 0.2, 270, 0.4);
+    wide(line(page, 'what', 18, f.last, WEB), 270, 'the website line');
     if (ruleTop - 18 < f.minImage) errors.push('the text leaves ' + (ruleTop - 18) + 'pt for the image; the least is ' + f.minImage + 'pt');
   }
 
