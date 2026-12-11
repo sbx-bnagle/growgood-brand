@@ -1029,6 +1029,41 @@ const TEMPLATES = [
     },
   },
   {
+    name: 'Poster / Tabloid',
+    row: 1,
+    build: function (ctx, made) {
+      // 11×17in, in color, printed on a print shop’s laser printer: no bleed, like the flyer (D-064).
+      const f = sheet(ctx, 'Poster / Tabloid', 792, 1224, 'VERTICAL', 'space.lg');
+      place(f, instanceOf(made, 'Wordmark'));
+      place(f, instanceOf(made, 'Art placeholder'), true, true);
+      place(f, instanceOf(made, 'Event details', 'Set=Wide'), true);
+      return f;
+    },
+  },
+  {
+    name: 'Bench / Ad',
+    row: 1,
+    build: function (ctx, made) {
+      // A bus bench back, 84×24in at 1pt per px. The shaded grid marks the 82.5×22.5in safe area,
+      // 0.75in (54pt) in from each edge; sizes vary by bench, so check the operator’s spec (D-064).
+      const f = sheet(ctx, 'Bench / Ad', 6048, 1728, 'HORIZONTAL', 'space.xl');
+      const safe = { r: 0.86, g: 0.33, b: 0.24, a: 0.08 };
+      f.layoutGrids = [
+        { pattern: 'COLUMNS', alignment: 'STRETCH', count: 1, gutterSize: 0, offset: 54, visible: true, color: safe },
+        { pattern: 'ROWS', alignment: 'STRETCH', count: 1, gutterSize: 0, offset: 54, visible: true, color: safe },
+      ];
+      const art = place(f, instanceOf(made, 'Art placeholder'), false, true);
+      if (art) art.resize(2400, art.height);
+      if (art) art.layoutSizingVertical = 'FILL';
+      const side = stack('Details', 'VERTICAL');
+      bindSpace(side, ['itemSpacing'], ctx, 'space.lg');
+      place(f, side);
+      place(side, instanceOf(made, 'Wordmark'));
+      place(side, instanceOf(made, 'Event details', 'Set=Wide'));
+      return f;
+    },
+  },
+  {
     name: 'Postcard / Front',
     row: 1,
     build: function (ctx, made) {

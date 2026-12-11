@@ -46,8 +46,8 @@ Until launch every check warns (D-054). Each rule carries a proposed level for l
 Affects: `checks/`, branch protection in both repos, D-047.
 
 ### O-21 Black and white print
-Raised 2026-11-17 in Phase 6. Needed before the print preflight checks color.
-Flyers and postcards will change to black and white. D-006 still says RGB PDF. Settle grayscale or pure black; how the color tokens, spots, illustrations and photographs print; and whether the color print templates stay as an option. Until then, print preflight checks size, margin, fonts and image resolution, and leaves color out.
+Raised 2026-11-17 in Phase 6. Narrowed 2026-12-11 by D-064: only the postcards print in black and white.
+Still to settle for the postcards: grayscale or pure black, and how photographs and the colored spots print. Until then, print preflight checks size, margin, fonts and image resolution, and leaves color out.
 Affects: D-006, D-007, `formats/flyer.md`, `formats/postcard.md`, `visual/color.md`, the format templates, print preflight.
 
 ### Closed
@@ -452,3 +452,9 @@ Affects: `tokens/color.json`, `tokens/color-roles.json`, `tokens/themes.json`, `
 The mark is drawn in one color, and nobody picks it: the color theme’s logo role sets it (D-062), and black and white work uses the shared ink `#231f20`. Recoloring the mark by hand stays forbidden. A logo with a spot is never suggested beside the same spot as the illustration or as an image mask, since the spot would appear twice. Beside any other spot, a spot mask or a collage with a spot, the suggestions weigh against the spot logo rather than rule it out. Spots may now be the main image of a design, on their own or as a mask for a photograph, because they are vector files and keep their line at any size; they are still never stretched or redrawn. Weights, smallest sizes, clear space and logo locations are drafted in the sheet ‘Logo and spot suggestions (draft)’ in Brand Assets, for Brad to correct before they move into the repo.
 Why: requests will be answered with about three designs, each a choice of image type, logo, theme and logo location. A fixed logo color would clash with most themes, and a ban on spot pairs would remove good options where a weight is enough.
 Affects: `brand/visual/logo.md`, `brand/visual/spots-and-icons.md`, the request drafter’s suggestions when they are built.
+
+### D-064 Posters and bench ads join the formats; only postcards print in black and white
+2026-12-11, Brad Nagle. Narrows O-21; Leah reviews it with the other development decisions.
+Two formats join the system: an 11×17in poster and a Chicago bus bench ad. Every format is in color except the postcards, printed four to a Letter sheet (D-007), which print in black and white. Posters print on a print shop’s laser printer, such as FedEx Office, so they follow the flyer’s rules: no bleed, everything inside a printer-safe margin (D-006). Bench ads are printed by the bench operator, such as Wright Advertising. The usual bench is 7×2ft (84×24in) with a safe copy area of about 82.5×22.5in, but it varies by bench, so each run is checked against that operator’s spec. Brad will mock up each format in Figma, marking what can change, and the suggestion tables follow from the mock-ups.
+Why: Brad’s direction on 2026-12-11, ahead of the mock-ups; the reasons are his to add.
+Affects: the Figma Templates page (Poster / Tabloid and Bench / Ad frames), `_data/request-formats.yml` and the renderers once the mock-ups exist, O-21.

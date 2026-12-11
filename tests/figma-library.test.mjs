@@ -10,7 +10,7 @@ import { ratio } from '../tools/lib/color.mjs';
 const docs = Object.fromEntries(TOKEN_FILES.map((f) => [f, JSON.parse(readFileSync(new URL(`../tokens/${f}`, import.meta.url), 'utf8'))]));
 const resolved = resolveAll(TOKEN_FILES.flatMap((f) => flatten(docs[f])));
 const COMPONENTS = ['Wordmark', 'Button', 'Card', 'CTA block', 'Hero', 'Header', 'Footer', 'FAQ item', 'Subscribe', 'Event details', 'Art placeholder', 'Image with spot'];
-const TEMPLATES = ['Web / Event page', 'Flyer / Letter', 'Postcard / Front', 'Postcard / Back', 'Postcard / Sheet of four', 'Social / Feed', 'Social / Story', 'Social / Event cover'];
+const TEMPLATES = ['Web / Event page', 'Flyer / Letter', 'Poster / Tabloid', 'Bench / Ad', 'Postcard / Front', 'Postcard / Back', 'Postcard / Sheet of four', 'Social / Feed', 'Social / Story', 'Social / Event cover'];
 
 async function built(opts) {
   const mock = mockFigma(opts);
@@ -160,6 +160,9 @@ test('templates: every format at its size, built from component instances', asyn
   assert.deepEqual(Object.keys(frames), TEMPLATES, 'no waiting note left behind');
   const size = (name) => [frames[name].width, frames[name].height];
   assert.deepEqual(size('Flyer / Letter'), [612, 792], 'Letter at 1pt per px (D-034)');
+  assert.deepEqual(size('Poster / Tabloid'), [792, 1224], '11×17in at 1pt per px (D-064)');
+  assert.deepEqual(size('Bench / Ad'), [6048, 1728], '84×24in (D-064)');
+  assert.equal(frames['Bench / Ad'].layoutGrids[0].offset, 54, 'the 0.75in safe area');
   assert.deepEqual(size('Postcard / Front'), [306, 396], 'quarter Letter (D-007)');
   assert.deepEqual(size('Postcard / Back'), [306, 396]);
   assert.deepEqual(size('Postcard / Sheet of four'), [612, 792]);
