@@ -190,6 +190,7 @@ figma.ui.onmessage = async function (msg) {
       post('init', { settings: settings, status: await status() });
     } else if (msg.type === 'import') {
       const result = await importTokens();
+      result.foundations = await refreshFoundations();
       post('imported', { result: result, status: await status() });
       figma.notify('Tokens loaded: ' + result.total + ' variables, ' + result.styles + ' text styles');
     } else if (msg.type === 'build-library') {

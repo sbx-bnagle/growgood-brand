@@ -190,3 +190,20 @@ test('building again keeps templates that exist', async () => {
   assert.equal(result.templates.kept.length, TEMPLATES.length);
   assert.equal(top(mock, 'Templates').find((n) => n.name === 'Flyer / Letter'), flyer);
 });
+
+test('Load tokens redraws a Foundations frame already built, and leaves a file without one alone (D-062)', async () => {
+  const fresh = mockFigma();
+  const sendFresh = runPlugin(fresh);
+  await sendFresh({ type: 'import' });
+  assert.equal(plain(fresh.messages.find((m) => m.type === 'imported').result).foundations, false);
+
+  const { mock, send, err } = await built();
+  assert.equal(err, undefined, err && err.message);
+  const first = top(mock, 'Foundations').find((n) => n.name === 'Foundations');
+  await send({ type: 'import' });
+  const after = top(mock, 'Foundations').filter((n) => n.name === 'Foundations');
+  assert.equal(plain(mock.messages.filter((m) => m.type === 'imported').pop().result).foundations, true);
+  assert.equal(after.length, 1);
+  assert.notEqual(after[0], first);
+  assert.deepEqual([after[0].x, after[0].y], [first.x, first.y]);
+});

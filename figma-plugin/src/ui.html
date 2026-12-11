@@ -70,6 +70,8 @@
     } else if (msg.type === 'imported') {
       const r = msg.result;
       log(`Loaded ${r.total} variables (${r.created} new, ${r.changed} values changed) and ${r.styles} text styles.`);
+      if (r.renamed) log(`Renamed ${r.renamed} color variables to the six-level ramp (D-062).`);
+      if (r.foundations) log('Redrew the Foundations frame from the new values.');
       if (r.unbound) log(`${r.unbound} text style fields could not be bound to variables in this Figma version; their values are set.`);
       $('status').textContent = statusText(msg.status);
       $('import').disabled = false;

@@ -780,6 +780,18 @@ async function buildTemplates(ctx, made) {
   return { created: created, kept: kept };
 }
 
+// Load tokens calls this: a Foundations frame already built is redrawn from the new variables, so
+// it never shows an old ramp. A file with no Foundations frame is left alone.
+async function refreshFoundations() {
+  const page = figma.root.children.filter(function (p) { return p.name === 'Foundations'; })[0];
+  if (!page) return false;
+  if (page.loadAsync) await page.loadAsync();
+  const built = page.children.some(function (n) { return n.getPluginData(MARK) === 'foundations'; });
+  if (!built) return false;
+  await buildFoundations(await libraryContext());
+  return true;
+}
+
 async function buildLibrary() {
   const ctx = await libraryContext();
   const pages = await ensurePages();

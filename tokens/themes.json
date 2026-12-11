@@ -1,5 +1,5 @@
 {
-  "$description": "Color themes (D-062), draft. Three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Each role points at a primitive. tools/check-tokens.mjs checks every text role on its surface at 4.5:1. Not yet built into the theme or Figma.",
+  "$description": "Color themes (D-062), draft. Three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Each role points at a primitive. tools/check-tokens.mjs checks every text role on its surface at 4.5:1. tools/build-tokens.mjs builds one gg-theme-* class per theme into the theme’s styles; not yet in Figma.",
   "theme": {
     "$type": "color",
     "purple-dark": {
