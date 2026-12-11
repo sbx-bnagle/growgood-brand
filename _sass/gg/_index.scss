@@ -3,6 +3,7 @@
 // layer in gg/site/ (D-051). Everything is scoped to gg- classes, so the site's
 // own styles and these can live side by side while pages move over. Use: @use "gg/index";
 @use "custom-properties";
+@use "themes";
 @use "base";
 @use "type";
 @use "components/wordmark";

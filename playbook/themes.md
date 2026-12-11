@@ -5,7 +5,23 @@ title: "Themes"
 
 # Themes
 
-Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](tokens.html), and `tokens:check` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in `tokens/themes.json`; the themes are not yet built into the theme’s styles or Figma.
+Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](tokens.html), and `tokens:check` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in `tokens/themes.json`. The theme’s styles carry each as a class, and these cards are drawn with them; Figma doesn’t have them yet.
+
+## Using a theme
+
+Put the theme’s class on a block. Inside it, three classes make panels and three color text, lines and the logo. The theme’s components inside the block follow it, because the class points the color roles at the theme.
+
+```html
+<section class="gg-theme-gold-middle">
+  <svg class="gg-theme-logo">…</svg>
+  <h2>Ink on the surface</h2>
+  <p class="gg-theme-muted">Muted ink</p>
+  <hr class="gg-theme-rule">
+  <div class="gg-theme-subtle">Subtle panel</div>
+  <div class="gg-theme-strong">Strong panel</div>
+  <a class="gg-theme-highlight" href="…">An action</a>
+</section>
+```
 
 <svg class="pb-theme__defs" aria-hidden="true" focusable="false"><symbol id="pb-logo" viewBox="0 0 1156.348274562 1152.773220793"><path d="M137.012271983,454.788724662l36.913464622,6.315624765.225895655,1.479411956c1.879354621,12.312431584,2.866310781,21.877538257,3.248682636,30.315741213.384489338,8.475827747.10315103,17.303923936-.836487001,26.239058104-3.067850318,24.442804271-12.988368667,42.275234967-29.489714203,53.041069361-8.17451708,5.337010571-17.781379684,8.930620914-28.742841316,10.766522071-11.01468477,1.844815335-23.397654501,1.915545838-37.072310136.198718451-28.889698934-3.627551017-50.550545928-13.695416021-64.38133728-29.923206897-13.875087886-16.280881406-19.235490264-37.877857094-15.931788017-64.190901316,2.123025227-16.906890934,8.780790157-33.104323767,19.788602006-48.140372422l.8837023-1.20757061,14.99720023,5.814031648-.001890926,4.170330682-.415921204.529920689c-11.293576843,14.392555959-17.895473739,28.663635393-19.622415278,42.416265758-2.582889158,20.573934954,1.687115309,37.184471587,12.690555514,49.370115454,11.079595021,12.269446836,29.152049644,20.054457825,53.71599166,23.138389302,23.526057145,2.953928055,41.962716511.334013221,54.797668011-7.788101102,12.715926568-8.041025868,20.359265899-21.647766941,22.717919443-40.443528235.828985795-6.601786571,1.134951965-12.949894616.910211788-18.867301328-.210733661-5.630078909-.831980997-12.073888531-2.164372199-21.055273512l-23.718872492-5.415099347-26.037044825-4.488681029,1.767264282-17.301580231L137.012271983,454.788724662ZM147.372965859,376.933912763l-12.752160109,27.90261799,11.171675999,4.206887647,50.579209168,20.878063937-6.989506466,16.456148532-49.32423148-21.85434395-111.783076231-46.588891177,20.336675248-45.591980194c6.938503437-15.182315919,16.301588744-25.268204485,27.83344385-29.988231316,11.57902182-4.732432672,24.837681658-3.756374108,39.405539761,2.903317383,11.687258593,5.341671121,20.589691757,13.107958278,26.460076595,23.083424042,5.514089534,9.364384992,8.127534237,20.281232945,7.779790116,32.479378827,25.457838904-.912305045,81.045252722-11.131977432,107.928446843-19.461068497l.641622605-.144155381,3.398531636,1.555708082.04161444,1.204509951c.117740635,3.410660426-.505946417,7.654235279-1.906615656,12.972924478l-.163214735.619558135-2.749974222,2.216651038-.487455158.089366982C227.70873206,367.239795438,175.266405587,376.326367498,147.372965859,376.933912763ZM130.281692494,340.727862004c-4.137451533-7.847899487-11.278241866-14.131929592-21.223505397-18.677476346-10.321039364-4.717566791-19.488239443-5.516951025-27.247433974-2.375706565-7.803848923,3.162885312-14.398334287,10.110415758-19.600435309,20.649720478l-12.219226262,27.172080808,70.019742061,30.353965806,14.00904302-29.443697309C135.646964136,357.832148501,134.389458795,348.521511197,130.281692494,340.727862004ZM355.345427546,231.846230789l-13.657314408-112.268187382,80.396433837,76.269619917,1.006067319.955081337,15.043455285-7.780226326-25.887375732-175.548810346-15.976942795,8.264111766,3.75675241,16.181186399,20.961324611,134.794245233-100.126379226-97.542455964-11.29413283-12.922668964-16.640819945,8.607932859,31.417188605,31.565912031,13.795042892,112.698835834-97.201543085-93.356573376-10.314702083-12.244042356-16.407460346,8.485996128,126.075263862,121.628820875L355.345427546,231.846230789ZM646.373988502,175.554564928c9.234450632.973189962,16.756964148,1.86779622,26.417828327,1.791435944,9.660916615-.0760472,21.112633397-1.042964324,31.162122809-2.110082665.302030108-.031918223,1.117573973-.065837895,1.476224895-.230511619,1.829642943-11.400300562,4.462264542-26.220633108,6.698192341-36.689284901,2.236136774-10.468364935,3.720425263-16.616651684,5.571726289-26.315688982-5.788524013-.451830428-11.535780174-1.245306746-17.308037985-1.782579487-1.53001499,8.488784277-3.239344463,17.82576868-5.016923158,26.064411767-1.777631131,8.238330009-3.500828382,15.369035978-5.132034875,23.46310998-6.780338844.582019245-15.467422459,1.549052623-21.890144789,1.389476994-6.760793302-.167968828-13.020007531-.383253573-18.886212625-1.654402564-16.715309645-3.621505271-30.500169618-8.852928551-39.650565405-24.563345666-9.150448225-15.710730192-8.828631265-36.464391726-5.728466348-54.614779968,3.236778249-18.948951006,9.440402836-39.871823947,24.910824105-52.312466584,15.47026473-12.44061642,30.656632338-13.766216936,51.047161635-10.884178764,13.627646077,1.92618503,32.054019019,10.809648598,43.56858049,20.583606465.10580153.089780763.673714885.441403951.63120576.470088271,1.425669647.047995992,2.776318767.060277987,4.174527079.094205531,1.953176275-4.981222357,3.950878907-9.948337697,5.872735128-14.93976362-.154332259-.217155426-1.015584234-.697314781-1.288480235-.909417879-13.595653122-10.555773478-33.069038793-18.516839826-49.022762054-20.860017765-24.827567268-3.646161334-46.188869671-1.491686645-65.716453951,13.597293267-19.527375306,15.089266771-28.135025248,39.149945986-32.125672448,62.829684701-3.768340527,22.361825606-3.055062531,46.223803569,8.511813872,65.772567975C606.218053761,163.292689765,625.398231928,171.093333877,646.373988502,175.554564928ZM1110.031405377,393.427648846c-.000364744.000704809,3.393098125-8.262033186-.962764463,2.385300797-4.364092061,10.667380173-27.732380417,34.473477679-46.289006578,39.591161172-9.694956896,2.67368448-24.496418069,10.578001949-35.330139516,11.351935963-12.807668136.915290723-24.351999906,2.425569514-36.654084679-1.498329499-22.830315227-7.281345863-37.186745291-22.809887617-47.800835594-44.75740898-2.672445404-5.526116028-6.96148405-15.513776707-10.193557481-22.845778189-3.232125867-7.332314559-7.535182433-17.817797359-10.993249391-25.705457132-.189625769-.432683683.282920604-1.743907851-1.541838031-1.357497917,23.928029907-11.197654723,24.59236706-10.670996609,52.782605163-24.053735927,28.190081563-13.382713099,74.312944883-36.600403753,106.026346125-52.142614506,10.898830371,17.709539999,18.102099357,37.414953792,27.369682645,55.84283823C1114.401945102,351.338603378,1118.15532557,370.331814696,1110.031405377,393.427648846ZM980.238389052,341.530899171c-24.778030243,11.541824656-17.77177603,8.86689351-37.863038476,18.382333213,3.551082296,5.164597319,5.927324388,13.512179058,8.303902823,18.68423689,2.552178226,5.554627556,5.165927886,12.99501806,7.331679724,17.063968906,8.896996777,16.714896703,18.270740832,28.357900894,37.142715121,33.358488377,18.871974289,5.000587483,40.215775166-1.101783466,58.040471437-9.179972143,16.41058759-7.437410112,33.255460509-18.093091948,40.839589819-34.877292501,7.584076873-16.78451363,4.27127729-32.087367549-2.466187925-49.258584229-1.710865811-4.360462418-5.834462762-12.896243477-8.754677714-18.734263279-2.641982251-5.281776956-6.026923542-13.873360766-10.268911-19.0477658C1044.928114424,311.242697283,1005.016262757,329.989100732,980.238389052,341.530899171ZM448.240412074,1067.023552684l-8.235663457,25.10426155-7.789441647,22.119006835c-9.065152083-.505658812-16.470609088-1.232156072-22.029347676-2.161826391-5.837207997-.969971152-11.993148109-2.549542233-18.296765331-4.694202682-17.93447528-6.100841077-29.720820034-16.329828756-35.03212274-30.404230816-5.368677503-14.208213754-4.218939419-32.794467352,3.416936631-55.243886842,7.972093081-23.437184146,19.240510983-39.568979551,33.49220505-47.947435688,14.153624741-8.320441267,31.28366992-9.156238417,50.914899108-2.477808133,13.121419972,4.463158049,25.768643415,13.805970636,37.590335317,27.768704658l.434748253.513519433,4.083141381.844287708,8.718590314-13.518102253-1.004395746-1.109186064c-12.51013399-13.813228727-27.032337104-23.599143711-43.163192536-29.086060106-25.106338995-8.539288222-47.340266085-7.642315571-66.08432498,2.665293945-18.683339707,10.275211135-32.910838909,29.462155793-42.286834574,57.028329015-8.854708544,26.03055504-9.705124544,48.463075142-2.528089748,66.673613701,7.217830435,18.331469597,22.68485697,31.643447447,46.008757558,39.57713497,8.569616427,2.722617132,17.159322146,4.778083958,25.530246888,6.107846454,8.336947431,1.325962633,18.873031428,2.323615383,31.315783954,2.965072247l1.494913025.077293297,11.582557667-35.781737315,8.726195155-24.752119724L448.240412074,1067.023552684ZM565.502274236,976.787793182l53.789369991,175.985427611-18.704717068-.731625517-3.485432091-15.996751059-10.97935722-36.054493756-39.294945938-2.056667524-35.312689687-.865911585-14.78345221,34.545783341-5.015125505,16.164470021-18.778382438-.735838693,73.643247092-172.304099686,18.516776976.724594532L565.502274236,976.787793182ZM554.530071716,996.573212864l-36.093597621,84.57281888,30.641673699,1.445802862,32.050205752,1.00804746L554.530071716,996.573212864ZM758.781949853,1118.067353643l.796462583,3.652316479-.939693429.756045329c-2.658343558,2.140150753-6.427708707,4.186365137-11.523218156,6.257069465l-.59337717.241001154-3.42308559-.869253112-.364113192-.336834375c-23.345175986-17.853628546-46.921309895-38.766041635-62.793411791-56.018555985l-29.974061358,6.53622139,2.608957442,11.964287183,12.199412735,53.340440342-17.468067183,3.810142635-10.677393499-52.883405005-26.597093823-118.145548716,46.336157787-10.389005075c16.315682111-3.55147387,29.996793824-2.115101942,40.690426174,4.279390138,10.732691411,6.423998482,17.904430932,17.616354853,21.316871262,33.26718727,2.737599341,12.555562175,1.864943725,24.336947869-2.593804126,35.017606746-4.18393185,10.028890888-11.350805477,18.668712833-21.319284221,25.708852902,17.177053807,17.61458687,39.200193847,36.795791289,63.818550537,53.385919595L758.781949853,1118.067353643ZM700.866629983,1008.169994884c-2.417464349-11.088071756-7.27735934-18.902517277-14.44497402-23.225147842-7.210843997-4.346288751-16.720419246-5.446881345-28.280415406-3.293156401l-27.037942732,6.40623029,15.689188254,74.347583258,31.961492561-6.455822235c9.436204256-5.043006906,16.130545587-11.634548383,19.901139858-19.596105771C702.451969659,1028.335479842,703.195993478,1018.853117361,700.866629983,1008.169994884ZM878.928611684,955.729867033c14.881358275,26.23418743,20.32350745,50.214038756,16.175096016,71.272261349-4.171804406,21.172216619-17.835472236,38.457431692-40.611050735,51.376165409-5.745535813,3.2590926-13.234688849,7.35158621-22.259325893,12.163443762-8.93366108,4.765078023-17.368067034,9.186474736-25.067850002,13.141729311l-1.690463523.868271377-25.85031308-47.261299003-60.448278397-104.910285376,51.685960009-30.590814154c21.544220513-12.220695806,41.876657081-15.432352919,60.463812155-9.562997914l.000313077-.000052437C849.860737837,918.081335304,865.876666098,932.718146455,878.928611684,955.729867033ZM777.933994267,935.812164043c-4.324304882,2.453294576-10.11854208,5.894348246-17.221217648,10.228522358-6.413732589,3.912374779-12.456232566,7.666015059-17.989691901,11.174755303l50.86942093,91.279712502,19.608077113,33.53021394q9.042840827-4.561924741,18.572877863-9.40693262c6.847959585-3.475920101,12.436023489-6.439563531,16.610307246-8.808509355,17.245683596-9.782660255,27.423262603-23.049758386,30.249344775-39.433257666,2.851953569-16.530738098-1.944219012-35.917699594-14.255534362-57.622477905-11.335095583-19.980897181-24.476208244-32.700060235-39.058271689-37.803433996C810.831104601,923.885090985,794.887980746,926.192297557,777.933994267,935.812164043ZM1016.775087008,923.089863972l-32.326732841,35.507052182-23.081317811,23.082772098-28.354599484-29.073704363-19.437076805-19.487792888,43.452842323-43.756069937-8.476497839-10.657760231-3.465260422-.356225957-20.550676094,21.267845254-22.300090791,22.291470754-42.888260337-42.929686509,23.248436968-23.975921178,27.349416788-27.044049232-8.181557373-10.81079771-3.657477242-.700607981-63.001791133,64.054214476,86.878149612,84.384851022,38.230979042,40.685308682,68.627476795-71.203834784-8.411095604-10.57666238L1016.775087008,923.089863972ZM960.649188172,692.24337914l-6.34187746,15.873519974,135.716522446,62.617692302-170.469755686,16.593918319-1.040705848.127956796-7.374866861,14.571671355,105.825495395,61.425478563,46.272362694,26.634941958,7.476667668-15.030412898-50.217025585-27.666600806-75.439051982-46.897462259,170.270792847-16.890774963,1.038930716-.128946924,7.657464655-15.394140649-47.205383093-22.271924069L960.649188172,692.24337914ZM1137.415938737,626.689529957c-7.319170418-7.33726439-16.735654405-11.732829849-25.668680156-14.608819092-8.93302575-2.875671806-16.31235069-2.522680631-24.267984511.1441169-7.955633821,2.666480093-12.065504984,6.67858032-17.964616034,12.29088604-5.899269768,5.612623158-11.06541623,13.706977432-15.999197998,20.28524731-4.078286071,5.437714762-8.321163801,12.338501756-12.509600895,16.898500153-4.188595813,4.55968096-7.238541139,7.523917997-12.214383456,10.035488295s-8.636062402,2.911224873-14.09282345,1.647503771c-5.098214707-1.180869755-9.387120962-3.335639621-13.418743632-7.402339201-4.03162267-4.066382143-7.373611053-8.609873759-9.15269292-14.771347403-1.778923148-6.161473645-2.295712386-12.892431252-1.197852695-19.831945694.764232241-4.830773103,2.565058619-10.274836627,4.879499852-15.06529509,2.314441233-4.790141025,5.851177895-9.548538239,9.326649003-13.748561824.136498385-.165067815.434890205-.458380625.583768677-.630432079-.203477826-1.615759961-.436953553-3.216282894-.652970184-4.826328969-4.997904266-1.927166744-9.974857616-3.88734705-14.987681473-5.788801307-.17935253.321247363-.639637784.886604631-.812165395,1.192932403-5.985771652,10.622748791-11.481418868,22.294630524-13.506039111,34.071901707-1.760987895,10.243410254-1.086590638,19.926859688,1.391807378,29.265888777,2.478239296,9.338711651,7.2248913,16.272512208,13.470327324,22.726981224,6.245436023,6.454786455,13.94029444,9.810424677,22.041473633,11.880438568,8.101337912,2.069696454,15.217506661,1.246896882,22.568103452-1.529099358,7.350438071-2.77599624,11.746638406-6.843965573,17.30799531-12.371832757,5.561198186-5.527867184,10.578148737-13.590795085,15.336545952-19.890989182,4.263035049-5.644049531,8.633522897-12.489919732,13.102733996-17.145467,4.4692111-4.655864706,7.201400881-7.276633712,12.899573609-9.483463427,5.698331447-2.206829715,10.389590502-2.116359855,16.601219367-.098405813,6.211628865,2.017954042,12.197083079,5.063772672,17.221017269,10.205635119,5.02409291,5.141545009,9.709638078,10.7319475,11.622837545,18.440931912,1.913199467,7.708984413,2.251747208,15.760484542.601703931,24.193545276-1.439899251,7.359167619-4.533809754,15.543991753-8.256723865,22.343515991-3.723072831,6.7992068-8.695740767,12.325804232-14.202657036,17.707649887-.223793865.218714855-.665667709.507266094-.910888646.740265664.347594727,1.443073631.734869216,2.872814862,1.099288163,4.310492046q8.042770581,2.41887837,16.083160377,4.83458236c.202049354-.277758343.586149463-.612655546.779627989-.878033802,4.769507548-6.543034249,9.409659067-12.781327915,12.672605363-20.339211789,3.262946295-7.557883874,6.499862665-16.504559463,7.815484897-24.539870249,1.875424332-11.453484315,1.97129064-23.059338922-.902793974-33.830966184C1151.228781778,642.352878439,1144.735109155,634.026476909,1137.415938737,626.689529957ZM729.18007483,169.791665298c-3.141379685-18.553803679,2.809951601-38.48002223,14.909747803-62.959533059,12.015553974-24.309235873,31.671940925-42.833410685,51.591715577-50.384951435,20.974605973-7.955553129,42.791701179-4.79182128,64.758335708,9.436528304,21.166666684,13.710017471,32.519343601,31.543672432,33.737848977,52.921784186l.000154934-.000034457c1.156067575,20.334793808-5.907321868,42.558670017-24.00692529,64.920890865-17.886156775,22.098823505-34.970164577,36.516718791-54.123291421,41.355075809-18.280870872,4.615756767-37.015602808.797748838-55.742594047-11.331971963C742.653641118,202.316441556,732.184736824,187.545004912,729.18007483,169.791665298ZM769.374689946,201.545429407c14.714325291,9.530831805,28.51904326,12.322701006,42.532072776,8.139022923,14.47365987-4.318963375,27.710667867-15.175380505,41.70304626-34.374172152,14.650070462-20.10178244,22.236923224-38.240574643,21.746203706-54.311438442-.509024502-16.419302521-7.901472024-31.854758259-24.18734161-42.403528437-16.768522379-10.861256431-34.338310907-11.466249481-49.951069145-5.241001206-15.250102182,6.084435495-28.884158968,20.393278742-41.216596259,41.959414061-11.783797291,20.607074131-16.429468781,40.014963111-13.977549112,51.483943517C747.752420257,180.97304381,755.081741097,192.287704741,769.374689946,201.545429407ZM232.615091891,328.805305649c-18.699287961,2.109153168-38.265381223-4.93645002-62.037312628-18.373220308-23.606582577-13.343228434-41.013873474-33.995221657-47.450781131-54.302594941-6.781889444-21.382958095-2.41490232-42.99138853,13.008006293-64.136431787,14.861074023-20.375005188,33.29601424-30.722734489,54.708798724-30.755569205l-.000025824-.000156604c20.367609886-.028265867,42.166255812,8.254920716,63.491909894,27.565048713,21.074480369,19.08242337,34.524236241,36.938601405,38.294575813,56.33026214,3.596381556,18.508416737-1.253193613,37.002983126-14.40130001,55.029564214C265.836055275,317.153453822,250.507573304,326.788335147,232.615091891,328.805305649ZM266.545889349,290.430709843c10.331005838-14.163983975,13.883019942-27.792922586,10.481724772-42.016120175-3.510865738-14.690612527-13.617633456-28.508478496-32.01214742-43.542510218-19.259699929-15.740717279-36.950543273-24.320354754-53.023922197-24.720303318-16.422296651-.400966266-32.243421798,6.125408933-43.677827536,21.802158145-11.77313916,16.141357699-13.350121218,33.650687016-7.998972411,49.584209611,5.23063396,15.56362555,18.762544236,29.969107276,39.612687875,43.476835152,19.922934614,12.906822197,39.043793785,18.620066706,50.630950545,16.806997534C244.807747653,310.880619165,256.510905097,304.189087067,266.545889349,290.430709843ZM884.079974168,190.292745809c17.702200348-20.541212473,41.359617866-33.573848155,62.533621891-35.915312405,22.296387667-2.469451489,42.633630806,6.039339464,60.354372,25.299415119,17.075384138,18.558463327,23.618129088,38.661079829,19.462991108,59.666678626l.000184462.000303204c-3.955444322,19.979894734-16.341472223,39.737561734-39.449258887,56.875636193-22.835237267,16.935455601-42.97681755,26.63363305-62.731432486,26.539190815-18.85446528-.092794654-36.04345601-8.465032123-51.150800074-24.884683795-14.239655419-15.476592253-20.690906833-32.392889208-19.169793156-50.334796152C855.518042007,228.78867749,866.254050505,210.978022902,884.079974168,190.292745809ZM870.987510133,248.843587664c-1.863563416,14.158170209,2.41019544,26.944077857,13.940494884,39.475778194,11.870148281,12.901306487,24.541405346,19.050370405,39.155146641,18.496004381,15.093582459-.570031157,30.620948407-7.779918308,48.962043862-22.878903728,19.2030819-15.809589907,31.076733706-31.481231936,34.612203751-47.165859625,3.604829003-16.02676125.298273995-32.818631982-12.839791339-47.097982267-13.52727728-14.702508815-30.39012579-19.673167211-47.062539621-17.541411045-16.285991903,2.086267135-33.059554593,12.539800551-50.383824143,30.345906573C880.817478292,219.491353183,871.475180488,237.125354304,870.987510133,248.843587664ZM197.376392443,873.48196756l40.088924865-34.540952744-44.162350266-37.460563543-36.779825123-43.481611842-38.972090113,45.607916438-41.970085272,35.334258951,59.254603824,54.030084968,21.687571564,26.912090417L197.376392443,873.48196756Z"/></symbol></svg>
 
@@ -13,38 +29,38 @@ Draft (D-062). Fifteen color themes, three per family: dark, middle and light. T
 
 <div class="pb-themes">
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-neutral-100); --t-logo: var(--gg-color-neutral-600); --t-ink: var(--gg-color-neutral-600); --t-ink-muted: var(--gg-color-neutral-400); --t-rule: var(--gg-color-neutral-300); --t-surface-subtle: var(--gg-color-neutral-200); --t-ink-on-subtle: var(--gg-color-neutral-600); --t-surface-strong: var(--gg-color-neutral-600); --t-ink-on-strong: var(--gg-color-neutral-100); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in neutral 600"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-neutral-light">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in neutral 600"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Neutral, light</strong>: neutral 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 600 on neutral 100, 15.13:1</li><li>ink muted: neutral 400 on neutral 100, 4.63:1</li><li>ink on subtle: neutral 600 on neutral 200, 12.53:1</li><li>ink on strong: neutral 100 on neutral 600, 15.13:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-neutral-500); --t-logo: var(--gg-color-neutral-100); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-green-100); --t-rule: var(--gg-color-neutral-200); --t-surface-subtle: var(--gg-color-neutral-200); --t-ink-on-subtle: var(--gg-color-neutral-600); --t-surface-strong: var(--gg-color-neutral-600); --t-ink-on-strong: var(--gg-color-green-100); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in neutral 100"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-neutral-middle">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in neutral 100"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Neutral, middle</strong>: neutral 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 500, 6.09:1</li><li>ink muted: green 100 on neutral 500, 5.80:1</li><li>ink on subtle: neutral 600 on neutral 200, 12.53:1</li><li>ink on strong: green 100 on neutral 600, 14.43:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-neutral-600); --t-logo: var(--gg-color-neutral-100); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-green-100); --t-rule: var(--gg-color-neutral-300); --t-surface-subtle: var(--gg-color-neutral-500); --t-ink-on-subtle: var(--gg-color-neutral-100); --t-surface-strong: var(--gg-color-neutral-100); --t-ink-on-strong: var(--gg-color-neutral-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in neutral 100"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-neutral-dark">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in neutral 100"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Neutral, dark</strong>: neutral 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 600, 15.13:1</li><li>ink muted: green 100 on neutral 600, 14.43:1</li><li>ink on subtle: neutral 100 on neutral 500, 6.09:1</li><li>ink on strong: neutral 600 on neutral 100, 15.13:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
@@ -54,38 +70,38 @@ Draft (D-062). Fifteen color themes, three per family: dark, middle and light. T
 
 <div class="pb-themes">
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-green-600); --t-logo: var(--gg-color-green-300); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-gold-100); --t-rule: var(--gg-color-green-500); --t-surface-subtle: var(--gg-color-green-500); --t-ink-on-subtle: var(--gg-color-green-100); --t-surface-strong: var(--gg-color-green-100); --t-ink-on-strong: var(--gg-color-green-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in green 300"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-green-dark">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in green 300"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Green, dark</strong>: green 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on green 600, 14.00:1</li><li>ink muted: gold 100 on green 600, 15.61:1</li><li>ink on subtle: green 100 on green 500, 5.84:1</li><li>ink on strong: green 600 on green 100, 13.35:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-green-500); --t-logo: var(--gg-color-green-300); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-green-300); --t-rule: var(--gg-color-green-600); --t-surface-subtle: var(--gg-color-green-600); --t-ink-on-subtle: var(--gg-color-gold-100); --t-surface-strong: var(--gg-color-green-100); --t-ink-on-strong: var(--gg-color-green-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in green 300"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-green-middle">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in green 300"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Green, middle</strong>: green 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on green 500, 6.13:1</li><li>ink muted: green 300 on green 500, 4.69:1</li><li>ink on subtle: gold 100 on green 600, 15.61:1</li><li>ink on strong: green 600 on green 100, 13.35:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-green-100); --t-logo: var(--gg-color-green-500); --t-ink: var(--gg-color-neutral-600); --t-ink-muted: var(--gg-color-green-500); --t-rule: var(--gg-color-green-500); --t-surface-subtle: var(--gg-color-green-200); --t-ink-on-subtle: var(--gg-color-green-600); --t-surface-strong: var(--gg-color-green-600); --t-ink-on-strong: var(--gg-color-green-100); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in green 500"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-green-light">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in green 500"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Green, light</strong>: green 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 600 on green 100, 14.43:1</li><li>ink muted: green 500 on green 100, 5.84:1</li><li>ink on subtle: green 600 on green 200, 11.50:1</li><li>ink on strong: green 100 on green 600, 13.35:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
@@ -95,38 +111,38 @@ Draft (D-062). Fifteen color themes, three per family: dark, middle and light. T
 
 <div class="pb-themes">
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-red-600); --t-logo: var(--gg-color-red-300); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-purple-200); --t-rule: var(--gg-color-red-500); --t-surface-subtle: var(--gg-color-red-500); --t-ink-on-subtle: var(--gg-color-red-100); --t-surface-strong: var(--gg-color-red-100); --t-ink-on-strong: var(--gg-color-red-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 300"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-red-dark">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 300"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Red, dark</strong>: red 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on red 600, 14.31:1</li><li>ink muted: purple 200 on red 600, 11.31:1</li><li>ink on subtle: red 100 on red 500, 5.41:1</li><li>ink on strong: red 600 on red 100, 13.28:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-red-400); --t-logo: var(--gg-color-red-100); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-purple-100); --t-rule: var(--gg-color-red-500); --t-surface-subtle: var(--gg-color-red-600); --t-ink-on-subtle: var(--gg-color-red-100); --t-surface-strong: var(--gg-color-red-200); --t-ink-on-strong: var(--gg-color-red-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 100"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-red-middle">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 100"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Red, middle</strong>: red 400 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on red 400, 4.98:1</li><li>ink muted: purple 100 on red 400, 4.66:1</li><li>ink on subtle: red 100 on red 600, 13.28:1</li><li>ink on strong: red 600 on red 200, 11.20:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-red-100); --t-logo: var(--gg-color-red-300); --t-ink: var(--gg-color-red-600); --t-ink-muted: var(--gg-color-red-400); --t-rule: var(--gg-color-red-300); --t-surface-subtle: var(--gg-color-red-200); --t-ink-on-subtle: var(--gg-color-red-600); --t-surface-strong: var(--gg-color-red-600); --t-ink-on-strong: var(--gg-color-red-100); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 300"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-red-light">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 300"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Red, light</strong>: red 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: red 600 on red 100, 13.28:1</li><li>ink muted: red 400 on red 100, 4.62:1</li><li>ink on subtle: red 600 on red 200, 11.20:1</li><li>ink on strong: red 100 on red 600, 13.28:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
@@ -136,38 +152,38 @@ Draft (D-062). Fifteen color themes, three per family: dark, middle and light. T
 
 <div class="pb-themes">
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-gold-600); --t-logo: var(--gg-color-gold-300); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-green-100); --t-rule: var(--gg-color-gold-500); --t-surface-subtle: var(--gg-color-gold-500); --t-ink-on-subtle: var(--gg-color-green-100); --t-surface-strong: var(--gg-color-gold-100); --t-ink-on-strong: var(--gg-color-gold-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in gold 300"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-gold-dark">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in gold 300"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Gold, dark</strong>: gold 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on gold 600, 13.77:1</li><li>ink muted: green 100 on gold 600, 13.14:1</li><li>ink on subtle: green 100 on gold 500, 5.63:1</li><li>ink on strong: gold 600 on gold 100, 15.36:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-gold-300); --t-logo: var(--gg-color-gold-600); --t-ink: var(--gg-color-gold-600); --t-ink-muted: var(--gg-color-gold-500); --t-rule: var(--gg-color-gold-400); --t-surface-subtle: var(--gg-color-gold-600); --t-ink-on-subtle: var(--gg-color-green-100); --t-surface-strong: var(--gg-color-gold-100); --t-ink-on-strong: var(--gg-color-gold-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in gold 600"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-gold-middle">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in gold 600"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Gold, middle</strong>: gold 300 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: gold 600 on gold 300, 12.70:1</li><li>ink muted: gold 500 on gold 300, 5.44:1</li><li>ink on subtle: green 100 on gold 600, 13.14:1</li><li>ink on strong: gold 600 on gold 100, 15.36:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-gold-100); --t-logo: var(--gg-color-gold-600); --t-ink: var(--gg-color-gold-600); --t-ink-muted: var(--gg-color-gold-500); --t-rule: var(--gg-color-gold-400); --t-surface-subtle: var(--gg-color-gold-200); --t-ink-on-subtle: var(--gg-color-gold-600); --t-surface-strong: var(--gg-color-gold-600); --t-ink-on-strong: var(--gg-color-green-100); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in gold 600"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-gold-light">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in gold 600"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Gold, light</strong>: gold 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: gold 600 on gold 100, 15.36:1</li><li>ink muted: gold 500 on gold 100, 6.58:1</li><li>ink on subtle: gold 600 on gold 200, 14.69:1</li><li>ink on strong: green 100 on gold 600, 13.14:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
@@ -177,38 +193,38 @@ Draft (D-062). Fifteen color themes, three per family: dark, middle and light. T
 
 <div class="pb-themes">
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-purple-600); --t-logo: var(--gg-color-purple-300); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-red-100); --t-rule: var(--gg-color-purple-500); --t-surface-subtle: var(--gg-color-purple-500); --t-ink-on-subtle: var(--gg-color-purple-100); --t-surface-strong: var(--gg-color-purple-200); --t-ink-on-strong: var(--gg-color-purple-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in purple 300"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-purple-dark">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in purple 300"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Purple, dark</strong>: purple 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on purple 600, 13.75:1</li><li>ink muted: red 100 on purple 600, 12.76:1</li><li>ink on subtle: purple 100 on purple 500, 5.94:1</li><li>ink on strong: purple 600 on purple 200, 10.86:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-purple-400); --t-logo: var(--gg-color-red-100); --t-ink: var(--gg-color-neutral-100); --t-ink-muted: var(--gg-color-red-100); --t-rule: var(--gg-color-purple-500); --t-surface-subtle: var(--gg-color-purple-600); --t-ink-on-subtle: var(--gg-color-red-100); --t-surface-strong: var(--gg-color-purple-200); --t-ink-on-strong: var(--gg-color-purple-600); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 100"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-purple-middle">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in red 100"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Purple, middle</strong>: purple 400 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on purple 400, 4.92:1</li><li>ink muted: red 100 on purple 400, 4.57:1</li><li>ink on subtle: red 100 on purple 600, 12.76:1</li><li>ink on strong: purple 600 on purple 200, 10.86:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
-  <div class="pb-theme" style="--t-surface: var(--gg-color-purple-100); --t-logo: var(--gg-color-purple-500); --t-ink: var(--gg-color-purple-600); --t-ink-muted: var(--gg-color-purple-500); --t-rule: var(--gg-color-purple-500); --t-surface-subtle: var(--gg-color-purple-200); --t-ink-on-subtle: var(--gg-color-purple-600); --t-surface-strong: var(--gg-color-purple-600); --t-ink-on-strong: var(--gg-color-red-100); --t-highlight: var(--gg-color-green-300); --t-ink-on-highlight: var(--gg-color-neutral-600)">
-    <svg class="pb-theme__logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in purple 500"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-purple-light">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="0 0 1156.348274562 1152.773220793" role="img" aria-label="Logo in purple 500"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>Purple, light</strong>: purple 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: purple 600 on purple 100, 12.87:1</li><li>ink muted: purple 500 on purple 100, 5.94:1</li><li>ink on subtle: purple 600 on purple 200, 10.86:1</li><li>ink on strong: red 100 on purple 600, 12.76:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>

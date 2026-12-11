@@ -125,8 +125,8 @@ ${space}
 `));
 
 // ---- themes ----------------------------------------------------------------------------------
-// The draft color themes (D-062), drawn like Brad's mockups. Colors go in as custom properties, so
-// the cards follow the tokens; the logo is the primary mark (A-0032), recolored through currentColor.
+// The draft color themes (D-062), drawn like Brad's mockups with the theme's own gg-theme-* classes,
+// so the page shows the CSS as built. The logo is the primary mark (A-0032), recolored through currentColor.
 const themeDoc = JSON.parse(readFileSync('tokens/themes.json', 'utf8')).theme;
 const themeNames = Object.keys(themeDoc).filter((n) => !n.startsWith('$'));
 const refOf = (name, role) => themeDoc[name][role].$value.slice(1, -1);
@@ -139,17 +139,16 @@ const THEME_ROLES = ['surface', 'logo', 'ink', 'ink-muted', 'rule', 'surface-sub
 const THEME_TEXT = [['ink', 'surface'], ['ink-muted', 'surface'], ['ink-on-subtle', 'surface-subtle'], ['ink-on-strong', 'surface-strong'], ['ink-on-highlight', 'highlight']];
 const titleOf = (n) => n.replace('-', ', ').replace(/^./, (c) => c.toUpperCase());
 const themeCard = (n) => {
-  const style = THEME_ROLES.map((r) => `--t-${r}: ${varOf(refOf(n, r))}`).join('; ');
   const ratios = THEME_TEXT.map(([fg, bg]) => `<li>${fg.replace(/-/g, ' ')}: ${labelOf(refOf(n, fg))} on ${labelOf(refOf(n, bg))}, ${contrastRatio(at(refOf(n, fg)), at(refOf(n, bg))).toFixed(2)}:1</li>`).join('');
   return `<figure class="pb-theme-item">
-  <div class="pb-theme" style="${style}">
-    <svg class="pb-theme__logo" viewBox="${logoBox}" role="img" aria-label="Logo in ${labelOf(refOf(n, 'logo'))}"><use href="#pb-logo"/></svg>
-    <p class="pb-theme__ink">Ink on the surface</p>
-    <p class="pb-theme__muted">Muted ink</p>
-    <hr class="pb-theme__rule">
-    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
-    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
-    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  <div class="pb-theme gg-theme-${n}">
+    <svg class="pb-theme__logo gg-theme-logo" viewBox="${logoBox}" role="img" aria-label="Logo in ${labelOf(refOf(n, 'logo'))}"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__big">Ink on the surface</p>
+    <p class="pb-theme__big gg-theme-muted">Muted ink</p>
+    <hr class="pb-theme__rule gg-theme-rule">
+    <p class="pb-theme__panel gg-theme-subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
   <figcaption><strong>${titleOf(n)}</strong>: ${labelOf(refOf(n, 'surface'))} surface<ul class="pb-theme__ratios gg-type-small">${ratios}</ul></figcaption>
 </figure>`;
@@ -162,7 +161,23 @@ const themeRoleTable = ['| Theme | ' + THEME_ROLES.join(' | ') + ' |', '|---|' +
 writeFileSync('playbook/themes.md', page({ title: 'Themes' }, `
 # Themes
 
-Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](tokens.html), and \`tokens:check\` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in \`tokens/themes.json\`; the themes are not yet built into the theme’s styles or Figma.
+Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](tokens.html), and \`tokens:check\` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in \`tokens/themes.json\`. The theme’s styles carry each as a class, and these cards are drawn with them; Figma doesn’t have them yet.
+
+## Using a theme
+
+Put the theme’s class on a block. Inside it, three classes make panels and three color text, lines and the logo. The theme’s components inside the block follow it, because the class points the color roles at the theme.
+
+\`\`\`html
+<section class="gg-theme-gold-middle">
+  <svg class="gg-theme-logo">…</svg>
+  <h2>Ink on the surface</h2>
+  <p class="gg-theme-muted">Muted ink</p>
+  <hr class="gg-theme-rule">
+  <div class="gg-theme-subtle">Subtle panel</div>
+  <div class="gg-theme-strong">Strong panel</div>
+  <a class="gg-theme-highlight" href="…">An action</a>
+</section>
+\`\`\`
 
 <svg class="pb-theme__defs" aria-hidden="true" focusable="false"><symbol id="pb-logo" viewBox="${logoBox}">${logoPaths}</symbol></svg>
 
