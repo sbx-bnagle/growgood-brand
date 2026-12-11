@@ -30,8 +30,8 @@ const PAGE_SCRIPT = String.raw`
 const PT = 4 / 3; // CSS px per pt
 const WEB = 'For more info: growgoodgardens.com'; // C-019; the last line of every flyer, bold
 const FMT = {
-  full: { w: 612, h: 792, ruleTop: 630, titleCol: 279, whatCol: 130.5, cols: [18, 166.5, 315, 463.5], colW: 130.5, bottom: 771, image: [18, 18, 594, 612], logo: [96, 126], logoTarget: 108, room: 1.3, gap: 18, max: { title: 50, what: 70, description: 470 } },
-  '4up': { w: 306, h: 396, titleCol: 270, whatCol: 270, cols: [18, 162], colW: 126, last: 366, image: [18, 18, 288, null], logo: [42, 60], logoTarget: 51, room: 1.8, gap: 9, minImage: 96, max: { title: 50, what: 80 } },
+  full: { w: 612, h: 792, ruleTop: 630, titleCol: 279, whatCol: 130.5, cols: [18, 166.5, 315, 463.5], colW: 130.5, bottom: 771, image: [18, 18, 594, 612], logo: [96, 126], logoTarget: 108, room: 1.3, gap: 18, max: { title: 50, what: 70, description: 470, note: 100, noteAlone: 300 } },
+  '4up': { w: 306, h: 396, titleCol: 270, whatCol: 270, cols: [18, 162], colW: 126, last: 366, image: [18, 18, 288, null], logo: [42, 60], logoTarget: 51, room: 1.8, gap: 9, minImage: 96, max: { title: 50, what: 80, note: 210 } },
 };
 const offsets = {};
 function baselineOffset(cls) {
@@ -295,6 +295,9 @@ window.renderFlyer = async function (spec, art) {
   count('title', title.join(' ').length);
   count('what', what.join(' ').length);
   if (f.max.description) count('description', description.length);
+  // The note shares the details column when there is a description; alone in column 4 when there is none.
+  const noteMax = spec.format === 'full' && !description ? f.max.noteAlone : f.max.note;
+  if (note.length > noteMax) errors.push('note is ' + note.length + ' characters; the most is ' + noteMax + (spec.format === 'full' ? (description ? ' beside a description' : ' with no description') : '') + ' (FLY-007)');
   const spot = spec.spot || {};
   if (!art.spot) errors.push('spot.name ‘' + spot.name + '’ is not a spot');
   const place = spot.place || 'right';

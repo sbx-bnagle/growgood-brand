@@ -478,3 +478,10 @@ Affects: `brand/formats/flyer.md` (FLY-008, FLY-009, the spots table), `tools/fl
 Every flyer’s last line is ‘For more info: growgoodgardens.com’, bold, under a 0.4pt hairline. On the full flyer it goes under the note in the details column, or in the note’s place when there is none. The full flyer’s rule moves up 6pt, to 162pt above the bottom edge, so that column holds the extra line; the image area ends 18pt above it as before. The template adds the line, so a spec never carries it, but a web address for a page of its own (signing up, reserving) stays in the note. A note that no longer fits drops whole sentences, keeping access, safety and web addresses first. The website joins the claims as C-019.
 Why: Brad’s direction on 2026-12-11. A flyer should send readers somewhere for more.
 Affects: `brand/formats/flyer.md`, `brand/claims.md` (C-019), `tools/flyer/render.mjs`.
+
+### D-069 The flyer note has a length limit
+2026-12-11, Brad Nagle, from round 6 of the flyer tests. Amends D-068; Leah reviews it with the other development decisions.
+The note is at most 100 characters on a full flyer with a description, 300 on a full flyer with no description, and 210 on the 4-up. A longer note drops whole sentences, keeping access, safety and web addresses first, and the requester is asked about what was dropped. The renderer checks the count.
+Why: with the website line under it, a long note no longer fits the full flyer’s details column, and in round 6 the cut was made at render time, one sentence per run. Measured: beside a description, with two date lines, three place lines and a price, a 109-character note fits and a 120-character one does not; alone in column 4, 289 characters fit.
+Affects: `brand/formats/flyer.md` (FLY-007), `tools/flyer/render.mjs`.
+

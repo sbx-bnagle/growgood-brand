@@ -4,13 +4,13 @@ title: Flyers
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.4.0
+version: 0.5.0
 last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [flyer]
 rule_prefix: FLY
 depends_on: [verbal.mechanics, verbal.names-and-dates, verbal.voice, claims, visual.logo, visual.spots-and-icons]
-decisions: [D-006, D-007, D-063, D-064, D-065, D-066, D-067, D-068]
+decisions: [D-006, D-007, D-063, D-064, D-065, D-066, D-067, D-068, D-069]
 ---
 
 # Flyers
@@ -54,7 +54,7 @@ You never set these. They are listed so you know what the spec feeds.
 **FLY-006.** `cost`: one line that says what the money is for. A free event is ‘Free event’; add a condition after a semicolon: ‘Free event; registration required’. A price keeps the request’s figures, with what they pay for: ‘$10 admission’, ‘$5 suggested donation’, ‘Plants $5–$15; cash only’ (NAMES-007). If the request gives only a figure for coming to the event, write ‘admission’ after it and add a question (FLY-013).
 *Check:* the template reports a bare figure.
 
-**FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The description is at most 470 characters. If it is longer, drop whole sentences, first those that repeat another field, then those that matter least, until it fits; never reword a fact. List what you dropped in a question (FLY-013). The note is the practical line: parking, what to bring, access. Do not start it with ‘Note:’; the template adds it. On the full flyer the note shares the details column with the website line; if it runs past the bottom margin, drop whole note sentences until it fits, keeping first anything about access, safety or a web address, then what to bring, then the rest, and list what you dropped in a question (FLY-013).
+**FLY-007.** `description` (full flyer only; the 4-up has none) and `note`: the request’s sentences, edited only for house mechanics. No line breaks; the template wraps them. The description is at most 470 characters. If it is longer, drop whole sentences, first those that repeat another field, then those that matter least, until it fits; never reword a fact. List what you dropped in a question (FLY-013). The note is the practical line: parking, what to bring, access. Do not start it with ‘Note:’; the template adds it. The note is at most 100 characters on a full flyer with a description, where it shares the details column with the dates, place and website line; 300 on a full flyer with no description, where it has column 4 to itself; and 210 on the 4-up. If it is longer, or still runs past the bottom margin, drop whole note sentences until it fits, keeping first anything about access, safety or a web address, then what to bring, then the rest. List what you dropped in a question (FLY-013).
 *Check:* the template reports a description over 470 characters, or text past the bottom margin.
 
 **FLY-008.** `spot`: the spot for what the event is about, using the table below, not for a word in its name. A watering can is for watering; a rain garden is about plants that need no watering. If the event is about a spot’s subject (a talk on birds), use that spot. A spot’s season is no reason to change it or to ask: the aster stands for any flower. The requester may name another, and their choice wins. Name up to two alternates. When no spot fits the subject well, use the closest and write the subject in `spot.gap` (‘rain gardens’, ‘seeds’); these are tallied to find which spots to draw next.
