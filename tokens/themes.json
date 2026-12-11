@@ -144,16 +144,16 @@
     },
     "gold-middle": {
       "surface": {
-        "$value": "{color.gold.500}"
-      },
-      "logo": {
         "$value": "{color.gold.300}"
       },
+      "logo": {
+        "$value": "{color.gold.600}"
+      },
       "ink": {
-        "$value": "{color.neutral.100}"
+        "$value": "{color.gold.600}"
       },
       "ink-muted": {
-        "$value": "{color.green.100}"
+        "$value": "{color.gold.500}"
       },
       "rule": {
         "$value": "{color.gold.400}"
@@ -188,16 +188,16 @@
         "$value": "{color.gold.600}"
       },
       "ink-muted": {
-        "$value": "{color.green.500}"
+        "$value": "{color.gold.500}"
       },
       "rule": {
-        "$value": "{color.green.500}"
+        "$value": "{color.gold.400}"
       },
       "surface-subtle": {
         "$value": "{color.gold.200}"
       },
       "ink-on-subtle": {
-        "$value": "{color.green.600}"
+        "$value": "{color.gold.600}"
       },
       "surface-strong": {
         "$value": "{color.gold.600}"
