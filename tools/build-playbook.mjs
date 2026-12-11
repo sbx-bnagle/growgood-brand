@@ -3,6 +3,7 @@
 // token build. Usage: node tools/build-playbook.mjs   Then: bundle exec jekyll build
 //   playbook/components/index.md and one page per contract, with every example rendered
 //   playbook/tokens.md, from tokens/build/tokens.json
+//   playbook/themes.md, from tokens/themes.json: the draft color themes (D-062)
 //   playbook/formats/, one page per print and social format (D-043), with placeholder content
 //   playbook/assets.md, from _data/assets.yml: the approved images in the asset library (D-053)
 // Generated files; do not edit them by hand.
@@ -123,6 +124,55 @@ ${type}
 ${space}
 `));
 
+// ---- themes ----------------------------------------------------------------------------------
+// The draft color themes (D-062), drawn like Brad's mockups. Colors go in as custom properties, so
+// the cards follow the tokens; the logo is the primary mark (A-0032), recolored through currentColor.
+const themeDoc = JSON.parse(readFileSync('tokens/themes.json', 'utf8')).theme;
+const themeNames = Object.keys(themeDoc).filter((n) => !n.startsWith('$'));
+const refOf = (name, role) => themeDoc[name][role].$value.slice(1, -1);
+const varOf = (ref) => `var(--gg-${ref.replace(/\./g, '-')})`;
+const labelOf = (ref) => ref.slice(6).replace('.', ' ');
+const logoSvg = readFileSync('assets/library/A-0032-primary.svg', 'utf8');
+const logoBox = /viewBox="([^"]+)"/.exec(logoSvg)[1];
+const logoPaths = [...logoSvg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => `<path d="${m[1]}"/>`).join('');
+const THEME_ROLES = ['surface', 'logo', 'ink', 'ink-muted', 'rule', 'surface-subtle', 'ink-on-subtle', 'surface-strong', 'ink-on-strong', 'highlight', 'ink-on-highlight'];
+const THEME_TEXT = [['ink', 'surface'], ['ink-muted', 'surface'], ['ink-on-subtle', 'surface-subtle'], ['ink-on-strong', 'surface-strong'], ['ink-on-highlight', 'highlight']];
+const titleOf = (n) => n.replace('-', ', ').replace(/^./, (c) => c.toUpperCase());
+const themeCard = (n) => {
+  const style = THEME_ROLES.map((r) => `--t-${r}: ${varOf(refOf(n, r))}`).join('; ');
+  const ratios = THEME_TEXT.map(([fg, bg]) => `<li>${fg.replace(/-/g, ' ')}: ${labelOf(refOf(n, fg))} on ${labelOf(refOf(n, bg))}, ${contrastRatio(at(refOf(n, fg)), at(refOf(n, bg))).toFixed(2)}:1</li>`).join('');
+  return `<figure class="pb-theme-item">
+  <div class="pb-theme" style="${style}">
+    <svg class="pb-theme__logo" viewBox="${logoBox}" role="img" aria-label="Logo in ${labelOf(refOf(n, 'logo'))}"><use href="#pb-logo"/></svg>
+    <p class="pb-theme__ink">Ink on the surface</p>
+    <p class="pb-theme__muted">Muted ink</p>
+    <hr class="pb-theme__rule">
+    <p class="pb-theme__panel pb-theme__panel--subtle">Ink on the subtle panel</p>
+    <p class="pb-theme__panel pb-theme__panel--highlight">Ink on the highlight</p>
+    <p class="pb-theme__panel pb-theme__panel--strong">Ink on the strong panel</p>
+  </div>
+  <figcaption><strong>${titleOf(n)}</strong>: ${labelOf(refOf(n, 'surface'))} surface<ul class="pb-theme__ratios gg-type-small">${ratios}</ul></figcaption>
+</figure>`;
+};
+const FAMILY_ORDER = ['neutral', 'green', 'red', 'gold', 'purple'];
+const themeFamilies = [...new Set(themeNames.map((n) => n.split('-')[0]))].sort((a, b) => FAMILY_ORDER.indexOf(a) - FAMILY_ORDER.indexOf(b));
+const themeSections = themeFamilies.map((f) => `## ${f.replace(/^./, (c) => c.toUpperCase())}\n\n<div class="pb-themes">\n${themeNames.filter((n) => n.startsWith(`${f}-`)).map(themeCard).join('\n')}\n</div>`).join('\n\n');
+const themeRoleTable = ['| Theme | ' + THEME_ROLES.join(' | ') + ' |', '|---|' + THEME_ROLES.map(() => '---').join('|') + '|',
+  ...themeFamilies.flatMap((f) => themeNames.filter((n) => n.startsWith(`${f}-`))).map((n) => `| ${titleOf(n)} | ${THEME_ROLES.map((r) => labelOf(refOf(n, r))).join(' | ')} |`)].join('\n');
+writeFileSync('playbook/themes.md', page({ title: 'Themes' }, `
+# Themes
+
+Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](tokens.html), and \`tokens:check\` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in \`tokens/themes.json\`; the themes are not yet built into the theme’s styles or Figma.
+
+<svg class="pb-theme__defs" aria-hidden="true" focusable="false"><symbol id="pb-logo" viewBox="${logoBox}">${logoPaths}</symbol></svg>
+
+${themeSections}
+
+## Every role
+
+${themeRoleTable}
+`));
+
 // ---- assets ----------------------------------------------------------------------------------
 const library = (existsSync('_data/assets.yml') ? parse(readFileSync('_data/assets.yml', 'utf8')) : null) || {};
 const libraryItems = library.items || [];
@@ -175,4 +225,4 @@ ${FORMATS.map((f) => `| [${f.title}](${f.slug}.html) | ${f.size} | \`${f.layout}
 Print pages show 1px as 1pt (D-034): print them at 100% on Letter paper with no margins.
 `));
 
-console.log(`built the playbook pages: ${contracts.length} components, tokens, ${libraryItems.length} assets, ${FORMATS.length} formats`);
+console.log(`built the playbook pages: ${contracts.length} components, tokens, ${themeNames.length} themes, ${libraryItems.length} assets, ${FORMATS.length} formats`);
