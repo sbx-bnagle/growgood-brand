@@ -337,6 +337,21 @@ items:
     alt: Hand-drawn long-billed bird with a fanned tail
     credit: ""
     rights: owned
+  - id: A-0025
+    url: /assets/library/A-0025-spot-fern.svg
+    type: spot
+    style: spot
+    subjects:
+      - fern
+      - fiddlehead
+      - shade
+    season: spring
+    orientation: square
+    width: 627
+    height: 691
+    alt: Hand-drawn fern frond unfurling
+    credit: ""
+    rights: owned
   - id: A-0026
     url: /assets/library/A-0026-spot-glove.svg
     type: spot
@@ -456,6 +471,20 @@ items:
     subjects:
       - wordmark
       - bird
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0035
+    url: /assets/library/A-0035-primary-fern.svg
+    type: logo
+    style: primary__fern
+    subjects:
+      - wordmark
+      - fern
     season: any
     orientation: square
     width: 1156
@@ -588,6 +617,20 @@ items:
     alt: Grow Good Gardens
     credit: ""
     rights: owned
+  - id: A-0045
+    url: /assets/library/A-0045-hor-1-fern.svg
+    type: logo
+    style: hor-1__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 348
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
   - id: A-0046
     url: /assets/library/A-0046-hor-1-glove.svg
     type: logo
@@ -713,6 +756,20 @@ items:
     alt: Grow Good Gardens
     credit: ""
     rights: owned
+  - id: A-0055
+    url: /assets/library/A-0055-hor-2-fern.svg
+    type: logo
+    style: hor-2__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 573
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
   - id: A-0056
     url: /assets/library/A-0056-hor-2-glove.svg
     type: logo
@@ -835,6 +892,20 @@ items:
     orientation: square
     width: 590
     height: 639
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0065
+    url: /assets/library/A-0065-tri-fern.svg
+    type: logo
+    style: tri__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: square
+    width: 590
+    height: 610
     alt: Grow Good Gardens
     credit: ""
     rights: owned
@@ -964,6 +1035,20 @@ logos:
     alt: Grow Good Gardens
     credit: ""
     rights: owned
+  - id: A-0035
+    url: /assets/library/A-0035-primary-fern.svg
+    type: logo
+    style: primary__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: square
+    width: 1156
+    height: 1153
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
   - id: A-0036
     url: /assets/library/A-0036-primary-glove.svg
     type: logo
@@ -1086,6 +1171,20 @@ logos:
     orientation: landscape
     width: 3164
     height: 336
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0045
+    url: /assets/library/A-0045-hor-1-fern.svg
+    type: logo
+    style: hor-1__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: landscape
+    width: 3164
+    height: 348
     alt: Grow Good Gardens
     credit: ""
     rights: owned
@@ -1214,6 +1313,20 @@ logos:
     alt: Grow Good Gardens
     credit: ""
     rights: owned
+  - id: A-0055
+    url: /assets/library/A-0055-hor-2-fern.svg
+    type: logo
+    style: hor-2__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: landscape
+    width: 1786
+    height: 573
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
   - id: A-0056
     url: /assets/library/A-0056-hor-2-glove.svg
     type: logo
@@ -1336,6 +1449,20 @@ logos:
     orientation: square
     width: 590
     height: 639
+    alt: Grow Good Gardens
+    credit: ""
+    rights: owned
+  - id: A-0065
+    url: /assets/library/A-0065-tri-fern.svg
+    type: logo
+    style: tri__fern
+    subjects:
+      - wordmark
+      - fern
+    season: any
+    orientation: square
+    width: 590
+    height: 610
     alt: Grow Good Gardens
     credit: ""
     rights: owned
