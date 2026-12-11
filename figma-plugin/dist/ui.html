@@ -65,6 +65,7 @@ const SYNC = [
   { file: 'type.json', collection: 'Type', root: null },
   { file: 'space.json', collection: 'Space', root: 'space' },
   { file: 'layout.json', collection: 'Layout', root: null },
+  { file: 'themes.json', collection: 'Themes', root: 'theme' }, // D-062: each role aliases a Color variable
 ];
 
 const FIGMA_TYPE = { color: 'COLOR', dimension: 'FLOAT', number: 'FLOAT', fontWeight: 'FLOAT', fontFamily: 'STRING' };
@@ -368,7 +369,7 @@ function contrastRatio(hexA, hexB) {
       const r = msg.result;
       r.pages.renamed.forEach((p) => log(`Renamed page ${p}.`));
       r.pages.created.forEach((p) => log(`Added page ${p}.`));
-      log(`${r.foundations.rebuilt ? 'Rebuilt' : 'Built'} Foundations.${r.foundations.failingPairs ? ` ${r.foundations.failingPairs} color role pairs fail D-030: see the Color roles section.` : ''}`);
+      log(`${r.foundations.rebuilt ? 'Rebuilt' : 'Built'} Foundations.${r.foundations.failingPairs ? ` ${r.foundations.failingPairs} color role pairs fail D-030: see the Color roles section.` : ''}${r.foundations.failingThemes ? ` ${r.foundations.failingThemes} theme text pairs fail D-062: see the Themes section.` : ''}`);
       if (r.components.created.length) log(`Added components: ${r.components.created.join(', ')}.`);
       if (r.components.kept.length) log(`Left as they are: ${r.components.kept.join(', ')}.`);
       if (r.templates.created.length) log(`Added templates: ${r.templates.created.join(', ')}.`);

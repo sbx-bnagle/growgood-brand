@@ -76,7 +76,7 @@ export function mockFigma(opts = {}) {
       },
       ...extra,
     };
-    if (!['TEXT', 'RECTANGLE', 'ELLIPSE', 'INSTANCE'].includes(type)) {
+    if (!['TEXT', 'RECTANGLE', 'ELLIPSE', 'INSTANCE', 'VECTOR'].includes(type)) {
       node.children = [];
       node.appendChild = function (child) {
         if (child.parent) child.parent.children.splice(child.parent.children.indexOf(child), 1);
@@ -188,6 +188,16 @@ export function mockFigma(opts = {}) {
     createRectangle: () => create(makeNode('RECTANGLE')),
     createEllipse: () => create(makeNode('ELLIPSE')),
     createText: () => create(makeText()),
+    // An SVG becomes a frame holding one vector per shape; enough for the theme cards' logo.
+    createNodeFromSvg(svg) {
+      const box = /viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"/.exec(svg);
+      const frame = create(makeNode('FRAME'));
+      frame.width = box ? Number(box[1]) : 100;
+      frame.height = box ? Number(box[2]) : 100;
+      frame.rescale = function (k) { this.width *= k; this.height *= k; };
+      (svg.match(/<path/g) || []).forEach(() => { frame.appendChild(makeNode('VECTOR')); });
+      return frame;
+    },
     combineAsVariants(components, parent) {
       if (!components.length || components.some((c) => c.type !== 'COMPONENT' || !c.name.includes('='))) throw new Error('combineAsVariants needs components named Property=Value');
       const set = makeNode('COMPONENT_SET');

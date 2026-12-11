@@ -9,9 +9,10 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { mockFigma, runPlugin } from './mock-figma.mjs';
 import { parse } from 'acorn';
-import { TOKEN_FILES, toFigmaSpecs, mergeSpecs, githubHint, hexToRgb } from '../tools/lib/tokens.mjs';
+import { SYNC, toFigmaSpecs, mergeSpecs, githubHint, hexToRgb } from '../tools/lib/tokens.mjs';
 
-const docs = Object.fromEntries(TOKEN_FILES.map((f) => [f, JSON.parse(readFileSync(new URL(`../tokens/${f}`, import.meta.url), 'utf8'))]));
+const SYNCED = SYNC.map((s) => s.file);
+const docs = Object.fromEntries(SYNCED.map((f) => [f, JSON.parse(readFileSync(new URL(`../tokens/${f}`, import.meta.url), 'utf8'))]));
 const bundle = readFileSync(new URL('../figma-plugin/dist/code.js', import.meta.url), 'utf8');
 
 // Values created inside the plugin's sandbox come from another realm; compare them as plain data.
@@ -38,7 +39,7 @@ test('loading creates every variable, wires aliases and builds 18 text styles', 
   assert.equal(err, undefined, err && err.message);
 
   const specs = toFigmaSpecs(docs);
-  assert.deepEqual(mock.collections.map((c) => c.name).sort(), ['Color', 'Color roles', 'Layout', 'Space', 'Type']);
+  assert.deepEqual(mock.collections.map((c) => c.name).sort(), ['Color', 'Color roles', 'Layout', 'Space', 'Themes', 'Type']);
   assert.ok(mock.collections.every((c) => c.modes.length === 1 && c.modes[0].name === 'Value'), 'one mode per collection, named Value');
   assert.equal(mock.variables.length, specs.length);
 
@@ -109,7 +110,7 @@ test('a round trip with no edits produces no changes', async () => {
   assert.deepEqual(merged.changes, []);
   assert.deepEqual(merged.added, []);
   assert.deepEqual(merged.missing, []);
-  for (const f of TOKEN_FILES) assert.equal(JSON.stringify(merged.docs[f], null, 2), JSON.stringify(docs[f], null, 2), `${f} unchanged`);
+  for (const f of SYNCED) assert.equal(JSON.stringify(merged.docs[f], null, 2), JSON.stringify(docs[f], null, 2), `${f} unchanged`);
 });
 
 test('an edit in Figma comes back as one changed value, with the repo structure kept', async () => {

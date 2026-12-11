@@ -7,7 +7,7 @@ Color, type, spacing and layout values, shared by the Figma file, this repo’s 
 | File | Holds | Decisions |
 |---|---|---|
 | `color.json` | Five color families, six levels each in three pairs; green has no 400 | D-021, D-062 |
-| `themes.json` | Draft: fifteen color themes, three per family, each role pointing at a primitive. Checked, and built into `gg-theme-*` classes (`build/themes.css`, `_sass/gg/_themes.scss`). | D-062 |
+| `themes.json` | Draft: fifteen color themes, three per family, each role pointing at a primitive. Checked, built into `gg-theme-*` classes (`build/themes.css`, `_sass/gg/_themes.scss`), and loaded into Figma as the Themes collection. | D-062 |
 | `color-roles.json` | Roles (surface, text, action, accent) that point at the primitives | D-030 |
 | `type.json` | Alegreya Sans, weights, and both size sets | D-020, D-026, D-027 |
 | `space.json` | Spacing on the 4px baseline, as the site Sass has it | D-012 |
