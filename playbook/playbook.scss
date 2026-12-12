@@ -313,3 +313,12 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 // The format menu's arrow: the site's arrow, turned down, in neutral 600 and 100 (D-070).
 // The file keeps the token colors as hex, since a background image can't read custom properties.
 .rq-form .rq-select-large, .rq-select-large { appearance: none; -webkit-appearance: none; padding-right: calc(var(--gg-space-sm) * 2 + 32px); background-image: url('../request/arrow-down.svg'); background-repeat: no-repeat; background-position: right var(--gg-space-sm) center; background-size: 32px 32px; }
+
+// Gray panels, sixth pass (D-070): the panel neutral 500, its inputs neutral 400 with neutral 100
+// text (4.6:1) and a neutral 200 placeholder (4.2:1). Text on the panel is 6.1:1. A neutral 500
+// focus ring would vanish on the panel, so inside panels it is neutral 200.
+.rq-panel, .rq-state--ask { background: var(--gg-color-neutral-500); color: var(--gg-color-neutral-100); }
+.rq-panel textarea, .rq-panel input[type="text"], .rq-panel pre, .rq-state--ask textarea, .rq-state--ask input[type="text"] { background: var(--gg-color-neutral-400); color: var(--gg-color-neutral-100); }
+.rq-panel ::placeholder, .rq-state--ask ::placeholder { color: var(--gg-color-neutral-200); opacity: 1; }
+.rq-panel input:focus, .rq-panel textarea:focus, .rq-state--ask input:focus, .rq-state--ask textarea:focus { outline-color: var(--gg-color-neutral-200); }
+.rq-choices input[type="radio"]:checked { box-shadow: inset 0 0 0 3px var(--gg-color-neutral-500); }
