@@ -15,7 +15,7 @@ The contract is `_data/components/wordmark.yml` (COMP-002). Sources are explaine
 
 | Parameter | Type | Required | Default | Source | Notes |
 |---|---|---|---|---|---|
-| `variant` | enum: primary, hor-1 | no | primary | assets | Matches the style column of a logo row. New variants arrive as register rows (D-037). hor-1, the one-line mark, is for the playbook masthead (LOGO-002). |
+| `variant` | enum: primary, hor-1, tri | no | primary | assets | Matches the style column of a logo row. New variants arrive as register rows (D-037). hor-1, the one-line mark, and tri, the stacked mark, are for the playbook masthead (LOGO-002). |
 | `tint` | bool | no | false | fixed | Draws the mark in the current text color, so a theme’s gg-theme-logo class sets it (LOGO-003). Off, the file is placed as drawn. |
 | `href` | url | no |  | site | Set to link the mark home. |
 
