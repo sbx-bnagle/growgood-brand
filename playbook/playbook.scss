@@ -287,3 +287,25 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 .rq-choices input[type="radio"] { appearance: none; flex: none; width: 20px; height: 20px; margin: .15em 0 0; border: 2px solid var(--gg-color-neutral-100); border-radius: 50%; background: none; cursor: pointer; }
 .rq-choices input[type="radio"]:checked { background: var(--gg-color-neutral-100); box-shadow: inset 0 0 0 3px var(--gg-color-neutral-400); }
 .rq-choices input[type="radio"]:focus-visible { outline: 2px solid var(--gg-color-neutral-100); outline-offset: 2px; }
+
+// Request form, fifth pass (D-070). A step scrolled to stops a little below the top.
+.rq-step, .rq-step [id], #rq-item [id] { scroll-margin-top: var(--gg-space-md); }
+// Inputs in the gray panels: one step lighter than the panel. Neutral 100 text on neutral 300 is
+// 3.3:1, under the 4.5:1 body text needs, so the text is neutral 600 (4.6:1), as D-062 pairs them.
+.rq-panel textarea, .rq-panel input[type="text"], .rq-panel pre, .rq-state--ask textarea, .rq-state--ask input[type="text"] { background: var(--gg-color-neutral-300); color: var(--gg-color-neutral-600); }
+.rq-panel ::placeholder, .rq-state--ask ::placeholder { color: var(--gg-color-neutral-600); }
+// The edits: a plain list, close set, its undo in small type.
+.rq-edits { margin: var(--gg-space-xs) 0 0; padding: 0; list-style: none; }
+.rq-edits li + li { margin-top: var(--gg-space-sm); }
+.rq-edits li > * { margin: 0; }
+.rq-edits .rq-field { margin: 0; }
+.rq-edits .rq-field label { display: block; margin-bottom: var(--gg-space-xxs); font-size: inherit; }
+.rq-edit-undo { margin-top: var(--gg-space-xxs) !important; font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); }
+// The edits scroll inside their panel: on a wide screen it ends with the brief's column, on a
+// narrow one at 40% of the screen's height.
+.rq-edits-panel { overflow: auto; max-height: 40vh; }
+.rq-edits-panel:focus-visible { outline: 2px solid var(--gg-color-neutral-500); outline-offset: 2px; }
+@media (min-width: 960px) {
+  .rq-send { align-items: stretch; }
+  .rq-send > .rq-edits-panel { contain: size; max-height: none; }
+}

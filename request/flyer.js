@@ -54,8 +54,8 @@ export function rankSpots(fields = {}) {
   const allowed = SPOTS.filter((s) => !(s.not || []).some((k) => all.includes(k)));
   const ranked = allowed.map((s) => ({ ...s, score: score(s) })).sort((a, b) => b.score - a.score || SPOTS.indexOf(a) - SPOTS.indexOf(b));
   const matched = ranked.some((s) => s.score > 0);
-  // With no word to go on, the aster: it stands for any flower (FLY-008).
-  const suggested = matched ? ranked.filter((s) => s.score > 0).slice(0, 3) : ranked.filter((s) => s.name === 'aster');
+  // With no word to go on, the aster, which stands for any flower (FLY-008), and the rabbit.
+  const suggested = matched ? ranked.filter((s) => s.score > 0).slice(0, 3) : ['aster', 'rabbit'].map((n) => ranked.find((s) => s.name === n)).filter(Boolean);
   return { suggested, more: ranked.filter((s) => !suggested.includes(s)), matched };
 }
 
@@ -257,11 +257,19 @@ export function isoDate(value, today) {
 
 // ---- place (NAMES-006, FLY-005) ---------------------------------------------------------------
 
+// A street address shortens its street type and direction, as people write them on a sign:
+// ‘450 North Maple Street’ becomes ‘450 N Maple St’ (NAMES-006).
+const STREET = { street: 'St', avenue: 'Ave', boulevard: 'Blvd', road: 'Rd', drive: 'Dr', place: 'Pl', court: 'Ct', parkway: 'Pkwy', lane: 'Ln', highway: 'Hwy', terrace: 'Ter' };
+const shortStreet = (p) => (/^\d/.test(p)
+  ? p.replace(/^(\d+\w*)\s+(north|south|east|west)\s+(?=\S+\s+\S)/i, (_, n, d) => `${n} ${d[0].toUpperCase()} `)
+    .replace(/\b(street|avenue|boulevard|road|drive|place|court|parkway|lane|highway|terrace)$/i, (w) => STREET[w.toLowerCase()])
+  : p);
+
 export function setWhere(text) {
   const raw = String(text || '').split(/\n/).flatMap((l) => l.split(/,\s*/)).map((s) => s.trim()).filter(Boolean);
   const parts = [];
   for (let i = 0; i < raw.length; i++) {
-    let p = raw[i].replace(/\b(St|Ave|Blvd|Rd|Dr|Pl|Ct|Pkwy|Ln|Hwy|N|S|E|W)\./g, '$1');
+    let p = shortStreet(raw[i].replace(/\b(St|Ave|Blvd|Rd|Dr|Pl|Ct|Pkwy|Ln|Hwy|N|S|E|W)\./g, '$1'));
     // A street address keeps its city on the same line: ‘450 N Maple Ave, Chicago’.
     if (/^\d/.test(p) && raw[i + 1] && !/^\d/.test(raw[i + 1])) { p = `${p}, ${raw[i + 1].replace(/\.$/, '')}`; i++; }
     parts.push(p.charAt(0).toUpperCase() + p.slice(1));
@@ -321,7 +329,7 @@ export function checkField(name, value, ctx = {}) {
   } else if (name === 'where') {
     const lines = setWhere(out);
     out = lines.join('\n');
-    if (out !== v.trim()) findings.push({ rule: 'NAMES-006', msg: 'One part of the place to a line, each starting with a capital; no periods in abbreviations.' });
+    if (out !== v.trim()) findings.push({ rule: 'NAMES-006', msg: 'One part of the place to a line, each starting with a capital; street types and directions shortened, with no periods.' });
     if (lines.length > 3) findings.push({ rule: 'FLY-005', msg: 'At most three place lines fit.' });
   } else if (name === 'cost') {
     const c = setCost(out);

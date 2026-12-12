@@ -453,5 +453,6 @@ test('a past date is still set in house style, and flagged', async () => {
   assert.ok(r.findings.some((f) => f.ask && /has passed/.test(f.msg)));
   assert.equal(rankSpots({ title: 'Seed swap', what: 'Meet your neighbors and trade', description: 'Grow relationships and plant and community.' }).suggested[0].name, 'aster');
   assert.equal(rankSpots({ title: 'Gloves day', what: 'Hands-on', description: 'Dirt under your nails.' }).suggested[0].name, 'glove');
-  assert.deepEqual(rankSpots({ title: 'Annual meeting' }).suggested.map((x) => x.name), ['aster'], 'with nothing to go on, the aster');
+  assert.deepEqual(rankSpots({ title: 'Annual meeting' }).suggested.map((x) => x.name), ['aster', 'rabbit'], 'with nothing to go on, the aster and the rabbit');
+  assert.deepEqual((await import('../request/flyer.js')).setWhere('Rogers Park library\n6907 North Clark Street, Chicago'), ['Rogers Park library', '6907 N Clark St, Chicago']);
 });

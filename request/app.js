@@ -332,10 +332,9 @@ async function newRequest() {
   const drawSpots = (f, quiet = false) => {
     const had = new FormData($('rq-form')).get('spot') || '';
     const open = step.spot.querySelector('.rq-more')?.open;
-    const { suggested, more, matched } = rankSpots(valueOf(f));
+    const { suggested, more } = rankSpots(valueOf(f));
     const card = (s) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="radio" name="spot" value="${esc(s.name)}"${s.name === had ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span><img src="${esc(spotImg(s))}" alt="" loading="lazy"><span><strong>${esc(s.label)}</strong><br><small>Fits ${esc(s.fits)}</small></span></label>`;
     step.spot.innerHTML = `<fieldset class="rq-images"><legend id="rq-spot-title" tabindex="-1">Choose an image</legend>
-      <p class="rq-hint">${matched ? 'Suggested for this event.' : 'No image matches this event closely. Choose the closest, or see them all.'}</p>
       ${suggested.length ? `<div class="rq-image-grid">${suggested.map(card).join('')}</div>` : ''}
       <details class="rq-more"${!suggested.length || open ? ' open' : ''}><summary>See more images</summary><div class="rq-image-grid">${more.map(card).join('')}</div></details>
       </fieldset><p><button type="button" class="rq-button" id="rq-to-send">Next: check the details</button></p>`;
@@ -396,10 +395,8 @@ async function newRequest() {
           ${changedOnes.length ? '<p class="rq-hint"><mark>Highlighted</mark>: changed from what you wrote.</p>' : ''}
           <p><label><input type="checkbox" id="rq-ok"> The details are right</label></p>
           <p><button type="button" class="rq-button" id="rq-make">Show me some flyers</button></p></div>
-          <div class="rq-panel"><h3>Edits made</h3>${changedOnes.length ? `<ul class="rq-edits">${changedOnes.map((e) => `<li><strong>${esc(e.x.label)}</strong>${e.spelt.length ? ' <span class="rq-tag">spelling</span>' : ''}
-              <p class="rq-edit-was">You wrote ‘${esc(oneLine(e.from))}’.</p>
-              <p class="rq-field"><label for="rq-e-${esc(e.x.name)}">It will read</label>${box(e)}</p>
-              <p><button type="button" class="rq-linkbutton" data-undo="${esc(e.x.name)}">${undone.has(e.x.name) && own[e.x.name] == null ? 'Use the edit' : 'Use what I wrote'}</button></p></li>`).join('')}</ul>` : '<p>None needed.</p>'}
+          <div class="rq-panel rq-edits-panel" tabindex="0" aria-label="Edits made"><h3>Edits made</h3>${changedOnes.length ? `<ul class="rq-edits">${changedOnes.map((e) => `<li><p class="rq-field"><label for="rq-e-${esc(e.x.name)}"><strong>${esc(e.x.label)}</strong> updated to</label>${box(e)}</p>
+              <p class="rq-edit-undo"><button type="button" class="rq-linkbutton" data-undo="${esc(e.x.name)}">${undone.has(e.x.name) && own[e.x.name] == null ? 'Use the edit' : 'Use what I wrote'}</button></p></li>`).join('')}</ul>` : '<p>None needed.</p>'}
           ${notes.length ? `<h3>Worth checking</h3><ul>${notes.map((e) => `<li><a href="#${e.x.name === 'when' ? 'rq-wd-0' : `rq-f-${esc(e.x.name)}`}">${esc(e.x.label)}</a>: ${esc([...e.unclear, ...e.asks].join(' '))}</li>`).join('')}</ul>` : ''}</div>
         </div>`;
       for (const b of step.send.querySelectorAll('[data-undo]')) b.addEventListener('click', () => { const k = b.dataset.undo; delete own[k]; if (undone.has(k)) undone.delete(k); else undone.add(k); show(); step.send.querySelector(`[data-undo="${k}"]`)?.focus(); });
@@ -540,7 +537,7 @@ function flyerOptions(r) {
       <figcaption><strong>Option ${o.n}</strong>${chosen ? ' (approved)' : ''}. ${esc(o.label)}
       ${o.questions?.length ? `<p class="rq-note">Questions for you:</p><ul>${o.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}
       ${checksList(checks)}
-      <p>${chosen ? `<a class="rq-button" href="${src(`option-${o.n}.pdf`)}&download">Download the PDF</a>` : !approved && r.status === 'review' && r.canApprove ? `<button type="button" class="rq-button" data-option="${o.n}">Approve and download</button>` : `<a href="${src(`option-${o.n}.pdf`)}">Open the PDF</a>`}</p></figcaption></figure>`;
+      <p>${chosen ? `<a class="rq-button" href="${src(`option-${o.n}.pdf`)}&download">Download the PDF</a>` : !approved && r.status === 'review' && r.canApprove ? `<button type="button" class="rq-button" data-option="${o.n}">Download</button>` : `<a href="${src(`option-${o.n}.pdf`)}">Open the PDF</a>`}</p></figcaption></figure>`;
   };
   const list = approved ? [...d.options].sort((a, b) => (b.n === r.chosen) - (a.n === r.chosen)) : d.options;
   return `<h2>${approved ? 'Approved' : 'Choose a flyer'}</h2>${approved ? `<p>Option ${r.chosen} is approved. Print it on pastel paper.</p>` : old ? `<p>${old.trim()}</p>` : ''}<div class="rq-options">${list.map(one).join('')}</div>`;
@@ -603,7 +600,11 @@ async function item() {
     parts.push(`<details class="rq-accordion rq-history"><summary>History (${r.history.length})</summary><ul class="rq-two">${r.history.map((h) => `<li>${esc(when(h.at))}: ${esc(h.who)} ${esc(plain(h.what))}${h.note ? `: ‘${esc(plain(h.note).replace(/\s*\n+\s*/g, ' / '))}’` : ''}</li>`).join('')}</ul></details>`);
     $('rq-item').innerHTML = `<div class="rq-layout rq-layout--item"><div class="rq-layout__main">${parts.join('')}</div>${brief}</div>`;
     $('rq-approve')?.addEventListener('click', () => act(`/${encodeURIComponent(r.id)}/approve`, null, 'Approved.'));
-    for (const b of document.querySelectorAll('[data-option]')) b.addEventListener('click', () => act(`/${encodeURIComponent(r.id)}/approve`, { option: Number(b.dataset.option) }, `Option ${b.dataset.option} approved. Download it below.`));
+    // Download approves the option, then fetches its PDF: one click does both (D-070).
+    for (const b of document.querySelectorAll('[data-option]')) b.addEventListener('click', async () => {
+      const n = b.dataset.option;
+      if (await act(`/${encodeURIComponent(r.id)}/approve`, { option: Number(n) }, `Option ${n} approved. Its PDF is downloading.`)) location.href = `/api/requests/${encodeURIComponent(r.id)}/files/option-${n}.pdf?v=${encodeURIComponent(r.draft?.at || '')}&download`;
+    });
     $('rq-answers')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const answers = (r.asks || []).map((a, i) => {
@@ -636,7 +637,8 @@ async function item() {
       say(done);
       focusNext = true;
       await tick();
-    } catch (err) { say(err.message); }
+      return true;
+    } catch (err) { say(err.message); return false; }
   };
   say('Loading…');
   await tick();

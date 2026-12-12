@@ -496,3 +496,9 @@ Affects: `request/`, `request-app/`, `functions/api/requests/`, `tools/flyer/dra
 Neutral 200 changes from `#dadbd9` to `#e4e6e3`. It stays a step darker than neutral 100, as D-062 asks of the light pair. Every theme’s text roles still pass `tokens:check`. The roles, themes and the site’s neutral XX point at neutral 200, so they follow it; the site changes with the next release. The record of the old site palette in `tokens/seed/` keeps the old value.
 Why: the request form’s fields and hovers sit on neutral 200, and the lighter step reads as a panel without looking gray.
 Affects: `tokens/color.json`, `tokens/build/`, `_sass/gg/`, the playbook tokens page, the GG Tokens plugin and Figma variables, the site with the next release.
+
+### D-072 Street addresses shorten the street type and direction
+2026-12-11, Brad Nagle, from the request form review. Amends NAMES-006. Keeper approval pending.
+A street address writes its street type and direction short, with no periods: ‘450 N Maple St, Chicago’. The request form makes the change in the place field, and lists it with the other edits before the flyers are made.
+Why: NAMES-006 showed the short form but did not say to use it, so ‘Street’ went through as written.
+Affects: `brand/verbal/names-and-dates.md`, `request/flyer.js`, the flyer rules copy in `request-app/flyer-guide.mjs`.
