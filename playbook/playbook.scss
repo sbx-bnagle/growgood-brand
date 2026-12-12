@@ -249,3 +249,41 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 .rq-progress:focus { outline-offset: 4px; }
 .pb-main pre, .pb-main code, .rq-panel pre { font-family: 'DM Mono', ui-monospace, monospace; }
 .pb-main code { font-size: .85em; }
+
+// Request form, fourth pass (D-070). Inputs in the gray panels take the lightest neutral, and
+// every input shows focus with a quieter neutral 500 ring.
+.rq-panel textarea, .rq-panel input[type="text"], .rq-panel pre, .rq-state--ask textarea, .rq-state--ask input[type="text"] { background: var(--gg-color-neutral-100); border: 0; color: var(--gg-color-neutral-600); }
+.rq-panel ::placeholder, .rq-state--ask ::placeholder { color: var(--gg-color-neutral-500); }
+.rq-form input:focus, .rq-form textarea:focus, .rq-form select:focus, .rq-cal:focus, .rq-panel input:focus, .rq-panel textarea:focus,
+.rq-state--ask input:focus, .rq-state--ask textarea:focus { outline: 2px solid var(--gg-color-neutral-500); outline-offset: 1px; }
+.rq-panel input[type="text"] { display: block; width: 100%; box-sizing: border-box; padding: var(--gg-space-xs); font: inherit; border-radius: 8px; }
+// The main steps: what you need, the text, the image, the check.
+.rq-step + .rq-step { margin-top: var(--gg-space-lg); }
+// A date alert is red, in a line kept open for it, so the rows don't jump.
+.rq-when-row .rq-flag { color: var(--gg-color-red-500); border-left-color: var(--gg-color-red-500); min-height: calc(var(--gg-type-small-line) * 1); }
+.rq-when-row .rq-flag:empty { display: block; visibility: hidden; }
+.rq-when-more { margin-top: var(--gg-space-xxs); }
+// The steps of a request, one under another.
+.rq-progress .rq-steps { flex-direction: column; flex-wrap: nowrap; gap: var(--gg-space-xxs); }
+.rq-progress + * { margin-top: var(--gg-space-md); }
+// A question or a problem: a gray panel with a red edge.
+.rq-state--ask { padding: var(--gg-space-sm); border-radius: 8px; border-left: 6px solid var(--gg-color-red-300); background: var(--gg-color-neutral-400); color: var(--gg-color-neutral-100); }
+.rq-state--ask a, .rq-state--ask .rq-linkbutton, .rq-state--ask label { color: var(--gg-color-neutral-100); }
+.rq-state--ask h2 { font-size: var(--gg-type-h3-size); line-height: var(--gg-type-h3-line); margin: 0; }
+.rq-state--ask > * + * { margin-top: var(--gg-space-xs); }
+.rq-state--ask textarea, .rq-state--ask input[type="text"] { display: block; width: 100%; max-width: none; box-sizing: border-box; padding: var(--gg-space-xs); font: inherit; border-radius: 8px; }
+.rq-ask { margin: var(--gg-space-sm) 0 0; padding: 0; border: 0; }
+.rq-ask legend { padding: 0; margin-bottom: var(--gg-space-xs); }
+.rq-choices { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--gg-space-xs); }
+.rq-choices label { display: flex; gap: var(--gg-space-xs); align-items: flex-start; cursor: pointer; }
+.rq-choices input[type="radio"] { accent-color: var(--gg-color-green-500); margin-top: .3em; }
+.rq-choices__other textarea, .rq-choices__other input[type="text"] { margin-top: var(--gg-space-xxs); margin-left: 1.75em; width: calc(100% - 1.75em); }
+// The read-back: changed words marked, and the requester's own wording under each edit.
+.rq-send mark, .rq-hint mark { background: var(--gg-color-gold-200); color: var(--gg-color-neutral-600); padding: 0 .1em; border-radius: 2px; }
+.rq-edit-was { font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); }
+.rq-edits .rq-field { margin-top: var(--gg-space-xxs); }
+.rq-edits .rq-field label { font-size: var(--gg-type-small-size); }
+.rq-done { margin: 0 0 var(--gg-space-xs); }
+.rq-choices input[type="radio"] { appearance: none; flex: none; width: 20px; height: 20px; margin: .15em 0 0; border: 2px solid var(--gg-color-neutral-100); border-radius: 50%; background: none; cursor: pointer; }
+.rq-choices input[type="radio"]:checked { background: var(--gg-color-neutral-100); box-shadow: inset 0 0 0 3px var(--gg-color-neutral-400); }
+.rq-choices input[type="radio"]:focus-visible { outline: 2px solid var(--gg-color-neutral-100); outline-offset: 2px; }

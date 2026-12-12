@@ -156,8 +156,22 @@ export async function replyToRequest(context) {
   // A request the drafter briefed to Brad can go back to it, when its format has a template.
   const briefedByDrafter = r.status === 'brief-a-person' && (await formatsData(context)).formats.find((f) => f.id === r.format)?.ladder !== 'brief';
   if (!['review', 'needs-info', 'failed'].includes(r.status) && !stalled(r) && !briefedByDrafter) throw new HttpError(409, 'This request is not waiting on a note.');
-  let note = '';
-  try { note = String((await request.json()).note || '').trim(); } catch { /* empty */ }
+  let body = {};
+  try { body = await request.json(); } catch { /* empty */ }
+  let note = String(body.note || '').trim();
+  // Answers to a flyer's questions: each replaces its field, so the next draft starts from it,
+  // and together they are the note the history keeps (D-070).
+  if (r.status === 'needs-info' && Array.isArray(body.answers)) {
+    const fields = r.kind === 'flyer' ? flyerFields(r.size === '4up' ? '4up' : 'full') : [];
+    const said = [];
+    for (const a of body.answers.slice(0, 8)) {
+      const value = String(a?.value || '').trim().slice(0, 2000);
+      if (!value) continue;
+      const f = fields.find((x) => x.name === a.field);
+      if (f) { r.fields = { ...r.fields, [f.name]: value }; said.push(`${f.label}: ${value}`); } else said.push(value);
+    }
+    note = said.join('\n');
+  }
   if (!note || note.length > 2000) throw new HttpError(400, 'Write a note of up to 2,000 characters.');
   // A note on a flyer's options is a direction: it asks for three more, and goes in the log an
   // admin reads for trends in what the rules get wrong (D-070).
@@ -172,6 +186,7 @@ export async function replyToRequest(context) {
     await kv(env).put(`dir:${at}:${r.id}`, JSON.stringify(entry), { metadata: { at, format: r.format, reviewed: false } });
   }
   r.question = '';
+  r.asks = [];
   await startDraft(env, r, fetchImpl);
   return json({ id: r.id, status: r.status });
 }
@@ -235,8 +250,11 @@ export async function drafterWrite({ request, env, params }) {
   r.status = body.status;
   delete r.stage;
   r.question = body.status === 'needs-info' ? String(body.question || '') : '';
+  // A question's parts, for the page to ask as choices: the field, the likely answers, and
+  // whether the requester may write their own.
+  r.asks = body.status === 'needs-info' && Array.isArray(body.asks) ? body.asks.slice(0, 8).map((a) => ({ field: String(a?.field || ''), msg: String(a?.msg || '').slice(0, 1000), choices: (Array.isArray(a?.choices) ? a.choices : []).slice(0, 3).map((c) => String(c).slice(0, 500)), other: a?.other !== false })).filter((a) => a.msg) : [];
   r.draft = body.draft ? { ...body.draft, files, at: new Date().toISOString() } : null;
-  log(r, 'drafter', { review: 'drafted it; ready for review', 'needs-info': 'asked a question (LADDER-004)', 'brief-a-person': 'briefed Brad (LADDER-003)', failed: 'could not draft it' }[r.status], body.message || '');
+  log(r, 'drafter', { review: 'drafted it; ready for review', 'needs-info': 'asked a question (LADDER-004)', 'brief-a-person': 'briefed Brad (LADDER-003)', failed: 'could not draft it' }[r.status], r.status === 'needs-info' ? r.question : body.message || '');
   await putRecord(env, r);
   return json({ id: r.id, status: r.status });
 }

@@ -12,7 +12,7 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
 <h3>neutral</h3>
 <ul class="pb-swatches">
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-100)"></div><span class="gg-type-small">neutral-100 <code>#f0efeb</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-200)"></div><span class="gg-type-small">neutral-200 <code>#dadbd9</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-200)"></div><span class="gg-type-small">neutral-200 <code>#e4e6e3</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-300)"></div><span class="gg-type-small">neutral-300 <code>#81857f</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-400)"></div><span class="gg-type-small">neutral-400 <code>#696c67</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-neutral-500)"></div><span class="gg-type-small">neutral-500 <code>#575a55</code></span></li>

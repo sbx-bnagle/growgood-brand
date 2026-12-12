@@ -232,7 +232,7 @@ export async function draftRequest(id, { mode = 'draft', api = process.env.REQUE
   if (format.kind === 'flyer') {
     const r = await draftFlyerOptions({ brief: { ...brief, size: brief.size || format.size }, repo, client, render: flyerRender, stage });
     if (r.status === 'review') return call('POST', { status: 'review', message: `${r.draft.options.length} options`, draft: r.draft });
-    if (r.status === 'needs-info') return call('POST', { status: 'needs-info', question: r.question });
+    if (r.status === 'needs-info') return call('POST', { status: 'needs-info', question: r.question, asks: r.asks || [] });
     return call('POST', { status: 'failed', message: r.message });
   }
   if (format.ladder === 'brief') return call('POST', { status: 'brief-a-person', message: 'a web page is briefed to Brad (LADDER-003)', draft: { ladder: 'brief', note: briefText(brief), files: [] } });

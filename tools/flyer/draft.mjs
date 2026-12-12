@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { structured } from '../lib/claude.mjs';
 import { renderSpecs } from './render.mjs';
 import { guideText } from '../build-request-guide.mjs';
-import { SPOTS, spotByName, flyerFields } from '../../request/flyer.js';
+import { SPOTS, spotByName, flyerFields, checkField } from '../../request/flyer.js';
 import { lintSource } from '../lint-copy.mjs';
 
 const lines = { type: 'array', items: { type: 'string' } };
@@ -34,9 +34,11 @@ const SPEC = {
 export const OPTIONS_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['ask', 'options'],
+  required: ['ask', 'ask_field', 'ask_choices', 'options'],
   properties: {
-    ask: { type: 'string', description: 'Only when the rules say to stop and ask (FLY-012): the one question. Otherwise empty, and three options.' },
+    ask: { type: 'string', description: 'Only when the rules say to stop and ask (FLY-012): the one question, in plain words. Otherwise empty, and three options.' },
+    ask_field: { type: 'string', enum: ['', ...flyerFields('full').map((f) => f.name)], description: 'The field the answer replaces, when the question is about one field. Otherwise empty.' },
+    ask_choices: { type: 'array', items: { type: 'string' }, description: 'Up to three likely answers, each written as the field should read, in house style. Empty when none can be guessed; the requester can always write their own.' },
     options: {
       type: 'array',
       description: 'Exactly three options, unless ask is set.',
@@ -85,6 +87,29 @@ export function plainQuestion(errors) {
   return `The flyer could not be set from these details:\n${said.map((x) => `- ${x}`).join('\n')}\nReply with what each should say, one to a line, such as ‘Cost: $10 admission’.`;
 }
 
+// The askable form of a needs-info result: one entry per field, each with its likely answers
+// (the rules' own fix of what was written, when they have one) and room to write another.
+export function plainAsks(errors, fields = {}) {
+  const by = new Map();
+  for (const e of errors) {
+    const name = (e.match(/^(title|what|description|when|where|cost|note)\b/i) || [])[1]?.toLowerCase() || '';
+    const msg = e.replace(/\s*\((?:[A-Z]+-\d+)\)/g, '').replace(/^(title|what|description|when|where|cost|note):?\s*/i, '');
+    if (!by.has(name)) by.set(name, []);
+    by.get(name).push(msg.charAt(0).toUpperCase() + msg.slice(1));
+  }
+  return [...by].map(([field, msgs]) => {
+    const fix = field && fields[field] ? checkField(field, fields[field], { size: 'full', fields }).suggestion : null;
+    return { field, msg: msgs.join(' '), choices: fix && fix !== fields[field] ? [fix] : [], other: true };
+  });
+}
+
+// House mechanics the drafter can set itself, so they never reach the requester as a question:
+// a one-digit day is zero-padded and hours are not (FLY-004).
+const MONTH_RE = /\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d)\b(?![:\d])/g;
+export function setMechanics(spec) {
+  return { ...spec, when: (spec.when || []).map((l) => l.replace(MONTH_RE, '$1 0$2').replace(/\b0(\d):/g, '$1:')) };
+}
+
 const specText = (s) => [s.title.join(' '), s.what.join(' '), s.description, ...s.when, ...s.where, s.cost, s.note].filter(Boolean).join('\n\n');
 
 // Returns { status: 'review', draft } or { status: 'needs-info', question } or
@@ -95,7 +120,8 @@ export async function draftFlyerOptions({ brief, repo, client = null, render = r
   await stage('writing');
   let d = await structured({ system, user, schema: OPTIONS_SCHEMA, client, effort: 'medium', maxTokens: 32000 });
   if (!d.ok) return { status: 'failed', message: d.reason };
-  if (d.data.ask) return { status: 'needs-info', question: d.data.ask };
+  const asked = (data) => ({ status: 'needs-info', question: data.ask, asks: [{ field: data.ask_field || '', msg: data.ask, choices: (data.ask_choices || []).slice(0, 3), other: true }] });
+  if (d.data.ask) return asked(d.data);
   const out = mkdtempSync(join(tmpdir(), 'flyer-'));
   try {
     let results = [];
@@ -103,7 +129,7 @@ export async function draftFlyerOptions({ brief, repo, client = null, render = r
       const options = d.data.options.slice(0, 3);
       if (!options.length) return { status: 'failed', message: 'the draft had no options' };
       await stage('rendering');
-      const specs = options.map((o, i) => ({ name: `option-${i + 1}`, spec: { ...o.spec, ...(o.spec.format === '4up' ? { description: '' } : { cards: [] }) } }));
+      const specs = options.map((o, i) => ({ name: `option-${i + 1}`, spec: setMechanics({ ...o.spec, ...(o.spec.format === '4up' ? { description: '' } : { cards: [] }) }) }));
       results = (await render(specs, out)).map((r, i) => ({ ...r, label: options[i].label, spec: specs[i].spec }));
       const failing = results.filter((r) => r.report.errors.length);
       if (!failing.length || round === 2) break;
@@ -112,12 +138,12 @@ export async function draftFlyerOptions({ brief, repo, client = null, render = r
       await stage('writing');
       d = await structured({ system, user, schema: OPTIONS_SCHEMA, client, effort: 'medium', maxTokens: 32000 });
       if (!d.ok) return { status: 'failed', message: d.reason };
-      if (d.data.ask) return { status: 'needs-info', question: d.data.ask };
+      if (d.data.ask) return asked(d.data);
     }
     await stage('checking');
     const ok = results.filter((r) => !r.report.errors.length);
     // Nothing the rules accept: ask the requester, in plain words, rather than fail (D-070).
-    if (!ok.length) return { status: 'needs-info', question: plainQuestion(results[0].report.errors) };
+    if (!ok.length) return { status: 'needs-info', question: plainQuestion(results[0].report.errors), asks: plainAsks(results[0].report.errors, brief.fields) };
     const files = [];
     const options = ok.map((r, i) => {
       const n = i + 1;

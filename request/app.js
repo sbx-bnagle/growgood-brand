@@ -70,6 +70,21 @@ function checksList(items, title = 'Checks') {
   return `<details class="rq-checks"><summary>${esc(title)} (${items.length})</summary><ul class="rq-two">${items.map((f) => `<li>${f.rule ? `${pill(f.rule)} ` : ''}${esc(plain(f.msg))}${f.text ? `: ‘${esc(f.text)}’` : ''}</li>`).join('')}</ul></details>`;
 }
 
+function marked(from, to) {
+  const a = String(from).split(/(\s+)/);
+  const b = String(to).split(/(\s+)/);
+  const n = a.length; const m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  let i = 0; let j = 0; let out = ''; let run = '';
+  const flush = () => { if (run) { out += /\S/.test(run) ? `<mark>${esc(run)}</mark>` : esc(run); run = ''; } };
+  while (j < m) {
+    if (i < n && a[i] === b[j]) { flush(); out += esc(b[j]); i++; j++; } else if (i < n && L[i + 1][j] >= L[i][j + 1]) i++; else { run += b[j]; j++; }
+  }
+  flush();
+  return out;
+}
+
 async function assist(body) {
   const res = await fetch('/api/requests/assist', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const out = await res.json().catch(() => ({}));
@@ -253,11 +268,38 @@ async function newRequest() {
     } catch (err) { if (/not set up/.test(err.message)) assistOn = false; }
   };
 
-  // What a flyer is missing or thin on, once it has a title (FLY-013).
+  // What a flyer is missing or thin on, once it has a title (FLY-013), with a button that
+  // drafts those fields from what is already written.
   const prompts = (f) => {
     const v = valueOf(f);
     const list = v.title.trim() ? sparse(f.size, v) : [];
-    $('rq-prompts').innerHTML = list.length ? `<div class="rq-panel"><h3>Worth adding</h3><ul>${list.map((p) => `<li><a href="#${p.field === 'when' ? 'rq-wd-0' : `rq-f-${esc(p.field)}`}">${esc(fieldsOf(f).find((x) => x.name === p.field)?.label || p.field)}</a>: ${esc(p.msg)}</li>`).join('')}</ul></div>` : '';
+    $('rq-prompts').innerHTML = list.length ? `<div class="rq-panel"><h3>Worth adding</h3><ul>${list.map((p) => `<li><a href="#${p.field === 'when' ? 'rq-wd-0' : `rq-f-${esc(p.field)}`}">${esc(fieldsOf(f).find((x) => x.name === p.field)?.label || p.field)}</a>: ${esc(p.msg)}</li>`).join('')}</ul><p><button type="button" class="rq-button" id="rq-worth-go">Draft it for me</button></p><p class="rq-panel__status" id="rq-worth-status" role="status"></p></div>` : '';
+    $('rq-worth-go')?.addEventListener('click', () => fillThin(f, list.map((p) => p.field)));
+  };
+  // Only the listed fields change, and only from what the other fields say: a date, place or
+  // cost that isn't written anywhere comes back as a question, not a guess (CLAIM-002).
+  const fillThin = async (f, names) => {
+    const v = valueOf(f);
+    const status = $('rq-worth-status');
+    $('rq-worth-go').disabled = true;
+    status.innerHTML = '<span class="rq-spinner" aria-hidden="true"></span> Drafting…';
+    const labelOf = (n) => fieldsOf(f).find((x) => x.name === n)?.label || n;
+    const prompt = `Fields so far:\n${fieldsOf(f).filter((x) => v[x.name].trim()).map((x) => `${x.label}: ${v[x.name].replace(/\n/g, ' / ')}`).join('\n')}\n\nFill in or extend only these, from what is written above: ${names.map(labelOf).join(', ')}. Keep every other field exactly as it is. Leave a field empty when nothing above says it.`;
+    try {
+      const r = await assist({ mode: 'draft', size: f.size, prompt });
+      const changed = [];
+      for (const n of names) {
+        const text = String(r.fields?.[n] || '').trim();
+        if (!text || text === v[n].trim()) continue;
+        if (n === 'when') whenRows.fill(text); else { $(`rq-f-${n}`).value = text; count(f, n); }
+        changed.push(labelOf(n));
+      }
+      prompts(f);
+      const after = $('rq-worth-status') || $('rq-prompts');
+      const msg = changed.length ? `Drafted: ${changed.join(', ')}. Check each.` : 'Nothing to add from what is written.';
+      if ($('rq-worth-status')) after.textContent = msg; else after.insertAdjacentHTML('afterbegin', `<p class="rq-done" role="status">${esc(msg)}</p>`);
+      if (r.questions?.length) $('rq-prompts').insertAdjacentHTML('beforeend', `<div class="rq-panel"><h3>Questions about the draft</h3><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>`);
+    } catch (err) { status.textContent = err.message; $('rq-worth-go').disabled = false; }
   };
 
   const draftText = async (f) => {
@@ -325,20 +367,44 @@ async function newRequest() {
       return { x, from: typed[x.name].trim(), to, spelt, asks: r.findings.filter((y) => y.ask).map((y) => y.msg), unclear: unclear.filter((y) => y.field === x.name).map((y) => y.msg) };
     }).filter((e) => e.from);
     const undone = new Set();
-    const final = () => Object.fromEntries(fieldsOf(f).map((x) => { const e = edits.find((y) => y.x.name === x.name); return [x.name, e && !undone.has(x.name) ? e.to : typed[x.name].trim()]; }));
-    const show = () => {
+    const own = {}; // the requester's own wording for a field, typed over an edit
+    const valueFor = (name) => { const e = edits.find((y) => y.x.name === name); if (!e) return typed[name].trim(); if (own[name] != null) return own[name].trim(); return undone.has(name) ? e.from : e.to; };
+    const final = () => Object.fromEntries(fieldsOf(f).map((x) => [x.name, valueFor(x.name)]));
+    const oneLine = (t) => String(t).replace(/\n/g, ' / ');
+    // The brief, with each word that differs from what was typed marked.
+    const briefHtml = () => {
       const v = validateRequest({ format: f.id, fields: final(), spot, confirmed: true }, data);
+      const byLabel = Object.fromEntries(fieldsOf(f).map((x) => [x.label, x.name]));
+      return briefText(v.request).split('\n').map((line) => {
+        const m = line.match(/^([^:]+): (.*)$/);
+        const name = m && byLabel[m[1]];
+        if (!name || valueFor(name) === typed[name].trim()) return esc(line);
+        return `${esc(m[1])}: ${marked(oneLine(typed[name].trim()), m[2])}`;
+      }).join('\n');
+    };
+    const show = () => {
       const changedOnes = edits.filter((e) => e.from !== e.to);
       const notes = edits.filter((e) => e.asks.length || e.unclear.length);
+      const box = (e) => {
+        const id = `rq-e-${e.x.name}`;
+        const val = esc(valueFor(e.x.name));
+        return e.x.name === 'description' || e.x.name === 'note' || e.x.name === 'when' || e.x.name === 'where' ? `<textarea id="${id}" data-own="${esc(e.x.name)}" rows="3">${val}</textarea>` : `<input type="text" id="${id}" data-own="${esc(e.x.name)}" value="${val}">`;
+      };
       step.send.innerHTML = `<h2 id="rq-send-title" tabindex="-1">Is this right?</h2>
         <div class="rq-send">
-          <div><pre>${esc(briefText(v.request))}</pre>
+          <div><pre id="rq-send-brief">${briefHtml()}</pre>
+          ${changedOnes.length ? '<p class="rq-hint"><mark>Highlighted</mark>: changed from what you wrote.</p>' : ''}
           <p><label><input type="checkbox" id="rq-ok"> The details are right</label></p>
           <p><button type="button" class="rq-button" id="rq-make">Show me some flyers</button></p></div>
-          <div class="rq-panel"><h3>Edits made</h3>${changedOnes.length ? `<ul class="rq-edits">${changedOnes.map((e) => `<li><strong>${esc(e.x.label)}</strong>${e.spelt.length ? ` <span class="rq-tag">spelling</span>` : ''}<br>${undone.has(e.x.name) ? `Kept as you wrote it: ‘${esc(e.from).replace(/\n/g, ' / ')}’.` : `‘${esc(e.from).replace(/\n/g, ' / ')}’ is now ‘${esc(e.to).replace(/\n/g, ' / ')}’.`} <button type="button" class="rq-linkbutton" data-undo="${esc(e.x.name)}">${undone.has(e.x.name) ? 'Use the edit' : 'Undo'}</button></li>`).join('')}</ul>` : '<p>None needed.</p>'}
+          <div class="rq-panel"><h3>Edits made</h3>${changedOnes.length ? `<ul class="rq-edits">${changedOnes.map((e) => `<li><strong>${esc(e.x.label)}</strong>${e.spelt.length ? ' <span class="rq-tag">spelling</span>' : ''}
+              <p class="rq-edit-was">You wrote ‘${esc(oneLine(e.from))}’.</p>
+              <p class="rq-field"><label for="rq-e-${esc(e.x.name)}">It will read</label>${box(e)}</p>
+              <p><button type="button" class="rq-linkbutton" data-undo="${esc(e.x.name)}">${undone.has(e.x.name) && own[e.x.name] == null ? 'Use the edit' : 'Use what I wrote'}</button></p></li>`).join('')}</ul>` : '<p>None needed.</p>'}
           ${notes.length ? `<h3>Worth checking</h3><ul>${notes.map((e) => `<li><a href="#${e.x.name === 'when' ? 'rq-wd-0' : `rq-f-${esc(e.x.name)}`}">${esc(e.x.label)}</a>: ${esc([...e.unclear, ...e.asks].join(' '))}</li>`).join('')}</ul>` : ''}</div>
         </div>`;
-      for (const b of step.send.querySelectorAll('[data-undo]')) b.addEventListener('click', () => { const k = b.dataset.undo; if (undone.has(k)) undone.delete(k); else undone.add(k); show(); step.send.querySelector(`[data-undo="${k}"]`)?.focus(); });
+      for (const b of step.send.querySelectorAll('[data-undo]')) b.addEventListener('click', () => { const k = b.dataset.undo; delete own[k]; if (undone.has(k)) undone.delete(k); else undone.add(k); show(); step.send.querySelector(`[data-undo="${k}"]`)?.focus(); });
+      // Typing over an edit: the brief follows, and the box keeps its focus.
+      for (const el of step.send.querySelectorAll('[data-own]')) el.addEventListener('input', () => { own[el.dataset.own] = el.value; $('rq-send-brief').innerHTML = briefHtml(); });
       $('rq-make').addEventListener('click', async () => {
         if (!$('rq-ok').checked) { say('Tick ‘The details are right’ first.'); return; }
         const body = { format: f.id, fields: final(), spot, confirmed: true };
@@ -435,20 +501,33 @@ function progress(r) {
   const flyer = r.kind === 'flyer';
   const list = flyer ? [...ORDER, 'ready', 'approved'] : ORDER;
   const label = { ...STAGES, rendering: flyer ? 'Setting the flyers' : STAGES.rendering, ready: 'Ready to choose', approved: 'Approved' };
-  const at = r.status === 'approved' ? list.length - 1 : r.status === 'review' ? list.indexOf('ready') : r.status === 'drafting' ? ORDER.indexOf(r.stage || 'queued') : -1;
+  // A question stops the drafter where the flyers are set; it starts again from the answer.
+  if (r.status === 'needs-info') label.rendering = `${label.rendering}: waiting on your answer`;
+  const at = r.status === 'approved' ? list.length - 1 : r.status === 'review' ? list.indexOf('ready') : r.status === 'needs-info' ? ORDER.indexOf('rendering') : r.status === 'drafting' ? ORDER.indexOf(r.stage || 'queued') : -1;
   const steps = list.map((s, i) => `<li class="${i < at || (i === at && s === 'approved') ? 'rq-step--done' : i === at ? 'rq-step--now' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(label[s])}${i < at ? ' <span class="gg-visually-hidden">(done)</span>' : ''}</li>`).join('');
   const head = r.status === 'drafting' ? `<p><span class="rq-spinner" aria-hidden="true"></span> Started ${esc(time(r.draftingSince || r.updated))}. This page updates by itself; it usually takes a few minutes.</p>` : '';
   return `<div class="rq-progress" id="rq-progress" tabindex="-1">${head}<ol class="rq-steps">${steps}</ol></div>`;
 }
 
-// Every question the drafter asked and its answer. Notes and directions are in the history.
-function conversation(r) {
-  const qa = r.replies.filter((x) => x.question).map((x) => `<li><p class="rq-question"><strong>Drafter asked:</strong> ${esc(plain(x.question))}</p><p><strong>Answer</strong> (${esc(when(x.at))}): ${esc(x.note)}</p></li>`);
-  return qa.length ? `<h2>Questions and answers</h2><ol class="rq-qa">${qa.join('')}</ol>` : '';
+// A question from the drafter, asked as choices: each likely answer, and a box to write
+// another, filled with what the field says now so it can be corrected rather than retyped.
+function askForm(r, data) {
+  const asks = r.asks || [];
+  if (!asks.length) return `<div class="rq-state rq-state--ask"><h2>A question for you</h2><p class="rq-question">${esc(plain(r.question))}</p>${replyForm('Your answer', 'Send the answer')}</div>`;
+  const fields = r.kind === 'flyer' ? fieldsFor(data.formats?.find((f) => f.id === r.format) || { kind: 'flyer', size: r.size || 'full' }, data.contracts) : [];
+  const nl = (t) => esc(t).replace(/\n/g, '<br>');
+  const one = (a, i) => {
+    const f = fields.find((x) => x.name === a.field);
+    const now = f ? String(r.fields?.[f.name] || '') : '';
+    const other = f && (f.rows || f.name === 'when') ? `<textarea id="rq-a-${i}-other" rows="3" data-other="rq-a-${i}-o" aria-label="Your own answer">${esc(now)}</textarea>` : `<input type="text" id="rq-a-${i}-other" value="${esc(now)}" data-other="rq-a-${i}-o" aria-label="Your own answer">`;
+    const choices = a.choices.map((c, k) => `<li><label><input type="radio" name="rq-a-${i}" value="${esc(c)}"${k === 0 ? ' checked' : ''}> ${nl(c)}</label></li>`).join('');
+    return `<fieldset class="rq-ask"><legend>${f ? `<strong>${esc(f.label)}</strong>: ` : ''}${esc(plain(a.msg))}</legend>
+      ${a.choices.length ? `<ul class="rq-choices">${choices}${a.other ? `<li class="rq-choices__other"><label><input type="radio" name="rq-a-${i}" value="__other" id="rq-a-${i}-o"> Something else</label>${other}</li>` : ''}</ul>` : other.replace(/ data-other="[^"]*"/, '').replace('aria-label="Your own answer"', 'aria-label="Your answer"')}
+    </fieldset>`;
+  };
+  return `<form class="rq-state rq-state--ask" id="rq-answers"><h2>${asks.length === 1 ? 'A question before the flyers' : 'Some questions before the flyers'}</h2>${asks.map(one).join('')}<p><button type="submit" class="rq-button">Send and make the flyers</button></p></form>`;
 }
 
-// A flyer's three options (D-070): each with what sets it apart, its questions and its checks.
-// The requester approves one and downloads it; after that, the chosen one leads.
 function flyerOptions(r) {
   const d = r.draft;
   const src = (name) => `/api/requests/${encodeURIComponent(r.id)}/files/${encodeURIComponent(name)}?v=${encodeURIComponent(d.at || '')}`;
@@ -480,7 +559,7 @@ async function item() {
     const parts = [];
     const brief = `<aside class="rq-layout__aside" aria-labelledby="rq-brief-title"><div class="rq-panel"><h2 id="rq-brief-title">The brief</h2><p>${pill(r.id)} Asked by ${esc(r.requester)} on ${esc(when(r.created))}.</p><pre>${esc(briefText({ ...r, fields: readable(data.formats?.find((f) => f.id === r.format), r.fields), replies: [] }, data.assets))}</pre></div></aside>`;
     if (r.status === 'drafting' || r.kind === 'flyer') parts.push(progress(r));
-    if (r.status === 'needs-info') parts.push(`<div class="rq-state rq-state--ask"><h2>A question for you</h2><p class="rq-question">${esc(plain(r.question))}</p>${replyForm('Your answer', 'Send the answer')}</div>`);
+    if (r.status === 'needs-info') parts.push(askForm(r, data));
     if (r.status === 'brief-a-person') {
       if (data.formats?.find((f) => f.id === r.format)?.ladder === 'brief') parts.push('<h2>With Brad</h2><p>No template fits this request, so Brad has the brief and will build it.</p>');
       else parts.push(`<div class="rq-state rq-state--ask"><h2>With Brad</h2><p>The drafter decided the template cannot carry this request, so it wrote a brief for Brad.</p>${r.draft?.note ? `<p><strong>Its reason:</strong> ${esc(plain(r.draft.note))}</p>` : ''}${replyForm('If the template can carry it, send it back to the drafter with a note', 'Send it back to the drafter')}</div>`);
@@ -520,12 +599,22 @@ async function item() {
       const why = [...r.history].reverse().find((h) => h.who === 'drafter' && h.note)?.note || '';
       parts.push(`<div class="rq-state rq-state--ask"><p>${esc(plainFailure(why, r.kind))}</p>${why ? `<details class="rq-checks"><summary>Details for Brad</summary><p>${esc(why)}</p></details>` : ''}${replyForm('Add a note and try again', 'Try again')}</div>`);
     }
-    parts.push(conversation(r));
     // The history, directions included, closed, in two columns.
-    parts.push(`<details class="rq-accordion rq-history"><summary>History (${r.history.length})</summary><ul class="rq-two">${r.history.map((h) => `<li>${esc(when(h.at))}: ${esc(h.who)} ${esc(plain(h.what))}${h.note ? `: ‘${esc(plain(h.note))}’` : ''}</li>`).join('')}</ul></details>`);
+    parts.push(`<details class="rq-accordion rq-history"><summary>History (${r.history.length})</summary><ul class="rq-two">${r.history.map((h) => `<li>${esc(when(h.at))}: ${esc(h.who)} ${esc(plain(h.what))}${h.note ? `: ‘${esc(plain(h.note).replace(/\s*\n+\s*/g, ' / '))}’` : ''}</li>`).join('')}</ul></details>`);
     $('rq-item').innerHTML = `<div class="rq-layout rq-layout--item"><div class="rq-layout__main">${parts.join('')}</div>${brief}</div>`;
     $('rq-approve')?.addEventListener('click', () => act(`/${encodeURIComponent(r.id)}/approve`, null, 'Approved.'));
     for (const b of document.querySelectorAll('[data-option]')) b.addEventListener('click', () => act(`/${encodeURIComponent(r.id)}/approve`, { option: Number(b.dataset.option) }, `Option ${b.dataset.option} approved. Download it below.`));
+    $('rq-answers')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const answers = (r.asks || []).map((a, i) => {
+        const picked = e.target.querySelector(`input[name="rq-a-${i}"]:checked`);
+        const other = $(`rq-a-${i}-other`);
+        return { field: a.field, value: !picked || picked.value === '__other' ? other?.value || '' : picked.value };
+      });
+      if (answers.some((x) => !x.value.trim())) { say('Answer each question, or write your own.'); return; }
+      act(`/${encodeURIComponent(r.id)}/reply`, { answers }, 'Sent. Making three new options.');
+    });
+    for (const el of document.querySelectorAll('[data-other]')) el.addEventListener('focus', () => { const radio = $(el.dataset.other); if (radio) radio.checked = true; });
     $('rq-reply')?.addEventListener('submit', (e) => { e.preventDefault(); act(`/${encodeURIComponent(r.id)}/reply`, { note: $('rq-note').value }, r.kind === 'flyer' ? 'Sent. Making three new options.' : 'Sent. Drafting again.'); });
   };
   const tick = poll(async () => {

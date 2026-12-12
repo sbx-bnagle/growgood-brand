@@ -7,7 +7,7 @@
 // Usage: bundle exec jekyll build && node tools/request-dev.mjs [--port 4300] [--stub]
 
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as app from '../request-app/app.mjs';
@@ -96,6 +96,9 @@ function stubClient() {
         : [opt('Spot on the right', { spot: { name: spot, place: 'right' } }), opt('Spot on the left', { spot: { name: spot, place: 'left' } }), opt('Spot on the right; title broken later', { spot: { name: spot, place: 'right' }, title: alt })];
       return { ask: '', options };
     }
+    if (schema.properties.fields && /^Fields so far:/m.test(user)) {
+      return { fields: Object.fromEntries(Object.keys(schema.properties.fields.properties).map((k) => [k, ''])), questions: ['The stand-in can’t add text. With the API key set, Claude fills in the thin fields from what is there.'] };
+    }
     if (schema.properties.fields) {
       const text = (user.match(/<description>\n([\s\S]*)\n<\/description>/) || [])[1] || '';
       const first = text.split(/[.\n]/)[0].trim();
@@ -125,6 +128,14 @@ function stubClient() {
 }
 // The system word list, and the nearest word one edit away, for the stand-in's spelling check.
 const WORDS = new Set((existsSync('/usr/share/dict/words') ? readFileSync('/usr/share/dict/words', 'utf8') : '').toLowerCase().split('\n'));
+const USED = new Map();
+for (const dir of ['brand', 'brand/verbal', 'brand/formats', 'brand/system', 'brand/visual']) {
+  if (!existsSync(join(ROOT, dir))) continue;
+  for (const name of readdirSync(join(ROOT, dir))) {
+    if (!name.endsWith('.md')) continue;
+    for (const w of readFileSync(join(ROOT, dir, name), 'utf8').toLowerCase().match(/[a-z]+/g) || []) USED.set(w, (USED.get(w) || 0) + 1);
+  }
+}
 function nearest(w) {
   const abc = 'abcdefghijklmnopqrstuvwxyz';
   const edits = [];
@@ -134,8 +145,10 @@ function nearest(w) {
     for (const c of abc) { if (i < w.length) edits.push(w.slice(0, i) + c + w.slice(i + 1)); edits.push(w.slice(0, i) + c + w.slice(i)); }
   }
   // Insertions and swaps first: a dropped letter is the commonest typo.
+  // The word the brand files use most, then insertions and swaps: a dropped letter is the
+  // commonest typo. Real Claude reads the sentence; this is only a stand-in.
   const rank = (e) => (e.length > w.length ? 0 : e.length === w.length ? 1 : 2);
-  return edits.filter((e) => e.length > 2 && known(e)).sort((a, b) => rank(a) - rank(b))[0] || '';
+  return [...new Set(edits)].filter((e) => e.length > 2 && known(e)).sort((a, b) => (USED.get(b) || 0) - (USED.get(a) || 0) || rank(a) - rank(b))[0] || '';
 }
 // A word, or a word with a common ending: weeding, planted, gardens, plants.
 function known(w) {

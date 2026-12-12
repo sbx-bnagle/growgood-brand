@@ -32,14 +32,14 @@ export function flyerFields(size) {
 // The spots a flyer may use (FLY-008, the spots table in brand/formats/flyer.md), with the words
 // that make each one fit and the words that rule it out. Nothing else is offered for a flyer.
 export const SPOTS = [
-  { name: 'aster', label: 'Aster', asset: 'A-0023', fits: 'any flower or bloom, native plants, pollinators, plant sales', words: ['flower', 'bloom', 'aster', 'native plant', 'native garden', 'pollinator', 'plant sale', 'plant swap', 'meadow', 'perennial', 'prairie', 'lawn to garden'] },
+  { name: 'aster', label: 'Aster', asset: 'A-0023', fits: 'any flower or bloom, native plants, pollinators, plant sales', words: ['plant', 'seed', 'flower', 'bloom', 'aster', 'native plant', 'native garden', 'pollinator', 'plant sale', 'plant swap', 'meadow', 'perennial', 'prairie', 'lawn to garden'] },
   { name: 'bird', label: 'Bird', asset: 'A-0024', fits: 'wildlife, birds, habitat, pollinators', words: ['bird', 'wildlife', 'habitat', 'nest', 'pollinator', 'feeder', 'migration'] },
   { name: 'fern', label: 'Fern', asset: 'A-0025', fits: 'shade gardens, woodland', words: ['shade', 'woodland', 'fern', 'forest'] },
   { name: 'glove', label: 'Glove', asset: 'A-0026', fits: 'volunteering, community planting, tools', words: ['glove', 'hands-on', 'hands on', 'dirt', 'dig', 'volunteer', 'workday', 'work day', 'community planting', 'cleanup', 'clean-up', 'weeding', 'tools', 'help desk', 'ask a gardener'] },
   { name: 'oak', label: 'Oak leaf', asset: 'A-0027', fits: 'trees, leaves, woodland', words: ['tree', 'leaf', 'leaves', 'oak', 'acorn', 'woodland', 'orchard'] },
   { name: 'pruner', label: 'Pruners', asset: 'A-0028', fits: 'pruning, care', words: ['prune', 'pruning', 'pruner', 'trim', 'care', 'cutting'] },
   { name: 'rabbit', label: 'Rabbit', asset: 'A-0029', fits: 'wildlife, small spaces', words: ['rabbit', 'wildlife', 'small space', 'small yard', 'critter'] },
-  { name: 'watercan', label: 'Watering can', asset: 'A-0030', fits: 'watering, new plantings', words: ['water', 'new planting', 'seedling', 'seed starting', 'sowing', 'transplant'], not: ['rain garden'] },
+  { name: 'watercan', label: 'Watering can', asset: 'A-0030', fits: 'watering, new plantings', words: ['water', 'new planting', 'seed', 'sowing', 'transplant'], not: ['rain garden'] },
   { name: 'worm', label: 'Worm', asset: 'A-0031', fits: 'soil, compost', words: ['soil', 'compost', 'worm', 'vermicompost', 'mulch', 'scraps'] },
 ];
 export const spotByName = (name) => SPOTS.find((s) => s.name === name);
@@ -53,8 +53,10 @@ export function rankSpots(fields = {}) {
   const score = (s) => parts.reduce((n, [t, w]) => n + s.words.filter((k) => t.includes(k)).length * w, 0);
   const allowed = SPOTS.filter((s) => !(s.not || []).some((k) => all.includes(k)));
   const ranked = allowed.map((s) => ({ ...s, score: score(s) })).sort((a, b) => b.score - a.score || SPOTS.indexOf(a) - SPOTS.indexOf(b));
-  const suggested = ranked.filter((s) => s.score > 0).slice(0, 3);
-  return { suggested, more: ranked.filter((s) => !suggested.includes(s)), matched: suggested.length > 0 };
+  const matched = ranked.some((s) => s.score > 0);
+  // With no word to go on, the aster: it stands for any flower (FLY-008).
+  const suggested = matched ? ranked.filter((s) => s.score > 0).slice(0, 3) : ranked.filter((s) => s.name === 'aster');
+  return { suggested, more: ranked.filter((s) => !suggested.includes(s)), matched };
 }
 
 // ---- house mechanics, for any field ----------------------------------------------------------
@@ -191,7 +193,7 @@ export function setWhen(text, today = new Date()) {
     const date = nextDate(d.month, d.day, d.year, today);
     if (d.day < 1 || d.day > 31 || date.getUTCMonth() !== d.month) { findings.push({ rule: 'FLY-012', msg: `${MONTHS[d.month]} ${d.day} is not a date.`, ask: true }); return null; }
     if (d.year && date.getTime() < Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) {
-      findings.push({ rule: 'FLY-012', msg: `${MONTHS[d.month]} ${d.day}, ${d.year} has passed. Check the date.`, ask: true });
+      findings.push({ rule: 'FLY-012', msg: `${MONTHS[d.month]} ${pad(d.day)}, ${d.year} has passed. Check the date.`, ask: true, past: true });
     }
     const wd = DAYS[date.getUTCDay()];
     if (d.wd && DAY[d.wd.toLowerCase().slice(0, 3)] !== date.getUTCDay() && DAY[d.wd.toLowerCase()] !== date.getUTCDay()) {
@@ -201,7 +203,8 @@ export function setWhen(text, today = new Date()) {
   };
   const set = dates.map(setDate);
   // A date that is not one, or a weekday that does not match, is the requester's to settle.
-  if (set.some((s) => !s) || findings.some((f) => f.ask)) return { lines: null, findings };
+  // A date that has passed is still set: it is flagged, and may be what was meant.
+  if (set.some((s) => !s) || findings.some((f) => f.ask && !f.past)) return { lines: null, findings };
   let lines;
   if (dates.length === 1) {
     lines = [set[0]];

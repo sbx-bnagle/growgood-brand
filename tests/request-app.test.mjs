@@ -154,6 +154,18 @@ test('the API: send, list, draft, approve, download, and reply', async () => {
   assert.equal((await call(h(app.readRequest), { params: { id: flyer.body.id } })).body.draft.note, 'The template has no image slot.');
   assert.equal((await call(h(app.replyToRequest), { method: 'POST', params: { id: flyer.body.id }, body: { note: 'The image replaces the placeholder.' } })).body.status, 'drafting');
 
+  // A flyer's question is asked as choices; the answer replaces its field, and both go in the history.
+  const askFlyer = await call(h(app.createRequest), { method: 'POST', body: { format: 'flyer', confirmed: true, spot: 'aster', fields: { title: 'Seed swap', when: 'December 7, 2026\n10am-noon' } } });
+  const fid = askFlyer.body.id;
+  await call(h(app.drafterWrite), { method: 'POST', params: { id: fid }, headers: drafter, body: { status: 'needs-info', question: 'Which date?', asks: [{ field: 'when', msg: 'December 07, 2026 has passed. Check the date.', choices: ['Monday, December 07, 2026\n10:00am–noon'] }] } });
+  const waiting = (await call(h(app.readRequest), { params: { id: fid } })).body;
+  assert.deepEqual(waiting.asks, [{ field: 'when', msg: 'December 07, 2026 has passed. Check the date.', choices: ['Monday, December 07, 2026\n10:00am–noon'], other: true }]);
+  assert.equal((await call(h(app.replyToRequest), { method: 'POST', params: { id: fid }, body: { answers: [{ field: 'when', value: 'Monday, December 06, 2027\n10:00am–noon' }] } })).body.status, 'drafting');
+  const answered = (await call(h(app.readRequest), { params: { id: fid } })).body;
+  assert.equal(answered.fields.when, 'Monday, December 06, 2027\n10:00am–noon', 'the answer replaces the field');
+  assert.deepEqual(answered.asks, []);
+  assert.deepEqual(answered.history.slice(-2).map((x) => x.note), ['Which date?', 'Date and time: Monday, December 06, 2027\n10:00am–noon']);
+
   // When GitHub refuses to start the draft, the request fails at once instead of waiting.
   const refused = await call(h(app.createRequest), { method: 'POST', body: { format: 'postcard', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' } } });
   assert.equal(refused.body.status, 'drafting');
@@ -424,4 +436,22 @@ test('a flyer the rules still refuse is asked about in plain words, not failed',
   assert.match(r.question, /^The flyer could not be set from these details:\n- Cost: say what/);
   assert.match(r.question, /- Title line 1 ends in a comma\n/);
   assert.doesNotMatch(r.question, /MECH-/, 'no rule numbers for the requester');
+});
+
+test('the drafter pads days itself, and asks what it can\u2019t set as choices', async () => {
+  const { setMechanics, plainAsks } = await import('../tools/flyer/draft.mjs');
+  assert.deepEqual(setMechanics({ when: ['Monday, December 7, 2026', '09:00–11:00am'] }).when, ['Monday, December 07, 2026', '9:00–11:00am']);
+  const asks = plainAsks(['cost: a bare figure; say what it is for (FLY-006)', 'title: runs over 50 characters (FLY-002)'], { title: 'Seed swap', cost: '10' });
+  assert.deepEqual(asks.map((a) => [a.field, a.choices, a.other]), [['cost', ['$10 admission'], true], ['title', [], true]]);
+  assert.equal(asks[0].msg, 'A bare figure; say what it is for');
+});
+
+test('a past date is still set in house style, and flagged', async () => {
+  const { checkField, rankSpots } = await import('../request/flyer.js');
+  const r = checkField('when', 'December 7, 2026\n10am-noon', { size: 'full', fields: {}, today: '2026-12-11' });
+  assert.equal(r.suggestion, 'Monday, December 07\n10:00am–noon');
+  assert.ok(r.findings.some((f) => f.ask && /has passed/.test(f.msg)));
+  assert.equal(rankSpots({ title: 'Seed swap', what: 'Meet your neighbors and trade', description: 'Grow relationships and plant and community.' }).suggested[0].name, 'aster');
+  assert.equal(rankSpots({ title: 'Gloves day', what: 'Hands-on', description: 'Dirt under your nails.' }).suggested[0].name, 'glove');
+  assert.deepEqual(rankSpots({ title: 'Annual meeting' }).suggested.map((x) => x.name), ['aster'], 'with nothing to go on, the aster');
 });
