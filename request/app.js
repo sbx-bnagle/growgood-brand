@@ -102,6 +102,8 @@ async function newRequest() {
   const data = await formatsData();
   const menu = data.formats.filter((f) => f.menu !== false);
   const pick = $('rq-format');
+  // The arrow beside the menu opens it, where the browser allows, or else moves focus to it.
+  document.querySelector('.rq-select-arrow')?.addEventListener('click', () => { try { pick.showPicker(); } catch { pick.focus(); } });
   pick.innerHTML = `<option value="">Choose one</option>${menu.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}`;
   const chosen = () => data.formats.find((f) => f.id === pick.value);
   const step = { fields: $('rq-step-fields'), spot: $('rq-step-spot'), send: $('rq-step-send') };
