@@ -38,7 +38,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Neutral, light</strong>: neutral 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 600 on neutral 100, 15.13:1</li><li>ink muted: neutral 400 on neutral 100, 4.63:1</li><li>ink on subtle: neutral 600 on neutral 200, 12.53:1</li><li>ink on strong: neutral 100 on neutral 600, 15.13:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Neutral, light</strong>: neutral 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 600 on neutral 100, 15.13:1</li><li>ink muted: neutral 400 on neutral 100, 4.63:1</li><li>ink on subtle: neutral 600 on neutral 200, 13.86:1</li><li>ink on strong: neutral 100 on neutral 600, 15.13:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-neutral-middle">
@@ -50,7 +50,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Neutral, middle</strong>: neutral 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 500, 6.09:1</li><li>ink muted: green 100 on neutral 500, 5.80:1</li><li>ink on subtle: neutral 600 on neutral 200, 12.53:1</li><li>ink on strong: green 100 on neutral 600, 14.43:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Neutral, middle</strong>: neutral 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 500, 6.09:1</li><li>ink muted: green 100 on neutral 500, 5.80:1</li><li>ink on subtle: neutral 600 on neutral 200, 13.86:1</li><li>ink on strong: green 100 on neutral 600, 14.43:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-neutral-dark">
