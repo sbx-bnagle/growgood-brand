@@ -18,31 +18,31 @@ const TEAM = 'growgood.cloudflareaccess.com';
 const AUD = 'aud-tag';
 
 test('each format asks for its template’s request fields', () => {
-  assert.deepEqual(fieldsFor(fmt('flyer'), DATA.contracts).map((f) => `${f.name}${f.required ? '*' : ''}`), ['name*', 'what*', 'when*', 'where*', 'cost*']);
+  assert.deepEqual(fieldsFor(fmt('postcard'), DATA.contracts).map((f) => `${f.name}${f.required ? '*' : ''}`), ['name*', 'what*', 'when*', 'where*', 'cost*']);
   assert.deepEqual(fieldsFor(fmt('social-feed'), DATA.contracts).map((f) => f.name), ['name', 'what', 'when', 'where', 'cost', 'link']);
   assert.deepEqual(fieldsFor(fmt('web-page'), DATA.contracts), []);
   assert.match(newId(new Date('2026-11-17T12:00:00Z'), () => 0.5), /^R-20261117-8000$/);
 });
 
 test('a request needs its required fields, notes for a web page, and the G1 confirmation', () => {
-  const v = validateRequest({ format: 'flyer', fields: { name: 'Seed swap' } }, DATA);
+  const v = validateRequest({ format: 'postcard', fields: { name: 'Seed swap' } }, DATA);
   assert.deepEqual(v.problems, ['What it is is needed.', 'When is needed.', 'Where is needed.', 'Cost is needed.', 'Confirm the brief before sending it.']);
   assert.deepEqual(validateRequest({ format: 'web-page', confirmed: true }, DATA).problems, ['Describe the page you need.']);
-  const ok = validateRequest({ format: 'flyer', confirmed: true, fields: { name: ' Seed swap ', what: 'Swap seeds', when: 'sat mar 6 10am', where: 'Library', cost: 'Free', href: 'x' } }, DATA);
+  const ok = validateRequest({ format: 'postcard', confirmed: true, fields: { name: ' Seed swap ', what: 'Swap seeds', when: 'sat mar 6 10am', where: 'Library', cost: 'Free', href: 'x' } }, DATA);
   assert.equal(ok.ok, true);
   assert.deepEqual(ok.request.fields, { name: 'Seed swap', what: 'Swap seeds', when: 'sat mar 6 10am', where: 'Library', cost: 'Free' });
-  assert.equal(briefText({ ...ok.request, replies: [{ from: 'reviewer', note: 'Shorter.' }] }), 'Format: Flyer\nEvent name: Seed swap\nWhat it is: Swap seeds\nWhen: sat mar 6 10am\nWhere: Library\nCost: Free\nReviewer added: Shorter.');
+  assert.equal(briefText({ ...ok.request, replies: [{ from: 'reviewer', note: 'Shorter.' }] }), 'Format: Postcards\nEvent name: Seed swap\nWhat it is: Swap seeds\nWhen: sat mar 6 10am\nWhere: Library\nCost: Free\nReviewer added: Shorter.');
   assert.equal(briefText({ formatName: 'Flyer', fields: {}, replies: [{ from: 'requester', question: 'Which branch?', note: 'Rogers Park' }] }), 'Format: Flyer\nDrafter asked: Which branch?\nRequester answered: Rogers Park');
 });
 
 test('an approved image can be chosen for a format with art, and is read back with its alt text', () => {
   assert.ok(DATA.assets.length > 0 && DATA.assets.every((a) => a.type !== 'logo'));
-  assert.equal(takesImage(fmt('flyer')), true);
+  assert.equal(takesImage(fmt('postcard')), true);
   assert.equal(takesImage(fmt('web-page')), false);
-  const base = { format: 'flyer', confirmed: true, fields: { name: 'A', what: 'B', when: 'C', where: 'D', cost: 'E' } };
+  const base = { format: 'postcard', confirmed: true, fields: { name: 'A', what: 'B', when: 'C', where: 'D', cost: 'E' } };
   const bee = validateRequest({ ...base, image: 'A-0001' }, DATA);
   assert.equal(bee.request.image, 'A-0001');
-  assert.match(briefText(bee.request, DATA.assets), /^Image: A-0001, Hand-drawn bee/m);
+  assert.match(briefText(bee.request, DATA.assets), /^Image: Hand-drawn bee/m);
   assert.deepEqual(validateRequest({ ...base, image: 'A-9999' }, DATA).problems, ['Choose an image from the approved list.']);
   const logos = parseYaml(readFileSync('_data/assets.yml', 'utf8')).items.filter((a) => a.type === 'logo');
   assert.ok(logos.length > 0);
@@ -106,9 +106,9 @@ test('the API: send, list, draft, approve, download, and reply', async () => {
   };
   const h = (fn) => app.handle(fn);
 
-  const bad = await call(h(app.createRequest), { method: 'POST', body: { format: 'flyer', fields: {} } });
+  const bad = await call(h(app.createRequest), { method: 'POST', body: { format: 'postcard', fields: {} } });
   assert.equal(bad.status, 400);
-  const made = await call(h(app.createRequest), { method: 'POST', body: { format: 'flyer', confirmed: true, fields: { name: 'Seed swap', what: 'Swap seeds', when: 'Sat Mar 6, 10am', where: 'Library', cost: 'Free' } } });
+  const made = await call(h(app.createRequest), { method: 'POST', body: { format: 'postcard', confirmed: true, fields: { name: 'Seed swap', what: 'Swap seeds', when: 'Sat Mar 6, 10am', where: 'Library', cost: 'Free' } } });
   assert.equal(made.status, 201);
   const id = made.body.id;
   assert.deepEqual(dispatched, [id], 'only the id goes to GitHub');
@@ -149,16 +149,16 @@ test('the API: send, list, draft, approve, download, and reply', async () => {
   assert.equal(dispatched.length, 2, 'a web page is not drafted automatically');
 
   // A flyer the drafter briefed to Brad can be sent back to the drafter with a note.
-  const flyer = await call(h(app.createRequest), { method: 'POST', body: { format: 'flyer', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' }, image: DATA.assets[0].id } });
+  const flyer = await call(h(app.createRequest), { method: 'POST', body: { format: 'postcard', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' }, image: DATA.assets[0].id } });
   await call(h(app.drafterWrite), { method: 'POST', params: { id: flyer.body.id }, headers: drafter, body: { status: 'brief-a-person', draft: { ladder: 'brief', note: 'The template has no image slot.', files: [] } } });
   assert.equal((await call(h(app.readRequest), { params: { id: flyer.body.id } })).body.draft.note, 'The template has no image slot.');
   assert.equal((await call(h(app.replyToRequest), { method: 'POST', params: { id: flyer.body.id }, body: { note: 'The image replaces the placeholder.' } })).body.status, 'drafting');
 
   // When GitHub refuses to start the draft, the request fails at once instead of waiting.
-  const refused = await call(h(app.createRequest), { method: 'POST', body: { format: 'flyer', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' } } });
+  const refused = await call(h(app.createRequest), { method: 'POST', body: { format: 'postcard', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' } } });
   assert.equal(refused.body.status, 'drafting');
   env.GITHUB_DISPATCH_TOKEN = '';
-  const failed = await call(h(app.createRequest), { method: 'POST', body: { format: 'flyer', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' } } });
+  const failed = await call(h(app.createRequest), { method: 'POST', body: { format: 'postcard', confirmed: true, fields: { name: 'X', what: 'Y', when: 'Z', where: 'W', cost: 'V' } } });
   assert.equal(failed.body.status, 'failed');
   assert.equal((await call(h(app.readRequest), { params: { id: 'nope' } })).status, 404);
 });
@@ -188,7 +188,7 @@ test('the drafter writes the fields, renders each output, checks it and posts it
   await draftRequest(brief.id, { api: 'https://playbook.test', secret: 's', fetchImpl, client: reply({ ladder: 'make', note: '', question: '', fields }), render, judgeFn });
   assert.deepEqual(rendered[0], ['postcard-sheet', ['image:id', 'wordmark:']], 'a chosen image takes the art placeholder’s place');
   assert.match(templateText(fmt('postcard'), 'A-0001', DATA.assets), /^front: image A-0001 \(Hand-drawn bee[^)]*\), chosen by the requester, wordmark\nback: event-details, wordmark$/);
-  assert.equal(templateText(fmt('flyer'), '', DATA.assets), 'Flyer: wordmark, art-placeholder, event-details');
+  assert.equal(templateText(fmt('postcard'), '', DATA.assets), 'front: art-placeholder, wordmark\nback: event-details, wordmark');
   delete brief.image;
   const sent = posted.at(-1);
   assert.deepEqual(sent.draft.files.map((f) => [f.name, f.type]), [['front.pdf', 'application/pdf'], ['back.pdf', 'application/pdf']]);
@@ -198,7 +198,7 @@ test('the drafter writes the fields, renders each output, checks it and posts it
   const asked = await draftRequest(brief.id, { api: 'https://playbook.test', secret: 's', fetchImpl, client: reply({ ladder: 'ask', note: '', question: 'Which library?', fields }), render, judgeFn });
   assert.equal(asked.status, 'needs-info');
   assert.equal(posted.at(-1).question, 'Which library?');
-  const schema = draftSchema(fieldsFor(fmt('flyer'), DATA.contracts));
+  const schema = draftSchema(fieldsFor(fmt('postcard'), DATA.contracts));
   assert.deepEqual(schema.properties.fields.required, ['name', 'what', 'when', 'where', 'cost']);
   assert.deepEqual(partsFor({ parts: ['wordmark', 'event-details'] }, { name: 'A', link: '' }, DATA.contracts), [{ component: 'wordmark', params: {} }, { component: 'event-details', params: { name: 'A' } }]);
 });
@@ -291,4 +291,104 @@ test('the drafter writes a post, then publishes it as a site pull request', asyn
   assert.equal(posted.at(-1).pr.number, 7);
   await draftRequest(brief.id, { mode: 'publish', api: 'https://p.test', secret: 's', token: '', fetchImpl: both });
   assert.equal(posted.at(-1).publishError, 'SITE_PR_TOKEN is not set');
+});
+
+// ---- flyers (D-070) ------------------------------------------------------------------------
+
+test('a flyer asks for its own fields, only the title is needed, and a spot is chosen', () => {
+  assert.deepEqual(fieldsFor(fmt('flyer'), DATA.contracts).map((f) => `${f.name}${f.required ? '*' : ''}`), ['title*', 'what', 'description', 'when', 'where', 'cost', 'note']);
+  assert.ok(!fieldsFor(fmt('flyer-quarter'), DATA.contracts).some((f) => f.name === 'description'), 'a quarter flyer has no description');
+  assert.equal(takesImage(fmt('flyer')), false, 'a flyer takes a spot, not an image');
+  assert.deepEqual(validateRequest({ format: 'flyer', confirmed: true, fields: {} }, DATA).problems, ['Title is needed.', 'Choose a spot.']);
+  const ok = validateRequest({ format: 'flyer', confirmed: true, fields: { title: 'Seed swap' }, spot: 'aster' }, DATA);
+  assert.equal(ok.ok, true);
+  assert.deepEqual(validateRequest({ format: 'flyer', confirmed: true, fields: { title: 'Seed swap' }, spot: 'aster', image: 'A-0001' }, DATA).problems, ['Choose an image from the approved list.'], 'a flyer takes no image');
+  assert.deepEqual([ok.request.kind, ok.request.size, ok.request.spot, ok.request.image], ['flyer', 'full', 'aster', undefined]);
+  assert.match(briefText(ok.request), /^Spot: Aster$/m);
+  assert.doesNotMatch(briefText(ok.request), /A-00\d\d/, 'no asset numbers in the requester’s text');
+  assert.deepEqual(validateRequest({ format: 'flyer', confirmed: true, fields: { title: 'Seed swap' }, spot: 'logo' }, DATA).problems, ['Choose a spot from the list.']);
+  const long = validateRequest({ format: 'flyer-quarter', confirmed: true, fields: { title: 'x'.repeat(51) }, spot: 'aster' }, DATA);
+  assert.match(long.problems[0], /51 characters; the most is 50/);
+});
+
+test('the flyer rules copy the request app reads is current', async () => {
+  const { guideModule, GUIDE_OUT } = await import('../tools/build-request-guide.mjs');
+  assert.equal(readFileSync(GUIDE_OUT, 'utf8'), guideModule(), 'run node tools/build-request-guide.mjs');
+});
+
+test('a flyer: the requester approves an option; a direction is logged for admins', async () => {
+  const fetchImpl = async (url) => (String(url).includes('/dispatches') ? new Response(null, { status: 204 }) : certsFetch(String(url)));
+  const env = { ...ENV, REQUESTS: memoryKV(), APPROVERS: 'leah@example.org', ADMINS: 'admin@example.org', DRAFTER_SECRET: 's', GITHUB_DISPATCH_TOKEN: 't', ASSETS: { fetch: async () => Response.json({ formats: DATA.formats, contracts: DATA.contracts, assets: DATA.assets }) } };
+  const call = async (fn, { method = 'GET', body, email = 'pat@example.org', params = {}, headers } = {}) => {
+    const res = await app.handle(fn)({ request: new Request('https://playbook.test/api/requests', { method, headers: { 'Content-Type': 'application/json', ...(headers || { 'Cf-Access-Jwt-Assertion': await token({ email }) }) }, body: body && JSON.stringify(body) }), env, params, fetchImpl });
+    return { status: res.status, body: await res.json() };
+  };
+  const made = await call(app.createRequest, { method: 'POST', body: { format: 'flyer', confirmed: true, fields: { title: 'Seed swap' }, spot: 'aster' } });
+  assert.equal(made.status, 201);
+  const id = made.body.id;
+  const options = [1, 2, 3].map((n) => ({ n, label: `Option ${n}`, questions: [], checks: {} }));
+  await call(app.drafterWrite, { method: 'POST', params: { id }, headers: { Authorization: 'Bearer s' }, body: { status: 'review', draft: { kind: 'flyer', ladder: 'make', note: '', options, files: [] } } });
+  const seen = await call(app.readRequest, { params: { id } });
+  assert.equal(seen.body.canApprove, true, 'the requester can approve their own flyer');
+  assert.equal((await call(app.readRequest, { params: { id }, email: 'sam@example.org' })).body.canApprove, false);
+
+  // None of these: the note asks for three more and goes in the log.
+  assert.equal((await call(app.replyToRequest, { method: 'POST', params: { id }, body: { note: 'Make the title bigger.' } })).body.status, 'drafting');
+  assert.equal((await call(app.listDirections)).status, 403, 'only admins read the log');
+  const log = (await call(app.listDirections, { email: 'admin@example.org' })).body;
+  assert.deepEqual(log.entries.map((e) => [e.id, e.note, e.round, e.reviewed, e.shown.length]), [[id, 'Make the title bigger.', 1, false, 3]]);
+  assert.equal((await call(app.listDirections, { email: 'leah@example.org' })).status, 200, 'an approver is an admin');
+  const key = log.entries[0].key;
+  assert.equal((await call(app.updateDirections, { method: 'POST', email: 'admin@example.org', body: { action: 'refine', keys: [key], note: 'Allow a larger title on short names.' } })).status, 200);
+  const after = (await call(app.listDirections, { email: 'admin@example.org' })).body;
+  assert.equal(after.entries[0].reviewed, true);
+  assert.deepEqual(after.refinements.map((x) => [x.note, x.entries]), [['Allow a larger title on short names.', [key]]]);
+
+  // The new options come back; the requester approves one.
+  await call(app.drafterWrite, { method: 'POST', params: { id }, headers: { Authorization: 'Bearer s' }, body: { status: 'review', draft: { kind: 'flyer', ladder: 'make', note: '', options, files: [] } } });
+  assert.equal((await call(app.approveRequest, { method: 'POST', params: { id }, email: 'sam@example.org', body: { option: 1 } })).status, 403);
+  assert.equal((await call(app.approveRequest, { method: 'POST', params: { id }, body: { option: 9 } })).status, 400);
+  const approved = await call(app.approveRequest, { method: 'POST', params: { id }, body: { option: 2 } });
+  assert.deepEqual([approved.body.status, approved.body.chosen], ['approved', 2]);
+});
+
+test('drafting help: draft and check, and a clear answer when it is not set up', async () => {
+  const env = { ...ENV, REQUESTS: memoryKV() };
+  const reply = (data) => ({ beta: { messages: { stream: () => ({ finalMessage: async () => ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify(data) }] }) }) } } });
+  const call = async (body, client) => {
+    const res = await app.handle(app.assist)({ request: new Request('https://playbook.test/api/requests/assist', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Cf-Access-Jwt-Assertion': await token() }, body: JSON.stringify(body) }), env, params: {}, fetchImpl: certsFetch, client });
+    return { status: res.status, body: await res.json() };
+  };
+  assert.equal((await call({ mode: 'draft', size: 'full', prompt: 'A seed swap' })).status, 503, 'no key: not set up yet');
+  const fields = { title: 'Seed swap', what: '', when: '', where: '', cost: '', note: '' };
+  const drafted = await call({ mode: 'draft', size: '4up', prompt: 'A seed swap' }, reply({ fields, questions: ['When is it?'] }));
+  assert.deepEqual(drafted.body.questions, ['When is it?']);
+  // The rules' own fix wins over Claude's suggestion.
+  const checked = await call({ mode: 'check', size: 'full', field: 'cost', fields: { title: 'Seed swap', cost: 'Free' } }, reply({ suggestion: 'No charge', reasons: [], prompt: '' }));
+  assert.equal(checked.body.suggestion, '');
+  assert.equal((await call({ mode: 'check', size: 'full', field: 'cost', fields: {} }, reply({}))).status, 400);
+});
+
+test('the drafter makes three flyer options, fixing errors before it posts them', async () => {
+  const { draftFlyerOptions } = await import('../tools/flyer/draft.mjs');
+  const spec = (place) => ({ format: 'full', title: ['Seed swap'], what: [], description: '', when: [], where: [], cost: '', note: '', spot: { name: 'aster', place }, cards: [], questions: [] });
+  const answers = [
+    { ask: '', options: [{ label: 'Spot on the right', spec: spec('right') }, { label: 'Spot on the left', spec: spec('left') }, { label: 'Too long', spec: { ...spec('right'), title: ['x'.repeat(60)] } }] },
+    { ask: '', options: [{ label: 'Spot on the right', spec: spec('right') }, { label: 'Spot on the left', spec: spec('left') }, { label: 'Title broken later', spec: spec('right') }] },
+  ];
+  const prompts = [];
+  const client = { beta: { messages: { stream: (p) => { prompts.push(p.messages[0].content); return { finalMessage: async () => ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify(answers[prompts.length - 1]) }] }) }; } } } };
+  const render = async (items, dir) => items.map(({ name, spec: s }) => {
+    writeFileSync(join(dir, `${name}.pdf`), '%PDF');
+    writeFileSync(join(dir, `${name}.png`), 'png');
+    return { name, report: { errors: s.title[0].length > 50 ? ['title runs over (FLY-002)'] : [], warnings: [], questions: [] } };
+  });
+  const brief = { fields: { title: 'Seed swap' }, size: 'full', spot: 'aster', replies: [{ from: 'direction', note: 'Try the spot on the left.' }] };
+  const r = await draftFlyerOptions({ brief, client, render });
+  assert.equal(r.status, 'review');
+  assert.deepEqual(r.draft.options.map((o) => [o.n, o.label]), [[1, 'Spot on the right'], [2, 'Spot on the left'], [3, 'Title broken later']]);
+  assert.deepEqual(r.draft.files.map((f) => f.name), ['option-1.pdf', 'option-1.png', 'option-2.pdf', 'option-2.png', 'option-3.pdf', 'option-3.png']);
+  assert.equal(prompts.length, 2, 'one fix round');
+  assert.match(prompts[0], /Direction 1 \(latest\): Try the spot on the left\./);
+  assert.match(prompts[1], /option-3: title runs over/);
 });

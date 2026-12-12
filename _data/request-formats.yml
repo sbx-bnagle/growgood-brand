@@ -2,12 +2,21 @@
 # one rendered file: a format from mcp/render.mjs and its parts in order, as the templates in
 # playbook/formats/ compose them. The form asks for each param whose contract source is
 # ‘request’, except those in omit. A format with ladder: brief goes to Brad (LADDER-003).
+# A flyer (kind: flyer) is drafted from the flyer rules, not from component contracts: its fields
+# and limits are in request/flyer.js, it takes a spot rather than an image, the drafter makes three
+# options, and the requester approves one (D-065 to D-070).
 - id: flyer
-  name: Flyer
-  summary: Letter, printed in house (D-006).
-  outputs:
-    - { render: flyer, parts: [wordmark, art-placeholder, event-details] }
-  omit: [link, href]
+  name: Full flyer
+  summary: Letter, black on pastel paper, printed in house.
+  kind: flyer
+  size: full
+  outputs: []
+- id: flyer-quarter
+  name: Quarter flyer
+  summary: Four to a Letter sheet, cut apart.
+  kind: flyer
+  size: 4up
+  outputs: []
 - id: postcard
   name: Postcards
   summary: Quarter Letter, four to a sheet, a sheet for the front and one for the back (D-007).

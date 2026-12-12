@@ -5,15 +5,16 @@
 // largest open space left. Usage:
 //   node tools/flyer/render.mjs <spec.json>... [--out dir]
 // Each spec writes <name>.pdf, <name>.png and <name>.report.json; the run exits 1 if any spec has
-// errors.
+// errors. The request drafter calls renderSpecs() instead.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch } from '../lib/serve-build.mjs';
+import { SPOTS as SPOT_LIST, specFindings } from '../../request/flyer.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LIB = path.join(ROOT, 'assets/library');
-const SPOTS = { aster: 'A-0023', bird: 'A-0024', fern: 'A-0025', glove: 'A-0026', oak: 'A-0027', pruner: 'A-0028', rabbit: 'A-0029', watercan: 'A-0030', worm: 'A-0031' };
+const SPOTS = Object.fromEntries(SPOT_LIST.map((s) => [s.name, s.asset]));
 const LOGO = 'A-0032';
 
 // Reads an SVG from the library and returns its paths and viewBox, so it can be drawn in black,
@@ -30,8 +31,8 @@ const PAGE_SCRIPT = String.raw`
 const PT = 4 / 3; // CSS px per pt
 const WEB = 'For more info: growgoodgardens.com'; // C-019; the last line of every flyer, bold
 const FMT = {
-  full: { w: 612, h: 792, ruleTop: 630, titleCol: 279, whatCol: 130.5, cols: [18, 166.5, 315, 463.5], colW: 130.5, bottom: 771, image: [18, 18, 594, 612], logo: [96, 126], logoTarget: 108, room: 1.3, gap: 18, max: { title: 50, what: 70, description: 470, note: 100, noteAlone: 300 } },
-  '4up': { w: 306, h: 396, titleCol: 270, whatCol: 270, cols: [18, 162], colW: 126, last: 366, image: [18, 18, 288, null], logo: [42, 60], logoTarget: 51, room: 1.8, gap: 9, minImage: 96, max: { title: 50, what: 80, note: 210 } },
+  full: { w: 612, h: 792, ruleTop: 630, titleCol: 279, whatCol: 130.5, cols: [18, 166.5, 315, 463.5], colW: 130.5, bottom: 771, image: [18, 18, 594, 612], logo: [96, 126], logoTarget: 108, room: 1.3, gap: 18, },
+  '4up': { w: 306, h: 396, titleCol: 270, whatCol: 270, cols: [18, 162], colW: 126, last: 366, image: [18, 18, 288, null], logo: [42, 60], logoTarget: 51, room: 1.8, gap: 9, minImage: 96, },
 };
 const offsets = {};
 function baselineOffset(cls) {
@@ -251,31 +252,6 @@ async function placeArt(f, fmt, ov, art, place, ruleTop, errors, warnings) {
   return out;
 }
 
-function checkWords(spec, errors, warnings) {
-  const lines = (k) => (Array.isArray(spec[k]) ? spec[k] : []);
-  for (const k of ['title', 'what', 'when', 'where']) lines(k).forEach((l, i) => { if (/,\s*$/.test(l)) errors.push(k + ' line ' + (i + 1) + ' ends in a comma'); });
-  lines('when').forEach((l) => {
-    if (/\b[A-Z][a-z]+ \d\b/.test(l)) errors.push('when: zero-pad a one-digit day (‘May 05’): ' + l);
-    if (/\b0\d:/.test(l)) errors.push('when: hours are not zero-padded: ' + l);
-    if (/(\d:\d\d|am|pm|noon)\s*,\s*\d{1,2}:/.test(l)) errors.push('when: join two times with ‘and’, not a comma: ' + l);
-  });
-  const abbrev = /\b(St|Ave|Blvd|Rd|Dr|Pl|Ct|Pkwy|N|S|E|W)\./;
-  lines('where').forEach((l) => { if (abbrev.test(l)) errors.push('where: no periods in abbreviations: ' + l); });
-  for (const k of ['when', 'where']) lines(k).forEach((l) => { if (/^[a-z]/.test(l.trim())) errors.push(k + ': start each line with a capital: ' + l); });
-  const cost = (spec.cost || '').trim();
-  if (/^free$/i.test(cost)) errors.push('cost: write ‘Free event’, not ‘Free’');
-  else if (cost && !/^free event/i.test(cost) && !/[a-z]{3,}/i.test(cost.split(';')[0])) errors.push('cost: say what the price is for (‘$10 admission’, ‘$5 suggested donation’): ' + cost);
-  for (const k of ['what', 'when', 'where']) if (lines(k).some((l) => l.includes('&'))) errors.push(k + ': an ampersand belongs only in the title');
-  for (const k of ['description', 'cost', 'note']) if ((spec[k] || '').includes('&')) errors.push(k + ': an ampersand belongs only in the title');
-  if (lines('what').length && /\.\s*$/.test(lines('what').slice(-1)[0])) warnings.push('what: no period at the end of the phrase');
-  const all = JSON.stringify([spec.title, spec.what, spec.when, spec.where, spec.cost, spec.description, spec.note]);
-  const words = [].concat(lines('title'), lines('what'), lines('when'), lines('where'), [spec.cost || '', spec.description || '', spec.note || '']);
-  words.forEach((w) => { const m = w.match(/\$?\d[\d:.,]*(?:am|pm|in|ft)?\s+to\s+\$?\d[\d:.,]*(?:am|pm|in|ft)?/); if (m) errors.push('a range takes an en dash with no spaces, not ‘to’ (MECH-001): ' + m[0]); });
-  if (/[\u2014]/.test(all)) errors.push('an em dash (MECH-001)');
-  if (/"[^"]*"/.test([spec.description, spec.note].join(' '))) errors.push('straight double quotes (MECH-004)');
-  if (/!/.test(all)) errors.push('an exclamation mark (MECH-012)');
-}
-
 window.renderFlyer = async function (spec, art) {
   const errors = [], warnings = [];
   const f = FMT[spec.format];
@@ -290,18 +266,11 @@ window.renderFlyer = async function (spec, art) {
   if (what.length > 2) errors.push('what has ' + what.length + ' lines; the most is 2');
   if (when.length > 3) errors.push('when has ' + when.length + ' lines; the most is 3');
   if (where.length > 3) errors.push('where has ' + where.length + ' lines; the most is 3');
-  checkWords(spec, errors, warnings);
-  const count = (k, n) => { if (n > f.max[k]) errors.push(k + ' is ' + n + ' characters; the most is ' + f.max[k] + ' (FLY-' + (k === 'title' ? '002' : k === 'what' ? '003' : '007') + ')'); };
-  count('title', title.join(' ').length);
-  count('what', what.join(' ').length);
-  if (f.max.description) count('description', description.length);
-  // The note shares the details column when there is a description; alone in column 4 when there is none.
-  const noteMax = spec.format === 'full' && !description ? f.max.noteAlone : f.max.note;
-  if (note.length > noteMax) errors.push('note is ' + note.length + ' characters; the most is ' + noteMax + (spec.format === 'full' ? (description ? ' beside a description' : ' with no description') : '') + ' (FLY-007)');
+  // The word checks and character limits run outside the page, from request/flyer.js.
   const spot = spec.spot || {};
   if (!art.spot) errors.push('spot.name ‘' + spot.name + '’ is not a spot');
   const place = spot.place || 'right';
-  if (!['left', 'right'].includes(place)) errors.push('spot.place must be left or right; a centred spot makes the flyer symmetrical');
+  if (!['left', 'right'].includes(place)) errors.push('spot.place must be left or right; a centered spot makes the flyer symmetrical');
 
   const page = el(document.body, 'page', 0, 0, f.w); page.style.height = f.h + 'pt';
   const ov = layer(page, f.w, f.h);
@@ -401,9 +370,7 @@ body { width: 612pt; height: 792pt; position: relative; background: #fff; }
 .body { font-size: 8pt; line-height: 9pt; font-weight: 400; }
 `;
 
-async function renderOne(browser, file, outDir) {
-  const spec = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const name = path.basename(file).replace(/\.json$/, '');
+async function renderOne(browser, spec, name, outDir) {
   const art = { logo: svgParts(LOGO), spot: SPOTS[spec.spot && spec.spot.name] ? svgParts(SPOTS[spec.spot.name]) : null };
   const page = await browser.newPage({ viewport: { width: 816, height: 1056 } });
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><script>${PAGE_SCRIPT}</script></body></html>`);
@@ -436,6 +403,9 @@ async function renderOne(browser, file, outDir) {
     report = await page.evaluate(([s, a]) => window.renderFlyer(s, a), [spec, art]);
     report.layout = [report.layout];
   }
+  const words = specFindings(spec);
+  report.errors.unshift(...words.errors);
+  report.warnings.unshift(...words.warnings);
   const fonts = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight));
   const fontOk = await page.evaluate(() => document.fonts.check("700 30pt 'Alegreya Sans'") && document.fonts.check("400 8pt 'Alegreya Sans'"));
   if (!fontOk) report.errors.push('Alegreya Sans did not load ' + JSON.stringify(fonts));
@@ -448,17 +418,28 @@ async function renderOne(browser, file, outDir) {
   return { name, report };
 }
 
-const args = process.argv.slice(2);
-const oi = args.indexOf('--out');
-const outDir = oi >= 0 ? args.splice(oi, 2)[1] : process.cwd();
-fs.mkdirSync(outDir, { recursive: true });
-const browser = await launch();
-if (!browser) { console.error('No Chrome or Chromium to render with.'); process.exit(2); }
-let failed = 0;
-for (const file of args) {
-  const { name, report } = await renderOne(browser, file, outDir);
-  if (report.errors.length) failed++;
-  console.log(`${report.errors.length ? 'FAIL' : 'ok  '} ${name}` + report.errors.map((e) => '\n     error: ' + e).join('') + report.warnings.map((w) => '\n     warning: ' + w).join('') + report.questions.map((q) => '\n     question for the requester: ' + q).join(''));
+// Renders specs ({ name, spec }) into outDir with one browser. Returns [{ name, report }].
+export async function renderSpecs(items, outDir) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const browser = await launch();
+  if (!browser) throw new Error('No Chrome or Chromium to render with.');
+  try {
+    const out = [];
+    for (const { name, spec } of items) out.push(await renderOne(browser, spec, name, outDir));
+    return out;
+  } finally { await browser.close(); }
 }
-await browser.close();
-process.exit(failed ? 1 : 0);
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  const args = process.argv.slice(2);
+  const oi = args.indexOf('--out');
+  const outDir = oi >= 0 ? args.splice(oi, 2)[1] : process.cwd();
+  let failed = 0;
+  let results;
+  try { results = await renderSpecs(args.map((file) => ({ name: path.basename(file).replace(/\.json$/, ''), spec: JSON.parse(fs.readFileSync(file, 'utf8')) })), outDir); } catch (e) { console.error(e.message); process.exit(2); }
+  for (const { name, report } of results) {
+    if (report.errors.length) failed++;
+    console.log(`${report.errors.length ? 'FAIL' : 'ok  '} ${name}` + report.errors.map((e) => '\n     error: ' + e).join('') + report.warnings.map((w) => '\n     warning: ' + w).join('') + report.questions.map((q) => '\n     question for the requester: ' + q).join(''));
+  }
+  process.exit(failed ? 1 : 0);
+}

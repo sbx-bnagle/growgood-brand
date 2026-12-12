@@ -99,3 +99,32 @@
 .rq-post img { display: block; max-width: 100%; height: auto; }
 .rq-post > * + * { margin-top: var(--gg-space-xs); }
 .rq-field select { display: block; margin-top: var(--gg-space-xxs); padding: var(--gg-space-xs); font: inherit; border: 1px solid var(--gg-role-text-muted); background: var(--gg-role-surface-default); color: var(--gg-role-text-default); }
+
+// The staged request form, counts, checks and flyer options (D-070).
+.rq-step + .rq-step { margin-top: var(--gg-space-md); }
+.rq-input { display: block; max-width: 640px; }
+.rq-count { display: block; text-align: right; font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); color: var(--gg-role-text-muted); font-variant-numeric: tabular-nums; }
+.rq-count--over { color: var(--gg-role-text-default); font-weight: var(--gg-font-weight-bold); }
+.rq-count--over::before { content: 'Over the limit: '; }
+.rq-check { max-width: 640px; }
+.rq-check > * { margin: var(--gg-space-xxs) 0 0; }
+.rq-suggest { padding: var(--gg-space-xs); border-left: 4px solid var(--gg-role-action-default); background: var(--gg-role-surface-tint); }
+.rq-suggest__text { font-weight: var(--gg-font-weight-bold); }
+.rq-note { font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); }
+.rq-button--small { min-height: 32px; padding: 0 var(--gg-space-xs); font-size: var(--gg-type-small-size); }
+.rq-checks { font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); }
+.rq-checks summary { cursor: pointer; color: var(--gg-role-text-link); }
+.rq-two { columns: 2 220px; column-gap: var(--gg-space-md); margin: var(--gg-space-xxs) 0 0; padding-left: var(--gg-space-sm); }
+.rq-two li { break-inside: avoid; margin-bottom: var(--gg-space-xxs); }
+.rq-draft { max-width: 640px; margin-bottom: var(--gg-space-sm); padding: var(--gg-space-xs) var(--gg-space-sm); border: 1px solid var(--gg-role-border-default); }
+.rq-draft summary, .rq-more summary { cursor: pointer; font-weight: var(--gg-font-weight-bold); }
+.rq-prompts { max-width: 640px; }
+.rq-prompts h3 { margin: var(--gg-space-sm) 0 0; font-size: var(--gg-type-body-size); }
+.rq-more { margin-top: var(--gg-space-sm); }
+.rq-spot img { height: 120px; }
+.rq-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--gg-space-sm); align-items: start; }
+.rq-option { margin: 0; padding: var(--gg-space-xs); border: 1px solid var(--gg-role-border-default); }
+.rq-option img { display: block; width: 100%; height: auto; border: 1px solid var(--gg-role-border-default); }
+.rq-option--chosen { border-color: var(--gg-role-action-default); box-shadow: inset 0 0 0 1px var(--gg-role-action-default); }
+.rq-option figcaption > * { margin: var(--gg-space-xxs) 0 0; }
+a.rq-button { display: inline-flex; align-items: center; text-decoration: none; }
