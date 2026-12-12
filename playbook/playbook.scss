@@ -355,10 +355,12 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 .rq-panel__asks { display: block; margin-top: var(--gg-space-xs); font-weight: var(--gg-font-weight-bold); }
 
 // The request page's opening: the heading sits close over the format menu, and until a format is
-// chosen the pair is centered in the space under the header (D-073).
+// chosen the pair sits a third of the way down the space under the header: the empty rows
+// before and after it share the space 1 to 2 (D-073).
 .pb-main > #rq-need-title { margin-bottom: 0; }
 .pb-main > #rq-need-title ~ #rq-form { margin-top: 0; }
 .rq-need .rq-hint:empty { display: none; }
 .pb:has(#rq-step-fields[hidden]) { display: flex; flex-direction: column; }
-.pb:has(#rq-step-fields[hidden]) > .pb-main { flex: 1 0 auto; width: 100%; box-sizing: border-box; align-content: center; padding-block: var(--gg-space-md); }
+.pb:has(#rq-step-fields[hidden]) > .pb-main { flex: 1 0 auto; width: 100%; box-sizing: border-box; align-content: stretch; grid-template-rows: 1fr auto auto 2fr; padding-block: 0; }
+.pb:has(#rq-step-fields[hidden]) > .pb-main::before, .pb:has(#rq-step-fields[hidden]) > .pb-main::after { content: ""; grid-column: 1 / -1; }
 .pb:has(#rq-step-fields[hidden]) .pb-main > #rq-need-title { margin-top: 0; }
