@@ -281,7 +281,7 @@
         },
         "line": {
           "$value": {
-            "value": 24,
+            "value": 20,
             "unit": "px"
           }
         }
@@ -296,7 +296,7 @@
         },
         "line": {
           "$value": {
-            "value": 24,
+            "value": 20,
             "unit": "px"
           }
         }

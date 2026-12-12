@@ -95,7 +95,7 @@ Alegreya Sans only (D-020). Sizes in px, size/line height (D-026, D-027).
 | <span class="gg-type-h3">h3</span> | 24px/36px | 30px/40px | 700 | `gg-type-h3` |
 | <span class="gg-type-h4">h4</span> | 19px/28px | 21px/32px | 700 | `gg-type-h4` |
 | <span class="gg-type-body">body</span> | 19px/28px | 21px/32px | 400 | `gg-type-body` |
-| <span class="gg-type-small">small</span> | 15px/24px | 15px/24px | 400 | `gg-type-small` |
+| <span class="gg-type-small">small</span> | 15px/20px | 15px/20px | 400 | `gg-type-small` |
 | <span class="gg-type-caption">caption</span> | 12px/20px | 11px/16px | 400 | `gg-type-caption` |
 
 ## Space
