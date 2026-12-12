@@ -1,16 +1,13 @@
 ---
 title: Request
 ---
-<h1>Ask for a flyer or post</h1>
-
-<p>Start with what you need; the form then asks only for what that needs. The draft uses only what you write here and the facts in the claims register. For a flyer you choose one of three options and download it; anything else goes to Leah to review before you download it. <a href="{{ '/request/queue.html' | relative_url }}">See every request</a>.</p>
+<h1 id="rq-need-title">What do you need?</h1>
 
 <p class="rq-status" id="rq-status" role="status" aria-live="polite"></p>
 
 <form id="rq-form" class="rq-form" novalidate>
   <div class="rq-step rq-need">
-    <label for="rq-format" class="rq-need__label">What do you need?</label>
-    <select id="rq-format" name="format" class="rq-select-large" aria-describedby="rq-format-about"></select>
+    <select id="rq-format" name="format" class="rq-select-large" aria-labelledby="rq-need-title" aria-describedby="rq-format-about"></select>
     <p class="rq-hint" id="rq-format-about"></p>
   </div>
   <div id="rq-step-fields" class="rq-step" hidden></div>
