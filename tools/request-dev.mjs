@@ -101,9 +101,49 @@ function stubClient() {
       const first = text.split(/[.\n]/)[0].trim();
       return { fields: Object.fromEntries(Object.keys(schema.properties.fields.properties).map((k) => [k, k === 'title' ? first.slice(0, 50) : k === 'description' ? text.slice(0, 400) : ''])), questions: ['The stand-in only fills the title and description. Add the date, place and cost.'] };
     }
-    return { suggestion: '', reasons: [], prompt: '' };
+    if (schema.properties.fixes) {
+      const fixes = [];
+      const unclear = [];
+      for (const line of user.split('<fields>\n')[1].split('\n</fields>')[0].split('\n')) {
+        const [field, ...rest] = line.split(': ');
+        const text = rest.join(': ');
+        const words = text.match(/[A-Za-z’']+/g) || [];
+        let unknown = 0;
+        for (const w of words) {
+          const lw = w.toLowerCase().replace(/[’']s$/, '');
+          if (lw.length < 3 || known(lw)) continue;
+          const to = nearest(lw);
+          if (to) fixes.push({ field, from: w, to: w[0] === w[0].toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to }); else unknown++;
+        }
+        if (words.length && unknown / words.length > 0.5) unclear.push({ field, msg: 'This doesn’t read as words. Check what you meant.' });
+      }
+      return { fixes, unclear };
+    }
+    return {};
   };
   return { beta: { messages: { stream: (params) => ({ finalMessage: async () => ({ model: 'stub', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify(answer(params)) }] }) }) } } };
+}
+// The system word list, and the nearest word one edit away, for the stand-in's spelling check.
+const WORDS = new Set((existsSync('/usr/share/dict/words') ? readFileSync('/usr/share/dict/words', 'utf8') : '').toLowerCase().split('\n'));
+function nearest(w) {
+  const abc = 'abcdefghijklmnopqrstuvwxyz';
+  const edits = [];
+  for (let i = 0; i <= w.length; i++) {
+    if (i < w.length) edits.push(w.slice(0, i) + w.slice(i + 1));
+    if (i < w.length - 1) edits.push(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2));
+    for (const c of abc) { if (i < w.length) edits.push(w.slice(0, i) + c + w.slice(i + 1)); edits.push(w.slice(0, i) + c + w.slice(i)); }
+  }
+  // Insertions and swaps first: a dropped letter is the commonest typo.
+  const rank = (e) => (e.length > w.length ? 0 : e.length === w.length ? 1 : 2);
+  return edits.filter((e) => e.length > 2 && known(e)).sort((a, b) => rank(a) - rank(b))[0] || '';
+}
+// A word, or a word with a common ending: weeding, planted, gardens, plants.
+function known(w) {
+  if (WORDS.has(w)) return true;
+  for (const [end, add] of [['ing', ''], ['ing', 'e'], ['ed', ''], ['ed', 'e'], ['es', ''], ['s', ''], ['er', ''], ['ers', ''], ['ly', '']]) {
+    if (w.endsWith(end)) { const stem = w.slice(0, -end.length); if (WORDS.has(stem + add) || (stem.length > 3 && stem.at(-1) === stem.at(-2) && WORDS.has(stem.slice(0, -1)))) return true; }
+  }
+  return false;
 }
 const client = STUB ? stubClient() : null;
 

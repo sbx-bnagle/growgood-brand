@@ -352,7 +352,7 @@ test('a flyer: the requester approves an option; a direction is logged for admin
   assert.deepEqual([approved.body.status, approved.body.chosen], ['approved', 2]);
 });
 
-test('drafting help: draft and check, and a clear answer when it is not set up', async () => {
+test('drafting help: draft and review, and a clear answer when it is not set up', async () => {
   const env = { ...ENV, REQUESTS: memoryKV() };
   const reply = (data) => ({ beta: { messages: { stream: () => ({ finalMessage: async () => ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify(data) }] }) }) } } });
   const call = async (body, client) => {
@@ -363,10 +363,12 @@ test('drafting help: draft and check, and a clear answer when it is not set up',
   const fields = { title: 'Seed swap', what: '', when: '', where: '', cost: '', note: '' };
   const drafted = await call({ mode: 'draft', size: '4up', prompt: 'A seed swap' }, reply({ fields, questions: ['When is it?'] }));
   assert.deepEqual(drafted.body.questions, ['When is it?']);
-  // The rules' own fix wins over Claude's suggestion.
-  const checked = await call({ mode: 'check', size: 'full', field: 'cost', fields: { title: 'Seed swap', cost: 'Free' } }, reply({ suggestion: 'No charge', reasons: [], prompt: '' }));
-  assert.equal(checked.body.suggestion, '');
-  assert.equal((await call({ mode: 'check', size: 'full', field: 'cost', fields: {} }, reply({}))).status, 400);
+  // The review: spelling fixes only to words that are there, and text that can't be read.
+  const reviewed = await call({ mode: 'review', size: 'full', fields: { title: 'Seed swpa', what: 'qzx vbn' } }, reply({ fixes: [{ field: 'title', from: 'swpa', to: 'swap' }, { field: 'title', from: 'absent', to: 'x' }, { field: 'cost', from: 'Free', to: 'free' }], unclear: [{ field: 'what', msg: 'This doesn’t read as words.' }] }));
+  assert.deepEqual(reviewed.body.fixes, [{ field: 'title', from: 'swpa', to: 'swap' }]);
+  assert.equal(reviewed.body.unclear.length, 1);
+  assert.deepEqual((await call({ mode: 'review', size: 'full', fields: {} }, reply({}))).body, { fixes: [], unclear: [] });
+  assert.equal((await call({ mode: 'check', size: 'full', fields: {} }, reply({}))).status, 400);
 });
 
 test('the drafter makes three flyer options, fixing errors before it posts them', async () => {

@@ -4,7 +4,7 @@
 // draft is being made, so nobody has to reload.
 
 import { STATUS, STAGES, fieldsFor, label, briefText, validateRequest, takesImage, stalled, readable, isFlyer } from './lib.js';
-import { checkField, limitFor, rankSpots, sparse, SPOTS, setDateText, setTimeText, isoDate } from './flyer.js';
+import { checkField, limitFor, rankSpots, sparse, setDateText, setTimeText, isoDate } from './flyer.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,14 +55,14 @@ function imagePicker(assets) {
 // One form control for a field: a list for a choice, a box for long text, else a line. A field
 // with a limit shows its count at its bottom right (D-070).
 function control(x) {
-  const described = [x.notes ? `rq-h-${x.name}` : '', x.limit ? `rq-c-${x.name}` : ''].filter(Boolean).join(' ');
-  const attrs = `id="rq-f-${x.name}" name="${x.name}"${x.required ? ' required' : ''}${described ? ` aria-describedby="${described}"` : ''}`;
+  const described = [x.notes ? `rq-h-${x.name}` : '', x.limit ? `rq-c-${x.name}` : '', x.limit ? `rq-k-${x.name}` : ''].filter(Boolean).join(' ');
+  const attrs = `id="rq-f-${x.name}" name="${x.name}"${x.required ? ' required aria-required="true"' : ''}${x.placeholder ? ` placeholder="${esc(x.placeholder)}"` : ''}${described ? ` aria-describedby="${described}"` : ''}`;
   if (x.values) return `<select ${attrs}><option value="">Choose one</option>${x.values.map((v) => `<option value="${esc(v.value)}">${esc(v.label)}</option>`).join('')}</select>`;
   const box = x.type === 'longtext' ? `<textarea ${attrs} rows="${x.rows || 6}" maxlength="${x.limit ? x.limit * 2 : 4000}"></textarea>` : `<input ${attrs} type="${x.type === 'url' ? 'url' : 'text'}" maxlength="${x.limit ? x.limit * 2 : 500}">`;
   return x.limit ? `<span class="rq-input">${box}<span class="rq-count" id="rq-c-${x.name}" aria-live="off"></span></span>` : box;
 }
 
-const fieldHtml = (x) => `<p class="rq-field"><label for="rq-f-${x.name}">${esc(x.label || label(x.name))}${x.required ? '' : ' (optional)'}</label>${x.notes ? `<span class="rq-hint" id="rq-h-${x.name}">${esc(x.notes)}</span>` : ''}${control(x)}</p>${x.limit ? `<div class="rq-check" id="rq-k-${x.name}" aria-live="polite"></div>` : ''}`;
+const fieldHtml = (x) => `<p class="rq-field"><label for="rq-f-${x.name}">${esc(x.label || label(x.name))}${x.required ? ' <span class="rq-required" aria-hidden="true">*</span><span class="gg-visually-hidden"> (required)</span>' : ''}</label>${x.notes ? `<span class="rq-hint" id="rq-h-${x.name}">${esc(x.notes)}</span>` : ''}${control(x)}</p>${x.limit ? `<p class="rq-flag" id="rq-k-${x.name}" aria-live="polite"></p>` : ''}`;
 
 // A list of checks, closed, in two columns, with their rule IDs (D-070).
 function checksList(items, title = 'Checks') {
@@ -78,9 +78,11 @@ async function assist(body) {
 }
 
 // A new request: one question at a time. What you need comes first, from one large list; then
-// only that format's fields fade in; for a flyer, then its image (a spot), then three options.
-// Each step checks what it can before the next, so nothing reaches the drafter that the rules
-// would refuse without the requester having seen why (D-070).
+// only that format's fields fade in; for a flyer, then its image (a spot), then three flyers.
+// The form does not rewrite what the requester types. House style is applied when the flyers
+// are made, and every change is listed, with a spelling check, before they are (D-070). The
+// form speaks up only about what looks like a mistake: a date that has passed, or text that
+// can't be read.
 async function newRequest() {
   const data = await formatsData();
   const menu = data.formats.filter((f) => f.menu !== false);
@@ -109,7 +111,7 @@ async function newRequest() {
   const drawOther = (f) => {
     const brief = f.ladder === 'brief';
     step.fields.innerHTML = fieldsOf(f).map(fieldHtml).join('') + (takesImage(f) ? imagePicker(data.assets || []) : '')
-      + `<p class="rq-field"><label for="rq-notes">${brief ? 'Describe the page you need: what it is for, what it says, and any facts it must include' : 'Anything else the draft should know (optional)'}</label><textarea id="rq-notes" name="notes" rows="4" maxlength="2000"></textarea></p>`
+      + `<p class="rq-field"><label for="rq-notes">${brief ? 'Describe the page you need' : 'Anything else the draft should know'}</label><textarea id="rq-notes" name="notes" rows="4" maxlength="2000" placeholder="${brief ? 'What it is for, what it says, and any facts it must include' : ''}"></textarea></p>`
       + '<p><button type="submit" class="rq-button">Check the brief</button></p>';
   };
   const otherBody = () => {
@@ -119,24 +121,22 @@ async function newRequest() {
 
   // ---- a flyer: the fields, with drafting help in a sidebar ----
   const drawFlyer = (f) => {
-    const html = (x) => (x.name === 'when' ? whenHtml(x) : fieldHtml(x));
+    const html = (x) => (x.name === 'when' ? whenHtml() : fieldHtml(x));
     step.fields.innerHTML = `<div class="rq-layout">
       <div class="rq-layout__main">
-        <p class="rq-hint">Only the title is needed. The rest is optional, but a flyer reads better with a summary, a date and a place.</p>
         ${fieldsOf(f).map(html).join('')}
         <div id="rq-prompts" class="rq-prompts" aria-live="polite"></div>
-        <div id="rq-before" aria-live="polite"></div>
         <p><button type="button" class="rq-button" id="rq-to-spot">Next: choose image</button></p>
       </div>
-      <aside class="rq-layout__aside" aria-labelledby="rq-draft-title"><div class="rq-callout rq-draft">
+      <aside class="rq-layout__aside" aria-labelledby="rq-draft-title"><div class="rq-panel">
         <h2 id="rq-draft-title">Draft the text for me</h2>
-        <p class="rq-field"><label for="rq-prompt">Describe the event in your own words</label><span class="rq-hint" id="rq-h-prompt">What happens, when, where, what it costs, and anything people need to know. The draft uses only what you write here.</span><textarea id="rq-prompt" rows="7" maxlength="4000" aria-describedby="rq-h-prompt"></textarea></p>
+        <p class="rq-field"><label for="rq-prompt" class="gg-visually-hidden">Describe the event</label><textarea id="rq-prompt" rows="8" maxlength="4000" placeholder="Describe the event in your own words: what happens, when, where, what it costs, and anything people need to know."></textarea></p>
         <p><button type="button" class="rq-button" id="rq-draft-go">Draft the text</button></p>
-        <p class="rq-hint" id="rq-draft-status" role="status"></p>
+        <p class="rq-panel__status" id="rq-draft-status" role="status"></p>
       </div></aside>
     </div>`;
     $('rq-draft-go').addEventListener('click', () => draftText(f));
-    $('rq-to-spot').addEventListener('click', () => beforeSpot(f));
+    $('rq-to-spot').addEventListener('click', () => toSpot(f));
     whenRows.bind(f);
     for (const x of fieldsOf(f)) {
       if (x.name === 'when') continue;
@@ -144,28 +144,32 @@ async function newRequest() {
       el.addEventListener('input', () => {
         count(f, x.name);
         if (x.name === 'description') count(f, 'note');
+        changed(f);
         if (['title', 'what', 'description', 'note'].includes(x.name) && !step.spot.hidden) respot(f);
       });
-      el.addEventListener('blur', () => { check(f, x.name); prompts(f); });
+      el.addEventListener('blur', () => { review(f, x.name); prompts(f); });
     }
   };
 
-  // ---- date and time: rows of a date box with a calendar, and a time box. Either can be typed;
-  // each is set in house style when you leave it (NAMES-003, NAMES-004). The rows are kept in
+  // A change after the last step is shown takes that step away: it is made again from the new text.
+  const changed = () => { if (!step.send.hidden) { step.send.hidden = true; step.send.innerHTML = ''; } };
+
+  // ---- date and time: rows of a date box with a calendar, and a time box. What is typed stays
+  // as typed; it is set in house style on the flyer (NAMES-003, NAMES-004). The rows are kept in
   // the hidden `when` field, one date to a line with its time (FLY-004).
-  const whenHtml = (x) => `<fieldset class="rq-field rq-when" aria-describedby="rq-h-when rq-c-when"><legend>${esc(x.label)} (optional)</legend>
-      <span class="rq-hint" id="rq-h-when">Type the date or choose it on the calendar; type the time, such as ‘10am-noon’. It is set in house style when you leave the box.</span>
+  const whenHtml = () => `<fieldset class="rq-when"><legend class="gg-visually-hidden">Date and time</legend>
       <div id="rq-when-rows"></div>
-      <p class="rq-when-more"><button type="button" class="rq-button rq-button--quiet rq-button--small" id="rq-when-add">Add another date</button><span class="rq-count" id="rq-c-when"></span></p>
-      <textarea id="rq-f-when" name="when" hidden></textarea>
-    </fieldset><div class="rq-check" id="rq-k-when" aria-live="polite"></div>`;
+      <p class="rq-when-more"><button type="button" class="rq-button rq-button--quiet rq-button--small" id="rq-when-add">Add another date</button></p>
+      <input type="hidden" id="rq-f-when" name="when">
+    </fieldset>`;
   const whenRows = (() => {
     let f = null;
     const box = () => $('rq-when-rows');
     const rowHtml = (i, date = '', t = '') => `<div class="rq-when-row" data-row="${i}">
-        <p class="rq-field"><label for="rq-wd-${i}">Date${i ? ` ${i + 1}` : ''}</label><span class="rq-date"><input type="text" id="rq-wd-${i}" class="rq-when-date" value="${esc(date)}" placeholder="Saturday, May 16" autocomplete="off"><button type="button" class="rq-cal" data-cal="${i}" aria-label="Choose date${i ? ` ${i + 1}` : ''} on a calendar"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button><input type="date" class="rq-when-pick" data-pick="${i}" tabindex="-1" aria-hidden="true"></span></p>
-        <p class="rq-field"><label for="rq-wt-${i}">Time${i ? ` ${i + 1}` : ''}</label><input type="text" id="rq-wt-${i}" class="rq-when-time" value="${esc(t)}" placeholder="10:00am–noon" autocomplete="off"></p>
-        ${i ? `<button type="button" class="rq-button rq-button--quiet rq-button--small" data-drop="${i}">Remove</button>` : ''}
+        <p class="rq-field"><label for="rq-wd-${i}">Date${i ? ` ${i + 1}` : ''}</label><span class="rq-date"><input type="text" id="rq-wd-${i}" class="rq-when-date" value="${esc(date)}" placeholder="Type it, or use the calendar" autocomplete="off" aria-describedby="rq-wf-${i}"><button type="button" class="rq-cal" data-cal="${i}" aria-label="Choose date${i ? ` ${i + 1}` : ''} on a calendar"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 8h15M6.5 2v4M13.5 2v4" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button><input type="date" class="rq-when-pick" data-pick="${i}" tabindex="-1" aria-hidden="true"></span></p>
+        <p class="rq-field"><label for="rq-wt-${i}">Time${i ? ` ${i + 1}` : ''}</label><input type="text" id="rq-wt-${i}" class="rq-when-time" value="${esc(t)}" placeholder="When it starts and ends" autocomplete="off" aria-describedby="rq-wf-${i}"></p>
+        ${i ? `<button type="button" class="rq-button rq-button--quiet rq-button--small" data-drop="${i}">Remove</button>` : '<span></span>'}
+        <p class="rq-flag" id="rq-wf-${i}" aria-live="polite"></p>
       </div>`;
     const rows = () => [...box().querySelectorAll('.rq-when-row')].map((r) => ({ date: r.querySelector('.rq-when-date').value.trim(), time: r.querySelector('.rq-when-time').value.trim() }));
     // One date: its line, then its time. Several: one line each, with its time (NAMES-005).
@@ -173,23 +177,33 @@ async function newRequest() {
       const r = rows().filter((x) => x.date || x.time);
       $('rq-f-when').value = r.length === 1 ? [r[0].date, r[0].time].filter(Boolean).join('\n') : r.map((x) => [x.date, x.time].filter(Boolean).join(', ')).join('\n');
       $('rq-when-add').hidden = rows().length >= 3;
-      count(f, 'when');
+      changed();
     };
     const draw = (list) => { box().innerHTML = (list.length ? list : [{}]).map((x, i) => rowHtml(i, x.date, x.time)).join(''); save(); };
     // Text in the `when` field, back into rows: from a draft, or when the format changes.
     const fill = (text) => {
-      const set = checkField('when', text, { size: f.size }).suggestion || text;
-      const lines = String(set).split('\n').map((l) => l.trim()).filter(Boolean);
-      const isTime = (l) => !/[a-z]{3,}day\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(l);
+      const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+      const isTime = (l) => !!setTimeText(l) && !setDateText(l).text;
       let list;
       if (lines.length === 2 && isTime(lines[1])) list = [{ date: lines[0], time: lines[1] }];
-      else list = lines.map((l) => { const m = l.match(/^(.*?\d{1,2}(?:, \d{4})?),\s*((?:\d{1,2}(?::\d\d)?\s*[ap]m|\d{1,2}(?::\d\d)?–|noon|midnight).*)$/i); return m && !isTime(l) ? { date: m[1], time: m[2] } : isTime(l) ? { date: '', time: l } : { date: l, time: '' }; });
+      else list = lines.map((l) => { const m = l.match(/^(.*?\d{1,2}(?:, \d{4})?),\s*((?:\d{1,2}(?::\d\d)?\s*[ap]m|\d{1,2}(?::\d\d)?–|noon|midnight).*)$/i); return m ? { date: m[1], time: m[2] } : isTime(l) ? { date: '', time: l } : { date: l, time: '' }; });
       draw(list.slice(0, 3));
     };
-    const note = (msgs) => { $('rq-k-when').innerHTML = msgs.map((m) => `<p class="rq-note">${esc(m)}</p>`).join(''); };
+    // Only what looks like a mistake: a date or time that can't be read, a date that has passed,
+    // or a weekday that doesn't match its date (FLY-012).
+    const flag = (i) => {
+      const row = box().querySelector(`[data-row="${i}"]`);
+      if (!row) return;
+      const date = row.querySelector('.rq-when-date').value.trim();
+      const t = row.querySelector('.rq-when-time').value.trim();
+      const msgs = [];
+      if (date) { const d = setDateText(date); msgs.push(...(d.text ? d.findings.filter((x) => x.ask) : d.findings).map((x) => x.msg)); }
+      if (t && !setTimeText(t)) msgs.push(`Can’t read ‘${t}’ as a time. Try something like 10am to noon.`);
+      $(`rq-wf-${i}`).textContent = msgs.join(' ');
+    };
     const bind = (format) => {
       f = format;
-      $('rq-when-add').addEventListener('click', () => { const list = rows(); if (list.length < 3) { draw([...list, {}]); box().querySelector(`#rq-wd-${list.length}`)?.focus(); } });
+      $('rq-when-add').addEventListener('click', () => { const list = rows(); if (list.length < 3) { draw([...list, {}]); $(`rq-wd-${list.length}`)?.focus(); } });
       box().addEventListener('click', (e) => {
         const cal = e.target.closest('[data-cal]');
         if (cal) {
@@ -204,28 +218,14 @@ async function newRequest() {
       box().addEventListener('change', (e) => {
         if (!e.target.matches('.rq-when-pick') || !e.target.value) return;
         const i = e.target.dataset.pick;
-        $(`rq-wd-${i}`).value = setDateText(e.target.value).text;
-        save(); $(`rq-wt-${i}`).focus();
+        const [y, m, d] = e.target.value.split('-').map(Number);
+        $(`rq-wd-${i}`).value = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+        save(); flag(i); $(`rq-wt-${i}`).focus();
       });
       box().addEventListener('input', save);
-      box().addEventListener('focusout', (e) => {
-        const el = e.target;
-        const msgs = [];
-        if (el.matches('.rq-when-date') && el.value.trim()) {
-          const d = setDateText(el.value);
-          if (d.text) el.value = d.text;
-          msgs.push(...d.findings.map((x) => x.msg));
-        }
-        if (el.matches('.rq-when-time') && el.value.trim()) {
-          const t = setTimeText(el.value);
-          if (t) el.value = t; else msgs.push(`Not a time this form can read: ‘${el.value.trim()}’. Try ‘10am’ or ‘10am-noon’.`);
-        }
-        save();
-        note(msgs);
-        prompts(f);
-      });
+      box().addEventListener('focusout', (e) => { const row = e.target.closest('[data-row]'); if (row) flag(row.dataset.row); prompts(f); });
     };
-    return { fill, bind, save };
+    return { fill, bind };
   })();
 
   const count = (f, name) => {
@@ -233,58 +233,31 @@ async function newRequest() {
     if (!el || !out) return;
     const max = limitFor(f.size, name, valueOf(f));
     const n = el.value.trim().replace(/\n/g, ' ').length;
-    const lines = ['when', 'where'].includes(name) ? el.value.split('\n').filter((l) => l.trim()).length : 0;
-    out.textContent = `${lines ? `${lines} of 3 lines · ` : ''}${n} / ${max}`;
-    out.classList.toggle('rq-count--over', n > max || lines > 3);
+    out.textContent = `${n} / ${max}`;
+    out.classList.toggle('rq-count--over', n > max);
   };
 
-  // On leaving a field: the rules' checks at once, then Claude's, when drafting help is set up.
-  const checked = {};
-  const check = async (f, name) => {
-    const el = $(`rq-f-${name}`); const out = $(`rq-k-${name}`);
-    if (!el || !out) return;
-    const v = el.value;
-    if (checked[name] === v) return;
-    checked[name] = v;
-    const fields = valueOf(f);
-    const own = checkField(name, v, { size: f.size, fields });
-    const show = (suggestion, findings, nudge = '', busy = false) => {
-      const asks = findings.filter((x) => x.ask || (!suggestion && /most is|No date|already ends|vague/.test(x.msg)));
-      out.innerHTML = (suggestion ? `<p class="rq-suggest"><span>In house style:</span> <span class="rq-suggest__text">${esc(suggestion).replace(/\n/g, '<br>')}</span> <button type="button" class="rq-button rq-button--small" data-use="${esc(name)}">Use this</button></p>` : '')
-        + asks.map((x) => `<p class="rq-note">${esc(x.msg)}</p>`).join('')
-        + (nudge ? `<p class="rq-note">${esc(nudge)}</p>` : '')
-        + (busy ? '<p class="rq-hint"><span class="rq-spinner" aria-hidden="true"></span> Checking the wording…</p>' : '')
-        + checksList(findings);
-      out.querySelector('[data-use]')?.addEventListener('click', () => { use(f, name, suggestion); el.focus(); });
-    };
-    if (!v.trim()) { out.innerHTML = ''; return; }
-    const free = ['title', 'what', 'description', 'note'].includes(name);
-    show(own.suggestion, own.findings, '', free && assistOn !== false);
-    if (!free || assistOn === false) return;
-    try {
-      const r = await assist({ mode: 'check', size: f.size, field: name, fields });
-      assistOn = true;
-      if (checked[name] !== v) return; // changed since
-      show(own.suggestion || r.suggestion || null, [...own.findings, ...r.reasons], r.prompt);
-    } catch (err) {
-      if (/not set up/.test(err.message)) assistOn = false;
-      if (checked[name] === v) show(own.suggestion, own.findings);
-    }
-  };
+  // On leaving a field: only text that can't be read is called out. Spelling fixes are made at
+  // the end, with the rest of the edits, so nothing here rewrites what was typed.
   let assistOn = null;
-  const use = (f, name, text) => {
-    if (name === 'when') whenRows.fill(text); else $(`rq-f-${name}`).value = text;
-    checked[name] = undefined;
-    count(f, name);
-    if ($(`rq-k-${name}`)) $(`rq-k-${name}`).innerHTML = '';
-    if (name !== 'when') check(f, name);
-    prompts(f);
-    if (!step.spot.hidden) respot(f);
+  const reviewed = {};
+  const review = async (f, name) => {
+    const el = $(`rq-f-${name}`); const out = $(`rq-k-${name}`);
+    if (!el || !out || reviewed[name] === el.value) return;
+    reviewed[name] = el.value;
+    if (!el.value.trim() || assistOn === false || name === 'cost') { out.textContent = ''; return; }
+    try {
+      const r = await assist({ mode: 'review', size: f.size, field: name, fields: valueOf(f) });
+      assistOn = true;
+      if (reviewed[name] === el.value) out.textContent = r.unclear.map((x) => x.msg).join(' ');
+    } catch (err) { if (/not set up/.test(err.message)) assistOn = false; }
   };
 
+  // What a flyer is missing or thin on, once it has a title (FLY-013).
   const prompts = (f) => {
-    const list = sparse(f.size, valueOf(f));
-    $('rq-prompts').innerHTML = list.length ? `<div class="rq-callout"><h3>Worth adding</h3><ul>${list.map((p) => `<li><a href="#${p.field === 'when' ? 'rq-wd-0' : `rq-f-${esc(p.field)}`}">${esc(fieldsOf(f).find((x) => x.name === p.field)?.label || p.field)}</a>: ${esc(p.msg)}</li>`).join('')}</ul></div>` : '';
+    const v = valueOf(f);
+    const list = v.title.trim() ? sparse(f.size, v) : [];
+    $('rq-prompts').innerHTML = list.length ? `<div class="rq-panel"><h3>Worth adding</h3><ul>${list.map((p) => `<li><a href="#${p.field === 'when' ? 'rq-wd-0' : `rq-f-${esc(p.field)}`}">${esc(fieldsOf(f).find((x) => x.name === p.field)?.label || p.field)}</a>: ${esc(p.msg)}</li>`).join('')}</ul></div>` : '';
   };
 
   const draftText = async (f) => {
@@ -297,74 +270,91 @@ async function newRequest() {
     status.innerHTML = '<span class="rq-spinner" aria-hidden="true"></span> Drafting…';
     try {
       const r = await assist({ mode: 'draft', size: f.size, prompt });
-      for (const x of fieldsOf(f)) { if (x.name === 'when') whenRows.fill(r.fields.when || ''); else $(`rq-f-${x.name}`).value = r.fields[x.name] || ''; checked[x.name] = undefined; count(f, x.name); }
+      for (const x of fieldsOf(f)) { if (x.name === 'when') whenRows.fill(r.fields.when || ''); else $(`rq-f-${x.name}`).value = r.fields[x.name] || ''; count(f, x.name); }
       status.textContent = 'Drafted. Check each field.';
-      for (const x of fieldsOf(f)) check(f, x.name);
       prompts(f);
-      if (r.questions?.length) $('rq-prompts').insertAdjacentHTML('afterbegin', `<div class="rq-callout"><h3>Questions about the draft</h3><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>`);
+      if (r.questions?.length) $('rq-prompts').insertAdjacentHTML('afterbegin', `<div class="rq-panel"><h3>Questions about the draft</h3><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>`);
       $('rq-f-title').focus();
     } catch (err) { status.textContent = err.message; } finally { $('rq-draft-go').disabled = false; }
   };
 
-  // ---- before the image: every field checked at once, with what to do about each. Nothing is
-  // refused here but a missing title or a limit; the rest is the requester's call (FLY-013).
-  const beforeSpot = (f, accepted = false) => {
-    const fields = valueOf(f);
-    if (!fields.title.trim()) { say('Add a title first.'); $('rq-f-title').focus(); return; }
-    const hard = validateRequest({ format: f.id, fields, spot: SPOTS[0].name, confirmed: true }, data).problems;
-    const items = fieldsOf(f).map((x) => ({ x, r: checkField(x.name, fields[x.name], { size: f.size, fields }) }))
-      .filter(({ r }) => r.suggestion !== null || r.findings.some((y) => y.ask));
-    const box = $('rq-before');
-    if (accepted || (!items.length && !hard.length)) { box.innerHTML = ''; say(''); drawSpots(f); return; }
-    box.innerHTML = `<div class="rq-callout rq-callout--ask"><h3 id="rq-before-title" tabindex="-1">Before you choose an image</h3>
-      ${hard.length ? `<p>${hard.map(esc).join(' ')}</p>` : ''}
-      ${items.length ? `<p>Some details are not yet in house style. Use the suggestions, change the text yourself, or carry on: the drafter sets the rest to the rules, and asks you if it can’t.</p><ul class="rq-before">${items.map(({ x, r }) => `<li><strong>${esc(x.label)}</strong>: ${r.suggestion !== null ? `‘${esc(fields[x.name]).replace(/\n/g, ' / ')}’ becomes <span class="rq-suggest__text">‘${esc(r.suggestion).replace(/\n/g, ' / ')}’</span>. <button type="button" class="rq-button rq-button--small" data-fix="${esc(x.name)}">Use this</button>` : ''}${r.findings.filter((y) => y.ask).map((y) => ` ${esc(y.msg)}`).join('')}</li>`).join('')}</ul>` : ''}
-      <p>${items.some(({ r }) => r.suggestion !== null) ? '<button type="button" class="rq-button" id="rq-fix-all">Use all the suggestions</button> ' : ''}${hard.length ? '' : '<button type="button" class="rq-button rq-button--quiet" id="rq-as-is">Carry on as written</button>'}</p></div>`;
-    for (const b of box.querySelectorAll('[data-fix]')) b.addEventListener('click', () => { use(f, b.dataset.fix, items.find(({ x }) => x.name === b.dataset.fix).r.suggestion); beforeSpot(f); });
-    $('rq-fix-all')?.addEventListener('click', () => { for (const { x, r } of items) if (r.suggestion !== null) use(f, x.name, r.suggestion); beforeSpot(f); });
-    $('rq-as-is')?.addEventListener('click', () => beforeSpot(f, true));
-    $('rq-before-title').focus();
-  };
-
   // ---- the image: suggested spots first, the rest a click away; only spots, and only those the
   // rules allow for this event (FLY-008). The suggestions follow the text as it changes.
+  const toSpot = (f) => {
+    const fields = valueOf(f);
+    if (!fields.title.trim()) { say('Add a title first.'); $('rq-f-title').focus(); return; }
+    say('');
+    drawSpots(f);
+  };
   const spotImg = (s) => page((data.assets.find((a) => a.id === s.asset)?.url || `/assets/library/${s.asset}-spot-${s.name}.svg`).replace(/^\//, ''));
   const drawSpots = (f, quiet = false) => {
     const had = new FormData($('rq-form')).get('spot') || '';
     const open = step.spot.querySelector('.rq-more')?.open;
     const { suggested, more, matched } = rankSpots(valueOf(f));
-    const card = (s) => `<label class="rq-image rq-spot"><input type="radio" name="spot" value="${esc(s.name)}"${s.name === had ? ' checked' : ''}><img src="${esc(spotImg(s))}" alt="" loading="lazy"><span><strong>${esc(s.label)}</strong><br><small>Fits ${esc(s.fits)}</small></span></label>`;
+    const card = (s) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="radio" name="spot" value="${esc(s.name)}"${s.name === had ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span><img src="${esc(spotImg(s))}" alt="" loading="lazy"><span><strong>${esc(s.label)}</strong><br><small>Fits ${esc(s.fits)}</small></span></label>`;
     step.spot.innerHTML = `<fieldset class="rq-images"><legend id="rq-spot-title" tabindex="-1">Choose an image</legend>
-      <p class="rq-hint">${matched ? 'Suggested for this event.' : 'No image matches this event closely. Choose the closest, or see them all.'} A flyer uses one hand-drawn spot; the template sizes it and places the logo.</p>
+      <p class="rq-hint">${matched ? 'Suggested for this event.' : 'No image matches this event closely. Choose the closest, or see them all.'}</p>
       ${suggested.length ? `<div class="rq-image-grid">${suggested.map(card).join('')}</div>` : ''}
       <details class="rq-more"${!suggested.length || open ? ' open' : ''}><summary>See more images</summary><div class="rq-image-grid">${more.map(card).join('')}</div></details>
-      </fieldset><p><button type="button" class="rq-button" id="rq-to-send">Next: check and make options</button></p>`;
+      </fieldset><p><button type="button" class="rq-button" id="rq-to-send">Next: check the details</button></p>`;
     $('rq-to-send').addEventListener('click', () => toSend(f));
+    step.spot.querySelector('fieldset').addEventListener('change', () => changed());
     if (!quiet) { reveal(step.spot); $('rq-spot-title').focus({ preventScroll: true }); }
   };
   let spotTimer;
   const respot = (f) => { clearTimeout(spotTimer); spotTimer = setTimeout(() => drawSpots(f, true), 300); };
 
-  // ---- the read-back (G1) and three options ----
-  const toSend = (f) => {
-    const body = { format: f.id, fields: valueOf(f), spot: new FormData($('rq-form')).get('spot') || '', confirmed: true };
-    const v = validateRequest(body, data);
-    if (!v.ok) { say(v.problems.join(' ')); return; }
+  // ---- the edits and the read-back (G1). Spelling first, then house style: each field as typed
+  // and as it will print, with an undo. Questions the rules can't settle are listed with them.
+  const toSend = async (f) => {
+    const typed = valueOf(f);
+    const spot = new FormData($('rq-form')).get('spot') || '';
+    const first = validateRequest({ format: f.id, fields: typed, spot, confirmed: true }, data);
+    if (!first.ok) { say(first.problems.join(' ')); return; }
+    say('Checking the spelling…');
+    let fixes = [];
+    let unclear = [];
+    try { ({ fixes, unclear } = await assist({ mode: 'review', size: f.size, fields: typed })); } catch { /* no spelling check without drafting help */ }
     say('');
-    step.send.innerHTML = `<h2 id="rq-send-title" tabindex="-1">Is this right?</h2><p>The options use only what is here. Check each detail.</p><pre>${esc(briefText(v.request))}</pre>
-      <p><label><input type="checkbox" id="rq-ok"> The details are right</label></p>
-      <p><button type="button" class="rq-button" id="rq-make">Make three options</button></p>`;
+    const edits = fieldsOf(f).map((x) => {
+      let text = typed[x.name];
+      const spelt = fixes.filter((y) => y.field === x.name);
+      for (const y of spelt) text = text.replace(new RegExp(`(^|[^\\p{L}’'])${y.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\p{L}’'])`, 'gu'), `$1${y.to}`);
+      const r = checkField(x.name, text, { size: f.size, fields: typed });
+      const to = r.suggestion ?? text.trim();
+      return { x, from: typed[x.name].trim(), to, spelt, asks: r.findings.filter((y) => y.ask).map((y) => y.msg), unclear: unclear.filter((y) => y.field === x.name).map((y) => y.msg) };
+    }).filter((e) => e.from);
+    const undone = new Set();
+    const final = () => Object.fromEntries(fieldsOf(f).map((x) => { const e = edits.find((y) => y.x.name === x.name); return [x.name, e && !undone.has(x.name) ? e.to : typed[x.name].trim()]; }));
+    const show = () => {
+      const v = validateRequest({ format: f.id, fields: final(), spot, confirmed: true }, data);
+      const changedOnes = edits.filter((e) => e.from !== e.to);
+      const notes = edits.filter((e) => e.asks.length || e.unclear.length);
+      step.send.innerHTML = `<h2 id="rq-send-title" tabindex="-1">Is this right?</h2>
+        <div class="rq-send">
+          <div><pre>${esc(briefText(v.request))}</pre>
+          <p><label><input type="checkbox" id="rq-ok"> The details are right</label></p>
+          <p><button type="button" class="rq-button" id="rq-make">Show me some flyers</button></p></div>
+          <div class="rq-panel"><h3>Edits made</h3>${changedOnes.length ? `<ul class="rq-edits">${changedOnes.map((e) => `<li><strong>${esc(e.x.label)}</strong>${e.spelt.length ? ` <span class="rq-tag">spelling</span>` : ''}<br>${undone.has(e.x.name) ? `Kept as you wrote it: ‘${esc(e.from).replace(/\n/g, ' / ')}’.` : `‘${esc(e.from).replace(/\n/g, ' / ')}’ is now ‘${esc(e.to).replace(/\n/g, ' / ')}’.`} <button type="button" class="rq-linkbutton" data-undo="${esc(e.x.name)}">${undone.has(e.x.name) ? 'Use the edit' : 'Undo'}</button></li>`).join('')}</ul>` : '<p>None needed.</p>'}
+          ${notes.length ? `<h3>Worth checking</h3><ul>${notes.map((e) => `<li><a href="#${e.x.name === 'when' ? 'rq-wd-0' : `rq-f-${esc(e.x.name)}`}">${esc(e.x.label)}</a>: ${esc([...e.unclear, ...e.asks].join(' '))}</li>`).join('')}</ul>` : ''}</div>
+        </div>`;
+      for (const b of step.send.querySelectorAll('[data-undo]')) b.addEventListener('click', () => { const k = b.dataset.undo; if (undone.has(k)) undone.delete(k); else undone.add(k); show(); step.send.querySelector(`[data-undo="${k}"]`)?.focus(); });
+      $('rq-make').addEventListener('click', async () => {
+        if (!$('rq-ok').checked) { say('Tick ‘The details are right’ first.'); return; }
+        const body = { format: f.id, fields: final(), spot, confirmed: true };
+        const ok = validateRequest(body, data);
+        if (!ok.ok) { say(ok.problems.join(' ')); return; }
+        $('rq-make').disabled = true;
+        say('Sending…');
+        try {
+          const r = await api('', { method: 'POST', body: JSON.stringify(body) });
+          location.href = `${page('request/item.html')}?id=${encodeURIComponent(r.id)}`;
+        } catch (err) { say(err.message); $('rq-make').disabled = false; }
+      });
+    };
+    show();
     reveal(step.send);
     $('rq-send-title').focus({ preventScroll: true });
-    $('rq-make').addEventListener('click', async () => {
-      if (!$('rq-ok').checked) { say('Tick ‘The details are right’ first.'); return; }
-      $('rq-make').disabled = true;
-      say('Sending…');
-      try {
-        const r = await api('', { method: 'POST', body: JSON.stringify({ ...body, fields: valueOf(f), spot: new FormData($('rq-form')).get('spot') || '' }) });
-        location.href = `${page('request/item.html')}?id=${encodeURIComponent(r.id)}`;
-      } catch (err) { say(err.message); $('rq-make').disabled = false; }
-    });
   };
 
   pick.addEventListener('change', draw);
@@ -441,10 +431,14 @@ function plainFailure(why, kind) {
 }
 
 function progress(r) {
-  if (stalled(r)) return `<div class="rq-state rq-state--stalled"><p><strong>This is taking longer than it should.</strong> The drafter may have stopped. Add a note and try again, or ask Brad to look at the Draft a request run.</p></div>${replyForm('Add a note and try again', 'Try again')}`;
-  const at = ORDER.indexOf(r.stage || 'queued');
-  const steps = ORDER.map((s, i) => `<li class="${i < at ? 'rq-step--done' : i === at ? 'rq-step--now' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(STAGES[s])}${i < at ? ' <span class="gg-visually-hidden">(done)</span>' : ''}</li>`).join('');
-  return `<div class="rq-state rq-state--drafting"><p><span class="rq-spinner" aria-hidden="true"></span> <strong>Being drafted</strong> since ${esc(time(r.draftingSince || r.updated))}. This page updates by itself; it usually takes a few minutes.</p><ol class="rq-steps">${steps}</ol></div>`;
+  if (stalled(r)) return `<div class="rq-state rq-state--stalled" id="rq-progress" tabindex="-1"><p><strong>This is taking longer than it should.</strong> The drafter may have stopped. Add a note and try again, or ask Brad to look at the Draft a request run.</p></div>${replyForm('Add a note and try again', 'Try again')}`;
+  const flyer = r.kind === 'flyer';
+  const list = flyer ? [...ORDER, 'ready', 'approved'] : ORDER;
+  const label = { ...STAGES, rendering: flyer ? 'Setting the flyers' : STAGES.rendering, ready: 'Ready to choose', approved: 'Approved' };
+  const at = r.status === 'approved' ? list.length - 1 : r.status === 'review' ? list.indexOf('ready') : r.status === 'drafting' ? ORDER.indexOf(r.stage || 'queued') : -1;
+  const steps = list.map((s, i) => `<li class="${i < at || (i === at && s === 'approved') ? 'rq-step--done' : i === at ? 'rq-step--now' : ''}"${i === at ? ' aria-current="step"' : ''}>${esc(label[s])}${i < at ? ' <span class="gg-visually-hidden">(done)</span>' : ''}</li>`).join('');
+  const head = r.status === 'drafting' ? `<p><span class="rq-spinner" aria-hidden="true"></span> Started ${esc(time(r.draftingSince || r.updated))}. This page updates by itself; it usually takes a few minutes.</p>` : '';
+  return `<div class="rq-progress" id="rq-progress" tabindex="-1">${head}<ol class="rq-steps">${steps}</ol></div>`;
 }
 
 // Every question the drafter asked and its answer. Notes and directions are in the history.
@@ -470,7 +464,7 @@ function flyerOptions(r) {
       <p>${chosen ? `<a class="rq-button" href="${src(`option-${o.n}.pdf`)}&download">Download the PDF</a>` : !approved && r.status === 'review' && r.canApprove ? `<button type="button" class="rq-button" data-option="${o.n}">Approve and download</button>` : `<a href="${src(`option-${o.n}.pdf`)}">Open the PDF</a>`}</p></figcaption></figure>`;
   };
   const list = approved ? [...d.options].sort((a, b) => (b.n === r.chosen) - (a.n === r.chosen)) : d.options;
-  return `<h2>${approved ? 'Approved' : 'Choose an option'}</h2><p>${approved ? `Option ${r.chosen} is approved. Print it on pastel paper.` : `${d.options.length === 3 ? 'Three options' : `${d.options.length} options`}, each set to the flyer rules. Approve one to download it, or ask for three more.${old}`}</p><div class="rq-options">${list.map(one).join('')}</div>`;
+  return `<h2>${approved ? 'Approved' : 'Choose a flyer'}</h2>${approved ? `<p>Option ${r.chosen} is approved. Print it on pastel paper.</p>` : old ? `<p>${old.trim()}</p>` : ''}<div class="rq-options">${list.map(one).join('')}</div>`;
 }
 
 // One request. Updates in place while it is being drafted, and after every action.
@@ -483,9 +477,9 @@ async function item() {
   const draw = (r) => {
     const name = r.fields?.name || r.fields?.title;
     $('rq-title').textContent = name ? `${r.formatName}: ${name}` : r.formatName;
-    const parts = [`<p class="rq-summary" id="rq-summary" tabindex="-1"><strong>${esc(statusText(r))}</strong> ${pill(r.id)} Asked by ${esc(r.requester)} on ${esc(when(r.created))}.</p>`];
-    parts.push(`<h2>The brief</h2><pre>${esc(briefText({ ...r, fields: readable(data.formats?.find((f) => f.id === r.format), r.fields), replies: [] }, data.assets))}</pre>`);
-    if (r.status === 'drafting') parts.push(progress(r));
+    const parts = [];
+    const brief = `<aside class="rq-layout__aside" aria-labelledby="rq-brief-title"><div class="rq-panel"><h2 id="rq-brief-title">The brief</h2><p>${pill(r.id)} Asked by ${esc(r.requester)} on ${esc(when(r.created))}.</p><pre>${esc(briefText({ ...r, fields: readable(data.formats?.find((f) => f.id === r.format), r.fields), replies: [] }, data.assets))}</pre></div></aside>`;
+    if (r.status === 'drafting' || r.kind === 'flyer') parts.push(progress(r));
     if (r.status === 'needs-info') parts.push(`<div class="rq-state rq-state--ask"><h2>A question for you</h2><p class="rq-question">${esc(plain(r.question))}</p>${replyForm('Your answer', 'Send the answer')}</div>`);
     if (r.status === 'brief-a-person') {
       if (data.formats?.find((f) => f.id === r.format)?.ladder === 'brief') parts.push('<h2>With Brad</h2><p>No template fits this request, so Brad has the brief and will build it.</p>');
@@ -516,7 +510,7 @@ async function item() {
       parts.push(`<h2>Check report</h2>${report(d.checks)}`);
     }
     if (r.status === 'review' && r.kind === 'flyer') {
-      parts.push(`<div class="rq-state rq-state--ask"><h2>None of these?</h2><p>Say what to change and three new options are made. Your note also goes in a log the brand’s admins read, to improve the rules.</p>${replyForm('What should change', 'Make three more')}</div>`);
+      parts.push(`<details class="rq-accordion"><summary>None of these?</summary><p>Say what to change and three new flyers are made. Your note also goes in a log the brand’s admins read, to improve the rules.</p>${replyForm('What should change', 'Show me three more')}</details>`);
     } else if (r.status === 'review') {
       parts.push('<h2>Review</h2>');
       if (r.canApprove) parts.push('<p><button type="button" id="rq-approve" class="rq-button">Approve the draft</button></p>');
@@ -528,8 +522,8 @@ async function item() {
     }
     parts.push(conversation(r));
     // The history, directions included, closed, in two columns.
-    parts.push(`<details class="rq-history"><summary>History (${r.history.length})</summary><ul class="rq-two">${r.history.map((h) => `<li>${esc(when(h.at))}: ${esc(h.who)} ${esc(plain(h.what))}${h.note ? `: ‘${esc(plain(h.note))}’` : ''}</li>`).join('')}</ul></details>`);
-    $('rq-item').innerHTML = parts.join('');
+    parts.push(`<details class="rq-accordion rq-history"><summary>History (${r.history.length})</summary><ul class="rq-two">${r.history.map((h) => `<li>${esc(when(h.at))}: ${esc(h.who)} ${esc(plain(h.what))}${h.note ? `: ‘${esc(plain(h.note))}’` : ''}</li>`).join('')}</ul></details>`);
+    $('rq-item').innerHTML = `<div class="rq-layout rq-layout--item"><div class="rq-layout__main">${parts.join('')}</div>${brief}</div>`;
     $('rq-approve')?.addEventListener('click', () => act(`/${encodeURIComponent(r.id)}/approve`, null, 'Approved.'));
     for (const b of document.querySelectorAll('[data-option]')) b.addEventListener('click', () => act(`/${encodeURIComponent(r.id)}/approve`, { option: Number(b.dataset.option) }, `Option ${b.dataset.option} approved. Download it below.`));
     $('rq-reply')?.addEventListener('submit', (e) => { e.preventDefault(); act(`/${encodeURIComponent(r.id)}/reply`, { note: $('rq-note').value }, r.kind === 'flyer' ? 'Sent. Making three new options.' : 'Sent. Drafting again.'); });
@@ -543,7 +537,7 @@ async function item() {
       last = key;
       draw(r);
       if (was) say(statusText(r)); // tell screen readers what changed, not the first load
-      if (focusNext) { focusNext = false; $('rq-summary')?.focus(); }
+      if (focusNext) { focusNext = false; $('rq-progress')?.focus(); }
     }
     return (r.status === 'drafting' && !stalled(r)) || (r.status === 'approved' && r.stage === 'publishing');
   }, 4000);

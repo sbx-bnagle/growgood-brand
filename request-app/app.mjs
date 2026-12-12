@@ -5,7 +5,7 @@
 // ANTHROPIC_API_KEY for the form's drafting help, and ADMINS for the direction log (D-070).
 
 import { validateRequest, newId, STAGES, stalled } from '../request/lib.js';
-import { flyerFields, SIZES, checkField } from '../request/flyer.js';
+import { flyerFields, SIZES } from '../request/flyer.js';
 import { HttpError, signedInEmail, isApprover, isAdmin, checkDrafter } from './access.mjs';
 import { FLYER_GUIDE } from './flyer-guide.mjs';
 import { structured } from '../tools/lib/claude.mjs';
@@ -259,14 +259,16 @@ const DRAFT_SCHEMA = (size) => ({
     questions: { type: 'array', items: { type: 'string' }, description: 'What the requester should add or confirm: a missing date, place or cost; anything vague. Short, plain questions.' },
   },
 });
-const CHECK_SCHEMA = {
+// The review: spelling only, and text that cannot be read. House style is the rules' job, made
+// when the flyer is set; the requester is told only of a misspelling or of text that makes no
+// sense (D-070).
+const REVIEW_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['suggestion', 'reasons', 'prompt'],
+  required: ['fixes', 'unclear'],
   properties: {
-    suggestion: { type: 'string', description: 'The field set in house style, keeping every fact. Empty when it is already in style.' },
-    reasons: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['rule', 'msg'], properties: { rule: { type: 'string' }, msg: { type: 'string' } } } },
-    prompt: { type: 'string', description: 'When the field is vague or thin for a flyer: one short nudge with an example of what to add. Otherwise empty.' },
+    fixes: { type: 'array', description: 'Misspelled words only, each with its correction. Leave names of people, places and plants as written unless plainly a typo.', items: { type: 'object', additionalProperties: false, required: ['field', 'from', 'to'], properties: { field: { type: 'string' }, from: { type: 'string', description: 'The misspelled word, exactly as written.' }, to: { type: 'string' } } } },
+    unclear: { type: 'array', description: 'Only fields whose text cannot be understood even after spelling fixes, such as random letters. Not short or plain text.', items: { type: 'object', additionalProperties: false, required: ['field', 'msg'], properties: { field: { type: 'string' }, msg: { type: 'string', description: 'One short, plain sentence to the requester.' } } } },
   },
 };
 
@@ -294,15 +296,16 @@ export async function assist(context) {
     if (!r.ok) throw new HttpError(502, `The draft did not come back: ${r.reason}.`);
     return json(r.data);
   }
-  if (body.mode === 'check') {
-    const name = String(body.field || '');
-    if (!fields[name]) throw new HttpError(400, 'Name a field with text in it.');
-    const label = flyerFields(size).find((f) => f.name === name).label;
-    const r = await structured({ system: ASSIST_RULES, user: `Today is ${today}. Check the ‘${label}’ field of ${kind}, at most ${lim(size)[name] || 'no limit'} characters. The other fields are context.\n\n<fields>\n${Object.entries(fields).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n')}\n</fields>`, schema: CHECK_SCHEMA, client, effort: 'low', maxTokens: 4000 });
-    if (!r.ok) throw new HttpError(502, `The check did not come back: ${r.reason}.`);
-    // The rules' own fixes come first; Claude's suggestion is offered only when they have none.
-    const own = checkField(name, fields[name], { size, fields });
-    return json({ ...r.data, suggestion: own.suggestion ? '' : r.data.suggestion });
+  if (body.mode === 'review') {
+    // One field (on leaving it) or every field (before the flyers are made).
+    const only = body.field ? [String(body.field)] : Object.keys(fields);
+    const text = only.filter((k) => fields[k] && k !== 'when').map((k) => `${k}: ${fields[k]}`).join('\n');
+    if (!text) return json({ fixes: [], unclear: [] });
+    const r = await structured({ system: ASSIST_RULES, user: `Check the spelling of these fields of ${kind}, and say which, if any, cannot be understood.\n\n<fields>\n${text}\n</fields>`, schema: REVIEW_SCHEMA, client, effort: 'low', maxTokens: 4000 });
+    if (!r.ok) throw new HttpError(502, `The review did not come back: ${r.reason}.`);
+    // Only fixes to words that are there, in fields that were sent.
+    const fixes = r.data.fixes.filter((x) => only.includes(x.field) && x.from && x.from !== x.to && String(fields[x.field]).includes(x.from));
+    return json({ fixes, unclear: r.data.unclear.filter((x) => only.includes(x.field)) });
   }
   throw new HttpError(400, 'Unknown mode.');
 }

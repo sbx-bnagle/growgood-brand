@@ -19,13 +19,13 @@ export const limitFor = (size, name, fields = {}) => (name === 'note' ? noteLimi
 // quarter flyer has no description.
 export function flyerFields(size) {
   return [
-    { name: 'title', label: 'Title', required: true, hint: 'The event’s name, in sentence case.' },
-    { name: 'what', label: 'One-line summary', hint: 'What it is, in a phrase. It prints in bold under the title.' },
-    { name: 'description', label: 'Description', multiline: 6, hint: 'A few sentences: what people will do, who it is for, what to bring.' },
-    { name: 'when', label: 'Date and time', multiline: 3, hint: 'One date to a line, with its time.' },
-    { name: 'where', label: 'Place', multiline: 3, hint: 'The place as people say it, then the street address. Up to three lines.' },
-    { name: 'cost', label: 'Cost', hint: 'Say what the money is for: ‘$10 admission’, ‘Free event’.' },
-    { name: 'note', label: 'Note', multiline: 3, hint: 'The practical line: parking, what to bring, access, a sign-up page.' },
+    { name: 'title', label: 'Title', required: true, hint: 'The event’s name, in sentence case.', placeholder: 'The event’s name, such as Seed swap' },
+    { name: 'what', label: 'One-line summary', hint: 'What it is, in a phrase. It prints in bold under the title.', placeholder: 'What it is, in a few words' },
+    { name: 'description', label: 'Description', multiline: 6, hint: 'A few sentences: what people will do, who it is for, what to bring.', placeholder: 'What people will do, who it’s for, and what to bring' },
+    { name: 'when', label: 'Date and time', multiline: 3, hint: 'One date to a line, with its time.', placeholder: '' },
+    { name: 'where', label: 'Place', multiline: 3, hint: 'The place as people say it, then the street address. Up to three lines.', placeholder: 'The place people know it by, then the street address' },
+    { name: 'cost', label: 'Cost', hint: 'Say what the money is for: ‘$10 admission’, ‘Free event’.', placeholder: 'Free, or the price and what it pays for' },
+    { name: 'note', label: 'Note', multiline: 3, hint: 'The practical line: parking, what to bring, access, a sign-up page.', placeholder: 'Parking, access, what to bring, or a sign-up page' },
   ].filter((f) => SIZES[size][f.name] > 0).map((f) => ({ ...f, required: !!f.required }));
 }
 
@@ -35,7 +35,7 @@ export const SPOTS = [
   { name: 'aster', label: 'Aster', asset: 'A-0023', fits: 'any flower or bloom, native plants, pollinators, plant sales', words: ['flower', 'bloom', 'aster', 'native plant', 'native garden', 'pollinator', 'plant sale', 'plant swap', 'meadow', 'perennial', 'prairie', 'lawn to garden'] },
   { name: 'bird', label: 'Bird', asset: 'A-0024', fits: 'wildlife, birds, habitat, pollinators', words: ['bird', 'wildlife', 'habitat', 'nest', 'pollinator', 'feeder', 'migration'] },
   { name: 'fern', label: 'Fern', asset: 'A-0025', fits: 'shade gardens, woodland', words: ['shade', 'woodland', 'fern', 'forest'] },
-  { name: 'glove', label: 'Glove', asset: 'A-0026', fits: 'volunteering, community planting, tools', words: ['volunteer', 'workday', 'work day', 'community planting', 'cleanup', 'clean-up', 'weeding', 'tools', 'help desk', 'ask a gardener'] },
+  { name: 'glove', label: 'Glove', asset: 'A-0026', fits: 'volunteering, community planting, tools', words: ['glove', 'hands-on', 'hands on', 'dirt', 'dig', 'volunteer', 'workday', 'work day', 'community planting', 'cleanup', 'clean-up', 'weeding', 'tools', 'help desk', 'ask a gardener'] },
   { name: 'oak', label: 'Oak leaf', asset: 'A-0027', fits: 'trees, leaves, woodland', words: ['tree', 'leaf', 'leaves', 'oak', 'acorn', 'woodland', 'orchard'] },
   { name: 'pruner', label: 'Pruners', asset: 'A-0028', fits: 'pruning, care', words: ['prune', 'pruning', 'pruner', 'trim', 'care', 'cutting'] },
   { name: 'rabbit', label: 'Rabbit', asset: 'A-0029', fits: 'wildlife, small spaces', words: ['rabbit', 'wildlife', 'small space', 'small yard', 'critter'] },
@@ -190,6 +190,9 @@ export function setWhen(text, today = new Date()) {
   const setDate = (d) => {
     const date = nextDate(d.month, d.day, d.year, today);
     if (d.day < 1 || d.day > 31 || date.getUTCMonth() !== d.month) { findings.push({ rule: 'FLY-012', msg: `${MONTHS[d.month]} ${d.day} is not a date.`, ask: true }); return null; }
+    if (d.year && date.getTime() < Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) {
+      findings.push({ rule: 'FLY-012', msg: `${MONTHS[d.month]} ${d.day}, ${d.year} has passed. Check the date.`, ask: true });
+    }
     const wd = DAYS[date.getUTCDay()];
     if (d.wd && DAY[d.wd.toLowerCase().slice(0, 3)] !== date.getUTCDay() && DAY[d.wd.toLowerCase()] !== date.getUTCDay()) {
       findings.push({ rule: 'FLY-012', msg: `${MONTHS[d.month]} ${pad(d.day)}, ${date.getUTCFullYear()} is a ${wd}, not a ${DAYS[DAY[d.wd.toLowerCase().slice(0, 3)]]}. Check the date.`, ask: true });

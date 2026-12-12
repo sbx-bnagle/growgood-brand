@@ -38,7 +38,7 @@ export const isFlyer = (format) => format?.kind === 'flyer';
 // The fields a format asks the requester for: each request-sourced param of its parts, in order,
 // once, except those the format omits. Required when any part’s contract requires it.
 export function fieldsFor(format, contracts) {
-  if (isFlyer(format)) return flyerFields(format.size).map((f) => ({ name: f.name, type: f.multiline ? 'longtext' : 'text', notes: f.hint, required: f.required, label: f.label, rows: f.multiline || 0, limit: SIZES[format.size][f.name] }));
+  if (isFlyer(format)) return flyerFields(format.size).map((f) => ({ name: f.name, type: f.multiline ? 'longtext' : 'text', placeholder: f.placeholder, required: f.required, label: f.label, rows: f.multiline || 0, limit: SIZES[format.size][f.name] }));
   const out = new Map();
   for (const output of format.outputs || []) {
     for (const id of output.parts || []) {
