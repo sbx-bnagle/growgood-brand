@@ -7,7 +7,6 @@
 # options, and the requester approves one (D-065 to D-070).
 - id: flyer
   name: Full flyer
-  summary: Letter, black on pastel paper, printed in house.
   kind: flyer
   size: full
   outputs: []
