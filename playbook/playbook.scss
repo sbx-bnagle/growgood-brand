@@ -309,3 +309,7 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
   .rq-send { align-items: stretch; }
   .rq-send > .rq-edits-panel { contain: size; max-height: none; }
 }
+
+// The format menu's arrow: the site's arrow, turned down, in neutral 600 and 100 (D-070).
+// The file keeps the token colors as hex, since a background image can't read custom properties.
+.rq-form .rq-select-large, .rq-select-large { appearance: none; -webkit-appearance: none; padding-right: calc(var(--gg-space-sm) * 2 + 32px); background-image: url('../request/arrow-down.svg'); background-repeat: no-repeat; background-position: right var(--gg-space-sm) center; background-size: 32px 32px; }
