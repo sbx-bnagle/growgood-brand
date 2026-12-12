@@ -263,9 +263,24 @@ export async function drafterWrite({ request, env, params }) {
 // One Claude call per use, from the signed-in form: draft a flyer's fields from a description,
 // or check one field and suggest it in house style. Only the text the requester typed is sent.
 
-const ASSIST_RULES = `You help someone at Grow Good Gardens fill in a request for a flyer. The brand files below are the rules. Use only facts the requester gives (CLAIM-001): never add a date, place, price, name or claim they did not write. Keep their wording where it is already in style. Write suggestions in plain words, with no rule IDs and no asset numbers; put rule IDs only in reasons.
+const ASSIST_RULES = `You help someone at Grow Good Gardens fill in a request for a flyer. The brand files below are the rules, the voice rules included. Use only facts the requester gives (CLAIM-001, CLAIM-002): never add a date, time, place, price, name, number or promise they did not write. Write to the requester in plain words, with no rule IDs and no asset numbers.
+
+
 
 ${FLYER_GUIDE}`;
+
+// What drafting is for: the requester's notes are raw material, and the draft is the flyer's
+// text, written from them in the house voice, with each fact in its own field (D-070).
+const DRAFT_STEPS = (kind) => `Draft the fields for ${kind} from the requester's notes. The notes are raw material, not copy. Write the flyer's text from them, in the house voice, so someone passing it on a wall understands what the event is and why to come. Fit each field to its limit.
+
+- Title: the event's name, as short as it can be (VOICE-010), such as ‘Seed swap’, not a sentence about it. Use a name the notes give; otherwise name it plainly by what it is.
+- One-line summary: what it is, in one plain phrase with no period (FLY-003). It adds to the title; it does not repeat it.
+- Description: two to four sentences on what people will do, who it is for and what to bring, then one sentence on why it is worth coming, stated as a fact (VOICE-010). Second person, few adjectives, neighborly, no exclamation marks (VOICE-001, VOICE-004, VOICE-009, MECH-012).
+- Each fact goes in one field only: the place in Place, the date and time in Date and time, the cost in Cost, practical details such as parking or what is provided in Note. The description does not repeat the title, the place or the date.
+- You may say what an event of that kind involves when the notes name the kind: at a seed swap, people bring seeds and take others home. Never add a fact the notes don't give: no date, time, address, price, name, number, quantity, food or promise. Leave a field empty rather than guess.
+- Questions: one short question for each fact the flyer needs and the notes don't give, such as the date and time, the street address or the cost.
+
+How this works, as an example of the approach and not of wording to reuse: from ‘compost workshop at maple library saturday morning, bring a jar’, the title is ‘Compost workshop’; the summary ‘Starting and keeping a compost pile’; the description ‘See what goes in a pile, what stays out, and how to tell when it is ready. Bring a jar.’; the place ‘Maple library’; the date and time and the cost empty; and the questions ask which Saturday and what time, the library's street address, and whether it is free.`;
 
 const lim = (size) => Object.fromEntries(flyerFields(size).map((f) => [f.name, SIZES[size][f.name]]));
 const DRAFT_SCHEMA = (size) => ({
@@ -310,7 +325,7 @@ export async function assist(context) {
   if (body.mode === 'draft') {
     const prompt = String(body.prompt || '').trim();
     if (!prompt || prompt.length > 4000) throw new HttpError(400, 'Describe the event in up to 4,000 characters.');
-    const r = await structured({ system: ASSIST_RULES, user: `Today is ${today}. Draft the fields for ${kind} from the requester's description. Fit each field to its limit, by the rules.\n\n<description>\n${prompt}\n</description>`, schema: DRAFT_SCHEMA(size), client, effort: 'medium', maxTokens: 8000 });
+    const r = await structured({ system: ASSIST_RULES, user: `Today is ${today}.\n\n${DRAFT_STEPS(kind)}\n\n<description>\n${prompt}\n</description>`, schema: DRAFT_SCHEMA(size), client, effort: 'medium', maxTokens: 8000 });
     if (!r.ok) throw new HttpError(502, `The draft did not come back: ${r.reason}.`);
     return json(r.data);
   }

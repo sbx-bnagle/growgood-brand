@@ -102,7 +102,7 @@ function stubClient() {
     if (schema.properties.fields) {
       const text = (user.match(/<description>\n([\s\S]*)\n<\/description>/) || [])[1] || '';
       const first = text.split(/[.\n]/)[0].trim();
-      return { fields: Object.fromEntries(Object.keys(schema.properties.fields.properties).map((k) => [k, k === 'title' ? first.slice(0, 50) : k === 'description' ? text.slice(0, 400) : ''])), questions: ['The stand-in only fills the title and description. Add the date, place and cost.'] };
+      return { fields: Object.fromEntries(Object.keys(schema.properties.fields.properties).map((k) => [k, k === 'title' ? first.slice(0, 50) : k === 'description' ? text.slice(0, 400) : ''])), questions: ['This is the local stand-in, which copies your words instead of drafting them. To try real drafting, start the local server with Claude (see tools/request-dev.mjs).'] };
     }
     if (schema.properties.fixes) {
       const fixes = [];

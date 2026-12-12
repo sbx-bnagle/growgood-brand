@@ -313,9 +313,9 @@ async function newRequest() {
     try {
       const r = await assist({ mode: 'draft', size: f.size, prompt });
       for (const x of fieldsOf(f)) { if (x.name === 'when') whenRows.fill(r.fields.when || ''); else $(`rq-f-${x.name}`).value = r.fields[x.name] || ''; count(f, x.name); }
-      status.textContent = 'Drafted. Check each field.';
+      // What the draft still needs, beside the button that made it.
+      status.innerHTML = `Drafted. Check each field.${r.questions?.length ? `<span class="rq-panel__asks">Still needed:</span><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>` : ''}`;
       prompts(f);
-      if (r.questions?.length) $('rq-prompts').insertAdjacentHTML('afterbegin', `<div class="rq-panel"><h3>Questions about the draft</h3><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ul></div>`);
       $('rq-f-title').focus();
     } catch (err) { status.textContent = err.message; } finally { $('rq-draft-go').disabled = false; }
   };

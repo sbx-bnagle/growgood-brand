@@ -9,7 +9,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const GUIDE_FILES = ['brand/formats/flyer.md', 'brand/verbal/mechanics.md', 'brand/verbal/names-and-dates.md'];
+export const GUIDE_FILES = ['brand/formats/flyer.md', 'brand/verbal/voice.md', 'brand/verbal/mechanics.md', 'brand/verbal/names-and-dates.md'];
 export const GUIDE_OUT = 'request-app/flyer-guide.mjs';
 
 export function guideText(root = ROOT) {

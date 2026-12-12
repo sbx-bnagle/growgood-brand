@@ -322,3 +322,5 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 .rq-panel ::placeholder, .rq-state--ask ::placeholder { color: var(--gg-color-neutral-200); opacity: 1; }
 .rq-panel input:focus, .rq-panel textarea:focus, .rq-state--ask input:focus, .rq-state--ask textarea:focus { outline-color: var(--gg-color-neutral-200); }
 .rq-choices input[type="radio"]:checked { box-shadow: inset 0 0 0 3px var(--gg-color-neutral-500); }
+.rq-panel__status ul { margin: var(--gg-space-xxs) 0 0; padding-left: var(--gg-space-sm); }
+.rq-panel__asks { display: block; margin-top: var(--gg-space-xs); font-weight: var(--gg-font-weight-bold); }
