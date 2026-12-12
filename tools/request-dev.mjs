@@ -12,7 +12,7 @@ import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as app from '../request-app/app.mjs';
 import { draftRequest } from './draft-request.mjs';
-import { flyerFields } from '../request/flyer.js';
+import { flyerFields, checkField } from '../request/flyer.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(ROOT, '_site');
@@ -72,7 +72,19 @@ function stubClient() {
     const user = params.messages[0].content;
     if (schema.properties.options) {
       const size = /format "4up"/.test(user) ? '4up' : 'full';
-      const f = fieldsFrom((user.match(/<request>\n([\s\S]*?)\n<\/request>/) || [])[1] || '');
+      const block = (user.match(/<request>\n([\s\S]*?)\n<\/request>/) || [])[1] || '';
+      const f = fieldsFrom(block);
+      // ‘Cost: $10 admission’ in an answer or a direction replaces that field.
+      for (const line of block.split('\n')) {
+        const said = line.match(/^(?:Answer|Direction[^:]*):\s*(.*)$/);
+        if (!said) continue;
+        for (const part of said[1].split(/;\s*|\s*\/\s*/)) {
+          const m = part.match(/^\s*([A-Za-z -]+?):\s*[‘'"]?(.+?)[’'"]?\s*$/);
+          const field = m && flyerFields('full').find((x) => x.label.toLowerCase().startsWith(m[1].toLowerCase()) || x.name === m[1].toLowerCase());
+          if (field) f[field.name] = m[2];
+        }
+      }
+      for (const k of Object.keys(f)) f[k] = checkField(k, f[k], { size: /format "4up"/.test(user) ? '4up' : 'full', fields: f }).suggestion ?? f[k];
       const spot = (user.match(/Spot chosen by the requester: (\w+)/) || [])[1] || 'aster';
       const title = f.title || 'Untitled';
       const base = { format: size, title: title.length > 18 ? split(title, 18) : [title], what: f.what ? (size === 'full' ? split(f.what, 40) : [f.what]) : [], description: size === 'full' ? f.description || '' : '', when: (f.when || '').split('\n').filter(Boolean), where: (f.where || '').split('\n').filter(Boolean), cost: f.cost || '', note: f.note || '', cards: [], questions: [] };

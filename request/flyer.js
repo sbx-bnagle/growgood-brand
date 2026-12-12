@@ -160,8 +160,18 @@ function nextDate(month, day, year, today) {
 
 // Reads the dates and times in a field and sets them in style. Returns { lines, findings } or
 // null when it finds no date it can read.
+// Numeric dates, as people type them or a date picker gives them, written with the month's name
+// so the parser below reads them: ‘02/20/27’, ‘2/20/2027’, ‘2027-02-20’ become ‘Feb 20, 2027’.
+// US order, month first. A month and day with no year (‘2/20’) keeps no year.
+export function wordDates(text) {
+  const name = (m) => MONTHS[m - 1]?.slice(0, 3);
+  return String(text || '')
+    .replace(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, (all, y, m, d) => (name(+m) ? `${name(+m)} ${+d}, ${y}` : all))
+    .replace(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/g, (all, m, d, y) => (name(+m) && +d <= 31 ? `${name(+m)} ${+d}${y ? `, ${y.length === 2 ? `20${y}` : y}` : ''}` : all));
+}
+
 export function setWhen(text, today = new Date()) {
-  const src = String(text || '').replace(/\s+/g, ' ').trim();
+  const src = wordDates(text).replace(/\s+/g, ' ').trim();
   if (!src) return null;
   const dates = [];
   let m;
@@ -207,6 +217,38 @@ export function setWhen(text, today = new Date()) {
   return { lines, findings };
 }
 
+const toDate = (t) => (t instanceof Date ? t : t ? new Date(`${t}T12:00:00Z`) : new Date());
+
+// One date in house style, for the date box: ‘Saturday, February 20, 2027’ (NAMES-003). Returns
+// { text, findings }; text is empty when no date can be read.
+export function setDateText(value, today) {
+  const w = setWhen(value, toDate(today));
+  if (!w) return { text: '', findings: [{ rule: 'NAMES-003', msg: 'Not a date this form can read. Try ‘May 16’ or ‘5/16/2027’, or use the calendar.' }] };
+  // One date puts its time on a line of its own, so the first line is the date alone.
+  return { text: w.lines ? w.lines[0] : '', findings: w.findings };
+}
+
+// One time or range in house style, for the time box: ‘7am-12pm’ becomes ‘7:00am–noon’
+// (NAMES-004). Several times, ‘and’ between them. Returns '' when it reads no time.
+export function setTimeText(value) {
+  const out = [];
+  let m;
+  RANGE_RE.lastIndex = 0;
+  const src = String(value || '');
+  while ((m = RANGE_RE.exec(src))) { if (!m[0].trim()) { RANGE_RE.lastIndex++; continue; } const t = setTime(m); if (t) out.push(t); }
+  return out.join(' and ');
+}
+
+// An ISO date (yyyy-mm-dd), for the calendar to open on, from a date box's text.
+export function isoDate(value, today) {
+  DATE_RE.lastIndex = 0;
+  const m = DATE_RE.exec(wordDates(value));
+  if (!m) return '';
+  const month = MON[m[2].toLowerCase().slice(0, 4)] ?? MON[m[2].toLowerCase().slice(0, 3)];
+  const date = nextDate(month, Number(m[3]), m[4] ? Number(m[4]) : 0, toDate(today));
+  return date.toISOString().slice(0, 10);
+}
+
 // ---- place (NAMES-006, FLY-005) ---------------------------------------------------------------
 
 export function setWhere(text) {
@@ -231,7 +273,8 @@ export function setCost(text) {
   else if (/^free(\s+event)?\s*[,;:–-]\s*/i.test(t)) t = t.replace(/^free(\s+event)?\s*[,;:–-]\s*/i, 'Free event; ');
   else if (/,\s/.test(t) && !/;/.test(t)) t = t.replace(/,\s/, '; ');
   if (/^free$/i.test(String(text).trim())) findings.push({ rule: 'NAMES-007', msg: 'A free event’s cost is ‘Free event’.' });
-  if (/^\$[\d,.–]+$/.test(t)) { t = `${t} admission`; findings.push({ rule: 'FLY-006', msg: 'A price says what it is for. ‘admission’ is a guess: change it if it pays for something else.', ask: true }); }
+  if (/^\d[\d,.]*(\s*[–-]\s*\$?\d[\d,.]*)?$/.test(t)) t = '$' + t.replace(/\s*[–-]\s*\$?/, '–$');
+  if (/^\$[\d,.–$]+$/.test(t)) { t = `${t} admission`; findings.push({ rule: 'FLY-006', msg: 'A price says what it is for. ‘admission’ is a guess: change it if it pays for something else.', ask: true }); }
   t = t.charAt(0).toUpperCase() + t.slice(1);
   return { text: t, findings };
 }
@@ -266,7 +309,7 @@ export function checkField(name, value, ctx = {}) {
       findings.push({ rule: 'FLY-001', msg: 'Every flyer already ends with growgoodgardens.com. Keep a link here only for a page of its own, such as a sign-up page.' });
     }
   } else if (name === 'when') {
-    const w = setWhen(out, ctx.today || new Date());
+    const w = setWhen(out, toDate(ctx.today));
     if (w) { findings.push(...w.findings); out = w.lines ? w.lines.join('\n') : out; if (w.lines && out !== v.trim()) findings.push({ rule: 'NAMES-003', msg: 'Dates are weekday, month, day, written out; one-digit days zero-padded; times as ‘10:00am–noon’.' }); }
     else { out = mechanics(out, { title: true }); findings.push({ rule: 'NAMES-003', msg: 'No date found. Write the date as ‘Saturday, May 16’, if the event has one.' }); }
   } else if (name === 'where') {

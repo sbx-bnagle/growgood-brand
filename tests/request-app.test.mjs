@@ -392,3 +392,34 @@ test('the drafter makes three flyer options, fixing errors before it posts them'
   assert.match(prompts[0], /Direction 1 \(latest\): Try the spot on the left\./);
   assert.match(prompts[1], /option-3: title runs over/);
 });
+
+test('the date and time boxes read what people type and set it in house style', async () => {
+  const { setDateText, setTimeText, isoDate, checkField, wordDates } = await import('../request/flyer.js');
+  const today = '2026-12-11';
+  assert.equal(wordDates('02/20/27, 7am-12pm'), 'Feb 20, 2027, 7am-12pm');
+  assert.equal(setDateText('02/20/27', today).text, 'Saturday, February 20');
+  assert.equal(setDateText('2027-08-07', today).text, 'Saturday, August 07, 2027', 'more than six months away: the year');
+  assert.equal(setDateText('next week', today).text, '');
+  assert.equal(setTimeText('7am-12pm'), '7:00am–noon');
+  assert.equal(setTimeText('6-8pm'), '6:00–8:00pm');
+  assert.equal(setTimeText('soon'), '');
+  assert.equal(isoDate('Saturday, February 20', today), '2027-02-20');
+  assert.equal(checkField('when', '02/20/27, 7am-12pm', { today }).suggestion, 'Saturday, February 20\n7:00am–noon');
+  const cost = checkField('cost', '10', { today });
+  assert.equal(cost.suggestion, '$10 admission');
+  assert.ok(cost.findings.some((f) => f.ask), 'admission is a guess, so it asks');
+  assert.equal(checkField('cost', '5-15', { today }).suggestion, '$5–$15 admission');
+});
+
+test('a flyer the rules still refuse is asked about in plain words, not failed', async () => {
+  const { draftFlyerOptions, plainQuestion } = await import('../tools/flyer/draft.mjs');
+  const spec = { format: 'full', title: ['Seed swap'], what: [], description: '', when: [], where: [], cost: '10', note: '', spot: { name: 'aster', place: 'right' }, cards: [], questions: [] };
+  const client = { beta: { messages: { stream: () => ({ finalMessage: async () => ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: {}, content: [{ type: 'text', text: JSON.stringify({ ask: '', options: [1, 2, 3].map((n) => ({ label: `Option ${n}`, spec })) }) }] }) }) } } };
+  const render = async (items) => items.map(({ name }) => ({ name, report: { errors: ['cost: say what the price is for (‘$10 admission’, ‘$5 suggested donation’): 10', 'title line 1 ends in a comma (MECH-015)'], warnings: [], questions: [] } }));
+  const r = await draftFlyerOptions({ brief: { fields: { title: 'Seed swap', cost: '10' }, size: 'full', spot: 'aster' }, client, render });
+  assert.equal(r.status, 'needs-info');
+  assert.equal(r.question, plainQuestion(['cost: say what the price is for (‘$10 admission’, ‘$5 suggested donation’): 10', 'title line 1 ends in a comma (MECH-015)']));
+  assert.match(r.question, /^The flyer could not be set from these details:\n- Cost: say what/);
+  assert.match(r.question, /- Title line 1 ends in a comma\n/);
+  assert.doesNotMatch(r.question, /MECH-/, 'no rule numbers for the requester');
+});

@@ -70,11 +70,21 @@ export function flyerBrief(brief) {
   const spot = spotByName(brief.spot);
   out.push(`Spot chosen by the requester: ${spot ? spot.name : 'none'}`);
   const dirs = (brief.replies || []).filter((r) => r.note);
-  dirs.forEach((r, i) => out.push(`${r.question ? `Question: ${r.question}\nAnswer` : `Direction ${i + 1}${i === dirs.length - 1 ? ' (latest)' : ''}`}: ${r.note}`));
+  dirs.forEach((r, i) => out.push(`${r.question ? `Question: ${r.question}\nAnswer` : `Direction ${i + 1}${i === dirs.length - 1 ? ' (latest)' : ''}`}: ${r.note.replace(/\s*\n+\s*/g, ' / ')}`));
   return out.join('\n');
 }
 
 // Each printed line its own paragraph, so the copy check reads a date line and a time line apart.
+// The renderer's errors as one question for the requester: field names as the form shows them,
+// no rule numbers, and an example of an answer.
+const FIELD = Object.fromEntries(flyerFields('full').map((f) => [f.name, f.label]));
+export function plainQuestion(errors) {
+  const said = [...new Set(errors.map((e) => e
+    .replace(/\s*\((?:[A-Z]+-\d+)\)/g, '')
+    .replace(/^(title|what|description|when|where|cost|note)\b/i, (k) => FIELD[k.toLowerCase()] || k)))];
+  return `The flyer could not be set from these details:\n${said.map((x) => `- ${x}`).join('\n')}\nReply with what each should say, one to a line, such as ‘Cost: $10 admission’.`;
+}
+
 const specText = (s) => [s.title.join(' '), s.what.join(' '), s.description, ...s.when, ...s.where, s.cost, s.note].filter(Boolean).join('\n\n');
 
 // Returns { status: 'review', draft } or { status: 'needs-info', question } or
@@ -106,7 +116,8 @@ export async function draftFlyerOptions({ brief, repo, client = null, render = r
     }
     await stage('checking');
     const ok = results.filter((r) => !r.report.errors.length);
-    if (!ok.length) return { status: 'failed', message: `no option rendered: ${results[0].report.errors.join('; ')}` };
+    // Nothing the rules accept: ask the requester, in plain words, rather than fail (D-070).
+    if (!ok.length) return { status: 'needs-info', question: plainQuestion(results[0].report.errors) };
     const files = [];
     const options = ok.map((r, i) => {
       const n = i + 1;

@@ -11,7 +11,7 @@ export const STATUS = {
   'brief-a-person': 'With Brad',
   review: 'Ready for review',
   approved: 'Approved',
-  failed: 'Drafting failed',
+  failed: 'Something went wrong',
 };
 
 export const LIMITS = { field: 500, longtext: 4000, notes: 2000 };
