@@ -23,7 +23,7 @@ The Grow Good wordmark, and which version goes where. The current mark is provis
 *Why:* the include finds the approved logo row by variant, so a new mark reaches every format by changing the register, not the templates (D-037).
 *Check:* `components:check`; reviewer.
 
-**LOGO-002.** Use the `primary` variant everywhere until another variant is approved and listed here.
+**LOGO-002.** Use the `primary` variant everywhere until another variant is approved and listed here. `hor-1`, the one-line mark, is for the playbook masthead, followed by ‘| playbook’; under 640px the masthead uses `tri` instead (D-073).
 *Why:* one variant exists. More are expected for different contexts, each added as a register row, a component variant and a rule here.
 *Check:* `components:check` rejects a variant the contract does not list.
 

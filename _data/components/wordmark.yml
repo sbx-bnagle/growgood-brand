@@ -8,10 +8,16 @@ rules: [NAMES-001]
 params:
   - name: variant
     type: enum
-    values: [primary]
+    values: [primary, hor-1, tri]
     default: primary
     source: assets
-    notes: Matches the style column of a logo row. New variants arrive as register rows (D-037).
+    notes: Matches the style column of a logo row. New variants arrive as register rows (D-037). hor-1, the one-line mark, and tri, the stacked mark, are for the playbook masthead (LOGO-002).
+  - name: tint
+    type: bool
+    required: false
+    default: false
+    source: fixed
+    notes: Draws the mark in the current text color, so a theme’s gg-theme-logo class sets it (LOGO-003). Off, the file is placed as drawn.
   - name: href
     type: url
     required: false
@@ -21,3 +27,5 @@ data: [assets.logos]
 examples:
   - title: Primary
     params: {}
+  - title: One line
+    params: {variant: hor-1}

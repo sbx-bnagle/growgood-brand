@@ -15,7 +15,8 @@ The contract is `_data/components/wordmark.yml` (COMP-002). Sources are explaine
 
 | Parameter | Type | Required | Default | Source | Notes |
 |---|---|---|---|---|---|
-| `variant` | enum: primary | no | primary | assets | Matches the style column of a logo row. New variants arrive as register rows (D-037). |
+| `variant` | enum: primary, hor-1 | no | primary | assets | Matches the style column of a logo row. New variants arrive as register rows (D-037). hor-1, the one-line mark, is for the playbook masthead (LOGO-002). |
+| `tint` | bool | no | false | fixed | Draws the mark in the current text color, so a theme’s gg-theme-logo class sets it (LOGO-003). Off, the file is placed as drawn. |
 | `href` | url | no |  | site | Set to link the mark home. |
 
 ## Examples
@@ -28,4 +29,14 @@ The contract is `_data/components/wordmark.yml` (COMP-002). Sources are explaine
 
 ```liquid
 {% raw %}{% include gg/wordmark.html %}{% endraw %}
+```
+
+### One line
+
+<div class="pb-example"><div class="pb-example__stage">
+{% include gg/wordmark.html variant="hor-1" %}
+</div></div>
+
+```liquid
+{% raw %}{% include gg/wordmark.html variant="hor-1" %}{% endraw %}
 ```

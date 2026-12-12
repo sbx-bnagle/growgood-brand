@@ -1,0 +1,22 @@
+# The playbook's three sections and their pages (D-073). The layout draws the nav from this list.
+# A page belongs to the section, and the nav item, whose path is the longest start of its address.
+# An item's paths default to its own address.
+- title: Request
+  url: /request/
+  paths: [/request/]
+  pages: []
+- title: Assets
+  url: /assets/
+  paths: [/assets/, /playbook/assets, /request/queue]
+  pages:
+    - {title: Asset library, url: /playbook/assets.html}
+    - {title: Archive, url: /request/queue.html}
+- title: Specs
+  url: /specs/
+  paths: [/specs/, /brand/, /playbook/brand, /playbook/tokens, /playbook/themes, /playbook/materials, /playbook/components/, /playbook/formats/, /checks/, /reference/, /request/directions]
+  pages:
+    - {title: Brand, url: /playbook/brand.html, paths: [/playbook/brand, /playbook/tokens, /playbook/themes]}
+    - {title: Materials, url: /playbook/materials.html, paths: [/playbook/materials, /playbook/components/, /playbook/formats/]}
+    - {title: Checks, url: /checks/readme.html, paths: [/checks/]}
+    - {title: Decisions, url: /brand/decisions.html}
+    - {title: Direction log, url: /request/directions.html}
