@@ -2,40 +2,53 @@
 # one rendered file: a format from mcp/render.mjs and its parts in order, as the templates in
 # playbook/formats/ compose them. The form asks for each param whose contract source is
 # ‘request’, except those in omit. A format with ladder: brief goes to Brad (LADDER-003).
+# A flyer (kind: flyer) is drafted from the flyer rules, not from component contracts: its fields
+# and limits are in request/flyer.js, it takes a spot rather than an image, the drafter makes three
+# options, and the requester approves one (D-065 to D-070).
 - id: flyer
-  name: Flyer
-  summary: Letter, printed in house (D-006).
-  outputs:
-    - { render: flyer, parts: [wordmark, art-placeholder, event-details] }
-  omit: [link, href]
+  name: Full flyer
+  kind: flyer
+  size: full
+  outputs: []
+- id: flyer-quarter
+  name: Quarter flyer
+  kind: flyer
+  size: 4up
+  outputs: []
 - id: postcard
   name: Postcards
-  summary: Quarter Letter, four to a sheet, a sheet for the front and one for the back (D-007).
+  menu: false # off the request menu for now (D-070)
+  # D-007
+  summary: Quarter Letter, four to a sheet, a sheet for the front and one for the back.
   outputs:
     - { render: postcard-sheet, name: front, parts: [art-placeholder, wordmark] }
     - { render: postcard-sheet, name: back, parts: [event-details, wordmark] }
   omit: [link, href]
 - id: social-feed
   name: Feed post
-  summary: Instagram and Facebook, 1080×1350px (D-008).
+  # D-008
+  summary: Instagram and Facebook, 1080×1350px.
   outputs:
     - { render: social-feed, parts: [wordmark, art-placeholder, event-details] }
   omit: [href]
 - id: social-story
   name: Story
-  summary: Instagram and Facebook, 1080×1920px (D-008).
+  # D-008
+  summary: Instagram and Facebook, 1080×1920px.
   outputs:
     - { render: social-story, parts: [wordmark, art-placeholder, event-details] }
   omit: [href]
 - id: social-cover
   name: Event cover
-  summary: Facebook event, 1920×1005px (D-008).
+  # D-008
+  summary: Facebook event, 1920×1005px.
   outputs:
     - { render: social-cover, parts: [art-placeholder, wordmark, event-details] }
   omit: [link, href]
 - id: journal-post
   name: Journal post
-  summary: A post for the site’s journal. Leah approves the draft here, then a pull request on the site publishes it when merged (D-059).
+  # D-059
+  summary: A post for the site’s journal. Leah approves the draft here, then a pull request on the site publishes it when merged.
   kind: post
   image: true
   outputs: []
@@ -66,6 +79,7 @@
       notes: Sources to link, one address per line. The post links only to these.
 - id: web-page
   name: Web page
-  summary: A new page on the site. Brad builds it from your brief (LADDER-003).
+  # LADDER-003
+  summary: A new page on the site. Brad builds it from your brief.
   ladder: brief
   outputs: []

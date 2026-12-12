@@ -39,7 +39,8 @@ test('brand_guide gives a job its files, open decisions first, planned files nam
   assert.match(text, /<brand_file path="brand\/decisions.md" status="draft">\n## Open/);
   assert.ok(!text.includes('## Active'), 'only the Open section of decisions');
   for (const p of ['brand/claims.md', 'brand/system/request-ladder.md', 'brand/verbal/voice.md', 'brand/visual/typography.md']) assert.ok(text.includes(`path="${p}"`), p);
-  assert.match(text, /path="brand\/formats\/flyer.md" status="planned">\n\(planned: not written yet\)/);
+  assert.match(text, /path="brand\/formats\/flyer.md" status="draft">[\s\S]*FLY-001/);
+  assert.match(text, /path="brand\/visual\/color.md" status="planned">\n\(planned: not written yet\)/);
 });
 
 test('get_rule, list_components, get_component and find_assets read the brand', async () => {

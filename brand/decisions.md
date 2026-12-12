@@ -45,12 +45,8 @@ Raised 2026-11-17 in Phase 6. Needed by launch (Phase 9).
 Until launch every check warns (D-054). Each rule carries a proposed level for launch: block for MECH, NAMES, component contracts, assets, accessibility failures, contrast, and print size and margin; warn for VOICE patterns and the brand judge’s style notes. Confirm or change the split, and decide whether failing checks become required on `main`.
 Affects: `checks/`, branch protection in both repos, D-047.
 
-### O-21 Black and white print
-Raised 2026-11-17 in Phase 6. Narrowed 2026-12-11 by D-064: only the postcards print in black and white.
-Still to settle for the postcards: grayscale or pure black, and how photographs and the colored spots print. Until then, print preflight checks size, margin, fonts and image resolution, and leaves color out.
-Affects: D-006, D-007, `formats/flyer.md`, `formats/postcard.md`, `visual/color.md`, the format templates, print preflight.
-
 ### Closed
+- O-21 Black and white print: decided as D-064 and D-065.
 - O-01 Figma plan: decided as D-017.
 - O-02 Figma-to-repo export method: decided as D-018.
 - O-05 Typeface: decided as D-020.
@@ -458,3 +454,51 @@ Affects: `brand/visual/logo.md`, `brand/visual/spots-and-icons.md`, the request 
 Two formats join the system: an 11×17in poster and a Chicago bus bench ad. Every format is in color except the postcards, printed four to a Letter sheet (D-007), which print in black and white. Posters print on a print shop’s laser printer, such as FedEx Office, so they follow the flyer’s rules: no bleed, everything inside a printer-safe margin (D-006). Bench ads are printed by the bench operator, such as Wright Advertising. The usual bench is 7×2ft (84×24in) with a safe copy area of about 82.5×22.5in, but it varies by bench, so each run is checked against that operator’s spec. Brad will mock up each format in Figma, marking what can change, and the suggestion tables follow from the mock-ups.
 Why: Brad’s direction on 2026-12-11, ahead of the mock-ups; the reasons are his to add.
 Affects: the Figma Templates page (Poster / Tabloid and Bench / Ad frames), `_data/request-formats.yml` and the renderers once the mock-ups exist, O-21.
+
+### D-065 Flyer rules: black on pastel paper, a 3pt baseline grid, and a spec the template draws
+2026-12-11, Brad Nagle, from his flyer mock-ups (`flyer-examples.pdf`, 14 pages). Closes O-21 and narrows D-064; Leah reviews it with the other development decisions.
+Both flyers, the full Letter flyer and the 4-up (four quarter-Letter flyers to a Letter sheet), print in pure black on pastel office paper: no grays, no photographs; the only images are the plain primary logo and one spot. Type sits on a 3pt baseline grid (print only; the web keeps its 4px grid). The template in `tools/flyer/render.mjs` owns the grid, type, spacing and how the layout closes up around missing fields; a model or a person fills a short spec with the words, line breaks, spot and logo corner, and the render report checks it. New mechanics from the mock-ups: an ampersand only in titles (MECH-014), no comma at a line end (MECH-015), a one-digit day zero-padded (NAMES-003), no periods in abbreviations (NAMES-006), and ‘Free event’ (NAMES-007).
+Why: Brad’s mock-ups and direction on 2026-12-11. A template that does the measuring lets a lower-effort model match a higher-effort one, since its only choices are words, breaks and placement.
+Affects: `brand/formats/flyer.md` (new), `verbal/mechanics.md`, `verbal/names-and-dates.md`, `tools/flyer/`, O-21, closed: flyers print pure black. The 4-up flyer replaces the D-007 postcard: one side, and a sheet may hold up to four variations of spot and logo.
+
+### D-066 Flyers after the first review: limits instead of stops, and the template places the art
+2026-12-11, Brad Nagle, from his ratings of the round-2 test flyers (the ‘Flyer tests’ tab of the logo and spot sheet). Amends D-065; Leah reviews it with the other development decisions.
+The template now sizes the spot and puts the logo near the middle of the largest open space left, instead of a corner the spec names; on the 4-up it cuts the rule through its full height wherever the spot comes near, so no thin strip is left. The hairline prints at 0.4pt (it had been rounded up to 0.75pt). On the 4-up the What line sits 18pt under the title, as on the full flyer. Each line of the place starts with a capital, a note starts with ‘Note:’, and a price says what it is for (‘$10 admission’). The title, What line and description have character limits; a flyer that runs over them is shortened and rendered, with questions for the requester, instead of stopping. A 4-up sheet varies the spot only when another spot fits the subject as well.
+Why: Brad’s ratings on 2026-12-11. Three of twelve test requests produced no flyer; logos sat in corners; the spot outline left thin strips of the rule.
+Affects: `brand/formats/flyer.md`, `verbal/names-and-dates.md` (NAMES-007), `tools/flyer/render.mjs`.
+
+### D-067 Flyers after the second review: no centered art, open space split at pinches, spots tallied
+2026-12-11, Brad Nagle, from his ratings of the round-3 test flyers. Amends D-066; Leah reviews it with the other development decisions.
+The spot sits left or right, never centered, and is at most 85% of the image width, so no flyer is symmetrical. The template splits the open space where the spot pinches it and puts the logo in the middle of the widest part of the largest area, off the center line, with room around it that grows with the space. A spot’s season is no reason to change it; the aster stands for any flower. When no spot fits, the spec names the subject in `spot.gap`, and `tools/flyer/spot-tally.mjs` counts spots and gaps, so the aster’s use and the missing spots can be watched over time.
+Why: Brad’s ratings on 2026-12-11: centered flyers felt symmetrical, logos sat at pinch points or close to the spot, and the aster may be overused.
+Affects: `brand/formats/flyer.md` (FLY-008, FLY-009, the spots table), `tools/flyer/`.
+
+### D-068 Every flyer ends with the website line
+2026-12-11, Brad Nagle, from his mock-ups of the full and 4-up flyers. Amends D-065; Leah reviews it with the other development decisions.
+Every flyer’s last line is ‘For more info: growgoodgardens.com’, bold, under a 0.4pt hairline. On the full flyer it goes under the note in the details column, or in the note’s place when there is none. The full flyer’s rule moves up 6pt, to 162pt above the bottom edge, so that column holds the extra line; the image area ends 18pt above it as before. The template adds the line, so a spec never carries it, but a web address for a page of its own (signing up, reserving) stays in the note. A note that no longer fits drops whole sentences, keeping access, safety and web addresses first. The website joins the claims as C-019.
+Why: Brad’s direction on 2026-12-11. A flyer should send readers somewhere for more.
+Affects: `brand/formats/flyer.md`, `brand/claims.md` (C-019), `tools/flyer/render.mjs`.
+
+### D-069 The flyer note has a length limit
+2026-12-11, Brad Nagle, from round 6 of the flyer tests. Amends D-068; Leah reviews it with the other development decisions.
+The note is at most 100 characters on a full flyer with a description, 300 on a full flyer with no description, and 210 on the 4-up. A longer note drops whole sentences, keeping access, safety and web addresses first, and the requester is asked about what was dropped. The renderer checks the count.
+Why: with the website line under it, a long note no longer fits the full flyer’s details column, and in round 6 the cut was made at render time, one sentence per run. Measured: beside a description, with two date lines, three place lines and a price, a 109-character note fits and a 120-character one does not; alone in column 4, 289 characters fit.
+Affects: `brand/formats/flyer.md` (FLY-007), `tools/flyer/render.mjs`.
+
+### D-070 The requester approves a flyer; directions are logged
+2026-12-11, Brad Nagle, from the request process revisions. Amends D-047 and D-057 for flyers only; Leah reviews it with the other development decisions.
+A flyer request is made in steps: what you need, then only that format’s fields, then a spot, then the read-back (G1). Only the title is needed. Each field shows its count and limit, is checked when you leave it, and offers an in-house-style version. The form can draft the fields from a description, and asks for more when the text is thin. Spots are offered by the event’s words, and only spots from FLY-008. The drafter makes three options; the requester approves one and downloads it, so G2 is retired for flyers. A note asking for three more is kept in a direction log, which admins (`ADMINS`, and every approver) read to ask for rule refinements. Leah keeps the rules, and every rule change still comes through this file. Rule, decision and asset numbers stay out of the requester’s running text; where a number shows, as in a check list or a request’s number, it sits in a small black pill. Every field is checked before the image step, with a suggestion for each, and the requester may carry on as written; when the rules still refuse something after the drafter’s fixes, the drafter asks the requester in plain words instead of failing. Postcards are off the request menu for now. Amended 2026-12-11 from the first review of the form. The second review changed how edits reach the requester: the form leaves what is typed as typed, and house style is applied at the read-back, where every edit is listed, with a spelling check, and each can be undone. The form speaks up only about what looks like a mistake: text that can’t be read, or a date that has passed (FLY-012). Field instructions are placeholders, with no formatting rules; only the title is marked, with an asterisk. Amended again 2026-12-11.
+Why: a flyer set to the flyer rules needs no second reviewer for each copy, and the log shows Leah where the rules fall short, across every request, instead of one draft at a time.
+Affects: `request/`, `request-app/`, `functions/api/requests/`, `tools/flyer/draft.mjs`, `tools/draft-request.mjs`, `_data/request-formats.yml`.
+
+### D-071 Neutral 200 is lighter
+2026-12-11, Brad Nagle. Amends D-062. Keeper approval pending.
+Neutral 200 changes from `#dadbd9` to `#e4e6e3`. It stays a step darker than neutral 100, as D-062 asks of the light pair. Every theme’s text roles still pass `tokens:check`. The roles, themes and the site’s neutral XX point at neutral 200, so they follow it; the site changes with the next release. The record of the old site palette in `tokens/seed/` keeps the old value.
+Why: the request form’s fields and hovers sit on neutral 200, and the lighter step reads as a panel without looking gray.
+Affects: `tokens/color.json`, `tokens/build/`, `_sass/gg/`, the playbook tokens page, the GG Tokens plugin and Figma variables, the site with the next release.
+
+### D-072 Street addresses shorten the street type and direction
+2026-12-11, Brad Nagle, from the request form review. Amends NAMES-006. Keeper approval pending.
+A street address writes its street type and direction short, with no periods: ‘450 N Maple St, Chicago’. The request form makes the change in the place field, and lists it with the other edits before the flyers are made.
+Why: NAMES-006 showed the short form but did not say to use it, so ‘Street’ went through as written.
+Affects: `brand/verbal/names-and-dates.md`, `request/flyer.js`, the flyer rules copy in `request-app/flyer-guide.mjs`.

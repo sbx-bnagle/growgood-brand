@@ -4,8 +4,25 @@
     {
       "name": "playbook",
       "runtimeExecutable": "bundle",
-      "runtimeArgs": ["exec", "jekyll", "serve", "--port", "4000"],
+      "runtimeArgs": [
+        "exec",
+        "jekyll",
+        "serve",
+        "--port",
+        "4000"
+      ],
       "port": 4000
+    },
+    {
+      "name": "request-app",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/request-dev.mjs",
+        "--port",
+        "4300",
+        "--stub"
+      ],
+      "port": 4300
     }
   ]
 }

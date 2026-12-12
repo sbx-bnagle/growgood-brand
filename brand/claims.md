@@ -10,7 +10,7 @@ lane: fixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: CLAIM
 depends_on: []
-decisions: [D-015]
+decisions: [D-015, D-068]
 ---
 
 # Claims
@@ -55,6 +55,7 @@ Wording is taken from the live site, with the house mechanics applied (curly apo
 | C-016 | Instagram, TikTok, Pinterest and YouTube: growgood_gardens | `_includes/footer.html` | | | |
 | C-017 | Facebook: facebook.com/profile.php?id=61582029068083 | `_includes/footer.html` | | | |
 | C-018 | Leah Fagan (role title to confirm) | `about.markdown` signature | | | |
+| C-019 | Website: growgoodgardens.com | Brad Nagle, 2026-12-11 (D-068); the domain of C-015 | | | |
 
 ## Withheld
 

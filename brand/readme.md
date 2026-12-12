@@ -46,13 +46,13 @@ Keeper for every file: Leah Fagan. Maintainer for every file: Brad Nagle.
 | `claims.md` | Every fact allowed in public | fixed | CLAIM | draft |
 | `visual/logo.md` | Wordmark use, clear space, minimum size | fixed | LOGO | draft |
 | `visual/color.md` | Palette, pairings, contrast | fixed | COLOR | planned |
-| `visual/typography.md` | Alegreya Sans, the type scale, the 4px baseline | fixed | TYPE | draft |
+| `visual/typography.md` | Alegreya Sans, the type scale, the 4px baseline (flyers: 3pt, FLY) | fixed | TYPE | draft |
 | `visual/layout.md` | Grid, spacing, breakpoints | mixed | LAYOUT | planned |
 | `visual/imagery.md` | Choosing photos and illustrations, alt text | mixed | IMG | draft |
 | `visual/spots-and-icons.md` | Animated spot illustrations, icon font | mixed | SPOT | draft |
 | `formats/web-page.md` | Page types and section order | mixed | WEB | planned |
-| `formats/flyer.md` | Letter flyer for an office printer | fixed | FLY | planned |
-| `formats/postcard.md` | Quarter-Letter card, four to a sheet | fixed | CARD | planned |
+| `formats/flyer.md` | Full and 4-up flyers, black on pastel paper | fixed | FLY | draft |
+| `formats/postcard.md` | Replaced by the 4-up flyer in `formats/flyer.md` (D-065) | fixed | CARD | deprecated |
 | `formats/social.md` | Feed, story and event cover | fixed | SOC | planned |
 | `system/components.md` | Include contracts and how to compose them | fixed | COMP | draft |
 | `system/accessibility.md` | WCAG 2.2 AA targets for every format | mixed | A11Y | draft |

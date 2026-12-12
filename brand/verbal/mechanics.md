@@ -4,13 +4,13 @@ title: Mechanics
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.3.0
-last_reviewed: 2026-11-17
+version: 0.4.0
+last_reviewed: 2026-12-11
 lane: fixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: MECH
 depends_on: [verbal.spelling]
-decisions: [D-013, D-022, D-055]
+decisions: [D-013, D-022, D-055, D-065]
 ---
 
 # Mechanics
@@ -64,6 +64,12 @@ Punctuation, case, units and spelling for everything a customer reads. Every rul
 
 **MECH-013.** No emoji.
 *Check:* `lint-copy`.
+
+**MECH-014.** An ampersand only in a title, and only where it keeps a line short: ‘Soil & compost workshop’. Never in a description, a detail or a note.
+*Check:* the flyer render report; reviewer elsewhere.
+
+**MECH-015.** No comma at the end of a line. Where a layout breaks a phrase across lines, the break does the comma’s work: ‘The Maple branch library / community room’.
+*Check:* the flyer render report; reviewer elsewhere.
 
 ## Open lane
 
