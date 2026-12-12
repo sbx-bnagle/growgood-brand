@@ -12,7 +12,6 @@
   outputs: []
 - id: flyer-quarter
   name: Quarter flyer
-  summary: Four to a Letter sheet, cut apart.
   kind: flyer
   size: 4up
   outputs: []
