@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" aria-hidden="true">
+  <!-- The site's arrow (assets/images/arrow.svg), turned to point down, in neutral 600 and 100. -->
+  <circle cx="36" cy="36" r="36" fill="#1a1a1a"/>
+  <path fill="#f0efeb" transform="rotate(90 36 36)" d="M58.3,34.6v1.5l-17.9,18.3-5.1-1.3v-1.4l12.9-13.4-32.6.4-.6-.6.4-6,33,.4-13-13.5v-1.4l5.1-1.3,17.9,18.2Z"/>
+</svg>

@@ -1,13 +1,17 @@
 // The request app’s shared rules (Phase 8, D-057), used by the request pages in the browser and by
 // the Cloudflare Pages Functions in functions/api/. Pure functions only: no DOM, no storage.
+// A flyer’s fields, limits and checks are in flyer.js (D-070).
+
+import { flyerFields, limitFor, spotByName, rankSpots, SIZES } from './flyer.js';
 
 export const STATUS = {
   drafting: 'Being drafted',
+  options: 'Options ready',
   'needs-info': 'Needs an answer',
   'brief-a-person': 'With Brad',
   review: 'Ready for review',
   approved: 'Approved',
-  failed: 'Drafting failed',
+  failed: 'Something went wrong',
 };
 
 export const LIMITS = { field: 500, longtext: 4000, notes: 2000 };
@@ -27,11 +31,14 @@ export const stalled = (r, now = Date.now()) => r.status === 'drafting' && now -
 
 // Formats whose templates hold the art placeholder can take an approved image in its place.
 // A post takes one too, set at its top (D-059).
-export const takesImage = (format) => format.image === true || (format.outputs || []).some((o) => (o.parts || []).includes('art-placeholder'));
+// A flyer takes a spot instead (FLY-008).
+export const takesImage = (format) => format.kind !== 'flyer' && (format.image === true || (format.outputs || []).some((o) => (o.parts || []).includes('art-placeholder')));
+export const isFlyer = (format) => format?.kind === 'flyer';
 
 // The fields a format asks the requester for: each request-sourced param of its parts, in order,
 // once, except those the format omits. Required when any part’s contract requires it.
 export function fieldsFor(format, contracts) {
+  if (isFlyer(format)) return flyerFields(format.size).map((f) => ({ name: f.name, type: f.multiline ? 'longtext' : 'text', placeholder: f.placeholder, required: f.required, label: f.label, rows: f.multiline || 0, limit: SIZES[format.size][f.name] }));
   const out = new Map();
   for (const output of format.outputs || []) {
     for (const id of output.parts || []) {
@@ -53,11 +60,15 @@ export function validateRequest(body, data) {
   const format = (data.formats || []).find((f) => f.id === body?.format);
   if (!format) return { ok: false, problems: ['Choose a format.'] };
   const fields = {};
+  const flyer = isFlyer(format);
+  const typed = Object.fromEntries(Object.entries(body.fields || {}).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : '']));
   for (const f of fieldsFor(format, data.contracts || {})) {
     const v = typeof body.fields?.[f.name] === 'string' ? body.fields[f.name].trim() : '';
-    if (v.length > (f.type === 'longtext' ? LIMITS.longtext : LIMITS.field)) problems.push(`${label(f.name)} is too long.`);
+    const max = flyer ? limitFor(format.size, f.name, typed) : f.type === 'longtext' ? LIMITS.longtext : LIMITS.field;
+    if (v.replace(/\n/g, ' ').length > max) problems.push(flyer ? `${f.label} is ${v.replace(/\n/g, ' ').length} characters; the most is ${max}.` : `${label(f.name)} is too long.`);
+    if (flyer && ['when', 'where'].includes(f.name) && v.split('\n').filter(Boolean).length > 3) problems.push(`${f.label} has more than three lines.`);
     if (v && f.values && !f.values.some((x) => x.value === v)) problems.push(`Choose a ${label(f.name).toLowerCase()} from the list.`);
-    if (f.required && !v) problems.push(`${label(f.name)} is needed.`);
+    if (f.required && !v) problems.push(`${f.label || label(f.name)} is needed.`);
     if (v) fields[f.name] = v;
   }
   const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
@@ -66,26 +77,38 @@ export function validateRequest(body, data) {
   const image = typeof body.image === 'string' ? body.image.trim() : '';
   if (image && (!takesImage(format) || !(data.assets || []).some((a) => a.id === image))) problems.push('Choose an image from the approved list.');
   if (format.ladder === 'brief' && !notes) problems.push('Describe the page you need.');
+  // A flyer’s spot: one from the spots table that the rules allow for this event (FLY-008).
+  const spot = typeof body.spot === 'string' ? body.spot.trim() : '';
+  if (flyer) {
+    const allowed = [...rankSpots(fields).suggested, ...rankSpots(fields).more].map((x) => x.name);
+    if (!spot) problems.push('Choose a spot.');
+    else if (!spotByName(spot) || !allowed.includes(spot)) problems.push('Choose a spot from the list.');
+  }
   // Review gate G1: the requester confirms the brief as it was read back (CLAIM-002).
   if (body.confirmed !== true) problems.push('Confirm the brief before sending it.');
-  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes, ...(image ? { image } : {}) } };
+  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot } : {}) } };
 }
 
 const LABELS = { name: 'Event name', what: 'What it is', when: 'When', where: 'Where', cost: 'Cost', link: 'Button label', href: 'Link', title: 'Title', category: 'Category', points: 'What it says', links: 'Links' };
 export const label = (name) => LABELS[name] || name.charAt(0).toUpperCase() + name.slice(1);
+const FLYER_LABELS = Object.fromEntries(flyerFields('full').map((f) => [f.name, f.label]));
+const labelIn = (request, name) => (request.kind === 'flyer' ? FLYER_LABELS[name] || label(name) : label(name));
 
 // The brief as the requester confirms it and the drafter reads it. `assets` adds the image’s alt
 // text, so the reader knows what it shows.
 export function briefText(request, assets = []) {
   const lines = [`Format: ${request.formatName}`];
-  for (const [k, v] of Object.entries(request.fields || {})) lines.push(`${label(k)}: ${v}`);
+  for (const [k, v] of Object.entries(request.fields || {})) lines.push(`${labelIn(request, k)}: ${String(v).replace(/\n/g, ' / ')}`);
+  // An image by what it shows, never by its register number.
   if (request.image) {
     const a = assets.find((x) => x.id === request.image);
-    lines.push(`Image: ${request.image}${a ? `, ${a.alt}` : ''}`);
+    lines.push(`Image: ${a ? a.alt : 'chosen from the library'}`);
   } else if (request.image === '') lines.push('Image: none');
+  if (request.kind === 'flyer') lines.push(`Spot: ${spotByName(request.spot)?.label || 'none'}`);
   if (request.notes) lines.push(`Notes: ${request.notes}`);
   for (const r of request.replies || []) {
     if (r.question) lines.push(`Drafter asked: ${r.question}`, `Requester answered: ${r.note}`);
+    else if (r.from === 'direction') lines.push(`Direction for new options: ${r.note}`);
     else lines.push(`${r.from === 'reviewer' ? 'Reviewer' : 'Requester'} added: ${r.note}`);
   }
   return lines.join('\n');

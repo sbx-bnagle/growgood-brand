@@ -72,15 +72,29 @@ ${params}
 ${examples}
 `));
 }
-writeFileSync('playbook/components/index.md', page({ title: 'Components' }, `
-# Components
-
+const redirect = (title, to) => `---\ntitle: ${JSON.stringify(title)}\nlayout: null\n---\n<!doctype html>\n<!-- ${HEADER} -->\n<html lang="en">\n<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} · Grow Good brand playbook</title>
+  <meta http-equiv="refresh" content="0; url={{ '${to}' | relative_url }}">
+  <link rel="canonical" href="{{ '${to}' | relative_url }}">
+</head>
+<body>
+  <main><h1>${title}</h1><p>${title} moved to <a href="{{ '${to}' | relative_url }}">its new page</a>.</p></main>
+  <script>location.replace({{ '${to}' | relative_url | jsonify }} + location.hash);</script>
+</body>
+</html>
+`;
+// Components and formats share the Materials page; tokens and themes the Brand page (D-073).
+// Their old addresses forward to the new pages.
+writeFileSync('playbook/components/index.html', redirect('Components', '/playbook/materials.html#components'));
+const componentsBody = `
 Every include in the theme, rendered from its contract (D-042). Build pages, flyers, postcards and social posts from these (COMP-001).
 
 <ul class="pb-cards">
-${contracts.map((c) => `  <li><a href="${c.slug}.html"><strong>${c.name}</strong></a><br><span class="gg-type-small">${c.summary}</span></li>`).join('\n')}
+${contracts.map((c) => `  <li><a href="components/${c.slug}.html"><strong>${c.name}</strong></a><br><span class="gg-type-small">${c.summary}</span></li>`).join('\n')}
 </ul>
-`));
+`;
 
 // ---- tokens ----------------------------------------------------------------------------------
 const tokens = JSON.parse(readFileSync('tokens/build/tokens.json', 'utf8')).tokens;
@@ -98,9 +112,7 @@ const type = ['| Role | Narrow, under 768px | Wide, 768px and up | Weight | Clas
 const space = ['| Step | Value | Custom property |', '|---|---|---|',
   ...Object.keys(tokens).filter((p) => p.startsWith('space.')).map((p) => `| ${p.slice(6)} | ${at(p)} | \`--gg-${p.replace(/\./g, '-')}\` |`)].join('\n');
 mkdirSync('playbook', { recursive: true });
-writeFileSync('playbook/tokens.md', page({ title: 'Tokens' }, `
-# Tokens
-
+const tokensBody = `
 The values in \`tokens/*.json\`, as the theme uses them. Values are changed in Figma and sent back by pull request (D-029). Every color is a custom property, \`--gg-color-…\` and \`--gg-role-…\`.
 
 ## Color
@@ -122,7 +134,7 @@ ${type}
 ## Space
 
 ${space}
-`));
+`;
 
 // ---- themes ----------------------------------------------------------------------------------
 // The draft color themes (D-062), drawn like Brad's mockups with the theme's own gg-theme-* classes,
@@ -155,15 +167,13 @@ const themeCard = (n) => {
 };
 const FAMILY_ORDER = ['neutral', 'green', 'red', 'gold', 'purple'];
 const themeFamilies = [...new Set(themeNames.map((n) => n.split('-')[0]))].sort((a, b) => FAMILY_ORDER.indexOf(a) - FAMILY_ORDER.indexOf(b));
-const themeSections = themeFamilies.map((f) => `## ${f.replace(/^./, (c) => c.toUpperCase())}\n\n<div class="pb-themes">\n${themeNames.filter((n) => n.startsWith(`${f}-`)).map(themeCard).join('\n')}\n</div>`).join('\n\n');
+const themeSections = themeFamilies.map((f) => `### ${f.replace(/^./, (c) => c.toUpperCase())}\n\n<div class="pb-themes">\n${themeNames.filter((n) => n.startsWith(`${f}-`)).map(themeCard).join('\n')}\n</div>`).join('\n\n');
 const themeRoleTable = ['| Theme | ' + THEME_ROLES.join(' | ') + ' |', '|---|' + THEME_ROLES.map(() => '---').join('|') + '|',
   ...themeFamilies.flatMap((f) => themeNames.filter((n) => n.startsWith(`${f}-`))).map((n) => `| ${titleOf(n)} | ${THEME_ROLES.map((r) => labelOf(refOf(n, r))).join(' | ')} |`)].join('\n');
-writeFileSync('playbook/themes.md', page({ title: 'Themes' }, `
-# Themes
+const themesBody = `
+Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](#color), and \`tokens:check\` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in \`tokens/themes.json\`. The theme’s styles carry each as a class, and these cards are drawn with them; Figma doesn’t have them yet.
 
-Draft (D-062). Fifteen color themes, three per family: dark, middle and light. The neutral themes are the main ones; the others are for highlights and event graphics. Every role points at a color in the [ramp](tokens.html), and \`tokens:check\` holds every text role at 4.5:1 on the surface it sits on. The green highlight is for actions only. The values live in \`tokens/themes.json\`. The theme’s styles carry each as a class, and these cards are drawn with them; Figma doesn’t have them yet.
-
-## Using a theme
+### Using a theme
 
 Put the theme’s class on a block. Inside it, three classes make panels and three color text, lines and the logo. The theme’s components inside the block follow it, because the class points the color roles at the theme.
 
@@ -183,9 +193,22 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
 
 ${themeSections}
 
-## Every role
+### Every role
 
 ${themeRoleTable}
+`;
+writeFileSync('playbook/tokens.html', redirect('Tokens', '/playbook/brand.html'));
+writeFileSync('playbook/themes.html', redirect('Themes', '/playbook/brand.html#themes'));
+writeFileSync('playbook/brand.md', page({ title: 'Brand' }, `
+# Brand
+
+The tokens, as the theme uses them, and the color themes built from them.
+
+${tokensBody.trim()}
+
+## Themes
+
+${themesBody.trim()}
 `));
 
 // ---- assets ----------------------------------------------------------------------------------
@@ -228,14 +251,23 @@ mkdirSync('playbook/formats', { recursive: true });
 for (const f of FORMATS) {
   writeFileSync(`playbook/formats/${f.slug}.html`, page({ title: f.title, layout: f.layout, ...(f.extra || {}) }, f.body.join('\n')));
 }
-writeFileSync('playbook/formats/index.md', page({ title: 'Formats' }, `
-# Formats
+writeFileSync('playbook/formats/index.html', redirect('Formats', '/playbook/materials.html#formats'));
+writeFileSync('playbook/materials.md', page({ title: 'Materials' }, `
+# Materials
+
+The components every page is built from, and the print and social formats they fill.
+
+## Components
+
+${componentsBody.trim()}
+
+## Formats
 
 Print and social formats are pages at a fixed size, captured to PDF or PNG (D-005, D-043). They mirror the Figma templates; the art is a placeholder until the art direction is in (D-035). Content here is placeholder text (COMP-004).
 
 | Format | Size | Layout |
 |---|---|---|
-${FORMATS.map((f) => `| [${f.title}](${f.slug}.html) | ${f.size} | \`${f.layout}\`${f.extra ? `, size: ${f.extra.size}` : ''} |`).join('\n')}
+${FORMATS.map((f) => `| [${f.title}](formats/${f.slug}.html) | ${f.size} | \`${f.layout}\`${f.extra ? `, size: ${f.extra.size}` : ''} |`).join('\n')}
 
 Print pages show 1px as 1pt (D-034): print them at 100% on Letter paper with no margins.
 `));

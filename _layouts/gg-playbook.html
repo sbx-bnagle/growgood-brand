@@ -5,24 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
   {% include gg/head.html css="none" %}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="{{ '/playbook/playbook.css' | relative_url }}">
+  {%- comment -%} Smooth scroll, the site's version and settings (D-073). Off for anyone who asks for reduced motion (A11Y-009). {%- endcomment %}
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.21/dist/lenis.css">
+  <script src="https://unpkg.com/lenis@1.3.21/dist/lenis.min.js"></script>
+  <script>if (window.Lenis && !matchMedia('(prefers-reduced-motion: reduce)').matches) window.pbLenis = new Lenis({ autoRaf: true, autoToggle: true, anchors: true, allowNestedScroll: true, naiveDimensions: false, stopInertiaOnNavigate: true, lerp: 0.3 });</script>
 </head>
 <body class="gg-root pb">
   <a class="pb-skip" href="#main">Skip to content</a>
-  <header class="pb-header">
-    <a class="pb-header__title" href="{{ '/' | relative_url }}">Grow Good brand playbook</a>
-    <nav class="pb-nav" aria-label="Playbook">
-      <a href="{{ '/brand/readme.html' | relative_url }}"{% if page.url contains '/brand/' %} aria-current="page"{% endif %}>Brand</a>
-      <a href="{{ '/playbook/components/' | relative_url }}"{% if page.url contains '/components/' %} aria-current="page"{% endif %}>Components</a>
-      <a href="{{ '/playbook/tokens.html' | relative_url }}"{% if page.url contains '/playbook/tokens' %} aria-current="page"{% endif %}>Tokens</a>
-      <a href="{{ '/playbook/themes.html' | relative_url }}"{% if page.url contains '/playbook/themes' %} aria-current="page"{% endif %}>Themes</a>
-      <a href="{{ '/playbook/assets.html' | relative_url }}"{% if page.url contains '/playbook/assets' %} aria-current="page"{% endif %}>Assets</a>
-      <a href="{{ '/playbook/formats/' | relative_url }}"{% if page.url contains '/formats/' %} aria-current="page"{% endif %}>Formats</a>
-      <a href="{{ '/checks/readme.html' | relative_url }}"{% if page.url contains '/checks/' %} aria-current="page"{% endif %}>Checks</a>
-      <a href="{{ '/request/' | relative_url }}"{% if page.url contains '/request/' %} aria-current="page"{% endif %}>Request</a>
-    </nav>
+  {%- assign pb_section = nil -%}{%- assign pb_best = 0 -%}
+  {%- for sec in site.data.playbook_nav -%}
+    {%- for p in sec.paths -%}
+      {%- assign pb_pre = page.url | slice: 0, p.size -%}
+      {%- if pb_pre == p and p.size > pb_best %}{% assign pb_best = p.size %}{% assign pb_section = sec %}{% endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- assign pb_item = nil -%}{%- assign pb_best = 0 -%}
+  {%- for it in pb_section.pages -%}
+    {%- assign pb_paths = it.paths | default: it.url -%}
+    {%- for p in pb_paths -%}
+      {%- assign pb_pre = page.url | slice: 0, p.size -%}
+      {%- if pb_pre == p and p.size > pb_best %}{% assign pb_best = p.size %}{% assign pb_item = it %}{% endif -%}
+    {%- endfor -%}
+  {%- endfor %}
+  <header class="pb-header gg-theme-green-dark">
+    <div class="pb-header__inner">
+      <a class="pb-header__title" href="{{ '/' | relative_url }}"><span class="pb-header__mark pb-header__mark--wide">{% include gg/wordmark.html variant="hor-1" tint=true %}</span><span class="pb-header__mark pb-header__mark--narrow">{% include gg/wordmark.html variant="tri" tint=true %}</span><span class="pb-header__rule" aria-hidden="true">|</span> playbook</a>
+      <nav class="pb-nav" aria-label="Playbook">
+        {%- for sec in site.data.playbook_nav %}
+        <a href="{{ sec.url | relative_url }}"{% if pb_section.title == sec.title %} aria-current="{% if page.url == sec.url %}page{% else %}true{% endif %}"{% endif %}>{{ sec.title }}</a>
+        {%- endfor %}
+      </nav>
+    </div>
   </header>
   <main id="main" class="pb-main">
+    {%- if pb_section.pages.size > 0 %}
+    <nav class="pb-subnav" aria-label="{{ pb_section.title }}">
+      {%- for p in pb_section.pages %}
+      <a href="{{ p.url | relative_url }}"{% if page.url == p.url %} aria-current="page"{% elsif pb_item.url == p.url %} aria-current="true"{% endif %}>{{ p.title }}</a>
+      {%- endfor %}
+    </nav>
+    {%- endif %}
     {{ content }}
   </main>
 <script>

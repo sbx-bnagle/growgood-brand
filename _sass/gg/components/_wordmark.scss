@@ -1,3 +1,7 @@
 .gg-wordmark { display: inline-block; color: inherit; text-decoration: none; }
 .gg-wordmark img { display: block; height: var(--gg-wordmark-height, 80px); width: auto; }
+// The tinted mark: the logo file as a mask over the current text color, which a theme's
+// gg-theme-logo class sets (LOGO-003). In forced colors it takes the system text color.
+.gg-wordmark__mark { display: block; height: var(--gg-wordmark-height, 80px); width: auto; background-color: currentColor; -webkit-mask: var(--gg-wordmark-src) center / contain no-repeat; mask: var(--gg-wordmark-src) center / contain no-repeat; }
+@media (forced-colors: active) { .gg-wordmark__mark { forced-color-adjust: none; background-color: CanvasText; } }
 .gg-wordmark__text { font-weight: var(--gg-font-weight-extrabold); }

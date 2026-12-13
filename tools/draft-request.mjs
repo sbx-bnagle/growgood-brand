@@ -24,6 +24,8 @@ import { renderFormat, LAYOUTS } from '../mcp/render.mjs';
 import { lintSource } from './lint-copy.mjs';
 import { judge } from './brand-judge.mjs';
 import { structured } from './lib/claude.mjs';
+import { draftFlyerOptions } from './flyer/draft.mjs';
+import { renderSpecs } from './flyer/render.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_REPO = process.env.SITE_REPO || 'sbx-bnagle/growgood';
@@ -207,7 +209,7 @@ export function partsFor(output, fields, contracts, image = '') {
   });
 }
 
-export async function draftRequest(id, { mode = 'draft', api = process.env.REQUEST_API, secret = process.env.REQUEST_DRAFTER_SECRET, token = process.env.SITE_PR_TOKEN, fetchImpl = fetch, client = null, render = renderFormat, judgeFn = judge, repo = REPO } = {}) {
+export async function draftRequest(id, { mode = 'draft', api = process.env.REQUEST_API, secret = process.env.REQUEST_DRAFTER_SECRET, token = process.env.SITE_PR_TOKEN, fetchImpl = fetch, client = null, render = renderFormat, flyerRender = renderSpecs, judgeFn = judge, repo = REPO } = {}) {
   const call = async (method, body) => {
     const res = await fetchImpl(`${api}/api/drafter/${id}`, { method, headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (!res.ok) throw new Error(`the request app answered ${res.status}`);
@@ -226,6 +228,13 @@ export async function draftRequest(id, { mode = 'draft', api = process.env.REQUE
   const format = data.formats.find((f) => f.id === brief.format);
   if (!format) return call('POST', { status: 'failed', message: `unknown format ${brief.format}` });
   if (format.kind === 'post') return draftPostRequest({ brief, format, data, repo, client, judgeFn, call, stage });
+  // A flyer: three options from the flyer rules, for the requester to choose from (D-070).
+  if (format.kind === 'flyer') {
+    const r = await draftFlyerOptions({ brief: { ...brief, size: brief.size || format.size }, repo, client, render: flyerRender, stage });
+    if (r.status === 'review') return call('POST', { status: 'review', message: `${r.draft.options.length} options`, draft: r.draft });
+    if (r.status === 'needs-info') return call('POST', { status: 'needs-info', question: r.question, asks: r.asks || [] });
+    return call('POST', { status: 'failed', message: r.message });
+  }
   if (format.ladder === 'brief') return call('POST', { status: 'brief-a-person', message: 'a web page is briefed to Brad (LADDER-003)', draft: { ladder: 'brief', note: briefText(brief), files: [] } });
   await stage('writing');
   const d = await draftFields({ brief, format, data, repo, client });

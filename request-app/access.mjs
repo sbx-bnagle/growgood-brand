@@ -41,6 +41,10 @@ export async function signedInEmail(request, env, { fetchImpl = fetch, now = Dat
 // Approvers are listed in the APPROVERS setting, comma-separated (D-047: Leah approves).
 export const isApprover = (email, env) => (env.APPROVERS || '').toLowerCase().split(/[,\s]+/).filter(Boolean).includes(email);
 
+// Admins read the direction log and ask for rule refinements from it (D-070): the ADMINS
+// setting, comma-separated, and every approver.
+export const isAdmin = (email, env) => isApprover(email, env) || (env.ADMINS || '').toLowerCase().split(/[,\s]+/).filter(Boolean).includes(email);
+
 // The drafter (the GitHub workflow) signs its calls with a shared secret, compared in constant time.
 export function checkDrafter(request, env) {
   const want = env.DRAFTER_SECRET || '';
