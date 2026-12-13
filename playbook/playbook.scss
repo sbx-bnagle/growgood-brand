@@ -9,7 +9,7 @@
 // The eight-column grid (D-073). The header and the main column share its width and gutters.
 // Text takes columns 2 to 5; tables, examples and grids of swatches take all eight. Under
 // the large breakpoint everything takes the full width.
-.pb { --pb-max: 1240px; --pb-gutter: var(--gg-space-md); --pb-edge: var(--gg-space-sm); }
+.pb { --pb-max: 1240px; --pb-gutter: var(--gg-space-md); --pb-edge: var(--gg-space-md); } // side margins match the gap between nav items (D-073)
 .pb-header { background: var(--gg-theme-surface); color: var(--gg-theme-ink); }
 .pb-header__inner {
   max-width: var(--pb-max); margin: 0 auto; padding: var(--gg-space-sm) var(--pb-edge);
