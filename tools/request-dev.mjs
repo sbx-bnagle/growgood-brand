@@ -94,6 +94,22 @@ function stubClient() {
       const options = size === '4up'
         ? [opt('Spot on the right of every card', { spot: { name: spot, place: 'right' } }), opt('Spot on the left of every card', { spot: { name: spot, place: 'left' } }), opt('Cards alternate the spot’s side', { spot: { name: spot, place: 'left' }, cards: [{ spot: { name: spot, place: 'left' } }, { spot: { name: spot, place: 'right' } }] })]
         : [opt('Spot on the right', { spot: { name: spot, place: 'right' } }), opt('Spot on the left', { spot: { name: spot, place: 'left' } }), opt('Spot on the right; title broken later', { spot: { name: spot, place: 'right' }, title: alt })];
+      // The latest free-text direction. Claude reads any note; the stand-in reads only a
+      // title line break (‘break the title after Neighborhood’) and says so for anything else.
+      const latest = (block.match(/^Direction \d+ \(latest\): (.*)$/m) || [])[1] || '';
+      if (latest && /break|two lines|2 lines|new line|split/i.test(latest) && words.length > 1) {
+        const clean = (w) => w.toLowerCase().replace(/[^a-z0-9’'-]/g, '');
+        const pos = (re, off) => { const m = latest.match(re); const i = m ? words.findIndex((w) => clean(w) === clean(m[1])) : -1; return i < 0 ? -1 : i + off; };
+        let at = pos(/after\s+(?:the\s+word\s+)?[‘'"“]?([^\s’'"”,.]+)/i, 1);
+        if (at < 1 || at >= words.length) at = pos(/before\s+(?:the\s+word\s+)?[‘'"“]?([^\s’'"”,.]+)/i, 0);
+        const two = (i) => [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+        const asked = at > 0 && at < words.length;
+        const breaks = asked ? [[two(at), `broken after ‘${words[at - 1]}’`]]
+          : [...new Map([[split(title, 0), 'broken at the middle'], [two(1), 'broken after the first word'], [two(words.length - 1), 'broken before the last word']].map((b) => [b[0].join('|'), b])).values()];
+        options.forEach((o, i) => { const [t, how] = breaks[i % breaks.length]; o.spec.title = t; o.label = `${o.label.replace(/; title broken later$/, '')}; title ${how}`; });
+      } else if (latest && !/^\s*[A-Za-z -]+:\s/.test(latest)) {
+        options[0].label += ' (the local stand-in can’t read your note; Claude can)';
+      }
       return { ask: '', options };
     }
     if (schema.properties.fields && /^Fields so far:/m.test(user)) {
