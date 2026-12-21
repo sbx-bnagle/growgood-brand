@@ -6,7 +6,7 @@
 {%- assign si_details = include.details | append: "" | strip -%}
 {%- assign si_photo = site.data.assets.items | where: "id", include.image | first -%}
 {%- assign si_spot = site.data.assets.items | where: "id", include.spot | first -%}
-{%- if include.mask and include.mask != "" -%}{%- capture si_mask -%}/assets/masks/{{ include.mask }}.png{%- endcapture -%}{%- else -%}{%- assign si_mask = "" -%}{%- endif -%}
+{%- assign si_mask = site.data.assets.items | where: "id", include.mask | first -%}
 <div class="gg-social-image{% if si_title.size > 32 %} gg-social-image--long-title{% endif %}{% if si_details.size > 90 %} gg-social-image--long-details{% endif %}">
   <div class="gg-social-image__words">
     {%- if include.logo and si_photo or include.logo and si_spot %}
@@ -18,8 +18,11 @@
     {%- endif %}
   </div>
   <div class="gg-social-image__picture">
-    {%- if si_photo %}
-    <img class="gg-social-image__photo{% if si_mask != "" %} gg-social-image__photo--cut{% endif %}" src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}"{% if si_mask != "" %} style="--gg-mask: url('{{ si_mask | relative_url }}')"{% endif %}>
+    {%- if si_photo and si_mask %}
+    {%- assign si_crop = include.crop | default: "0.5 0.5 1" | split: " " %}
+    <div class="gg-social-image__cut" style="--gg-mask: url('{{ si_mask.url | relative_url }}'); --gg-shape: {{ si_mask.width | times: 1.0 | divided_by: si_mask.height }}; --gg-photo: {{ si_photo.width | times: 1.0 | divided_by: si_photo.height }}; --gg-x: {{ si_crop[0] | times: 1.0 }}; --gg-y: {{ si_crop[1] | times: 1.0 }}; --gg-zoom: {{ si_crop[2] | times: 1.0 }}"><img src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}"></div>
+    {%- elsif si_photo %}
+    <img class="gg-social-image__photo" src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}">
     {%- elsif si_spot %}
     <img class="gg-social-image__spot" src="{{ si_spot.url | relative_url }}" alt="{{ si_spot.alt | escape }}">
     {%- else %}

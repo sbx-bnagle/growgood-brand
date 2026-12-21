@@ -207,7 +207,7 @@ export async function drafterRead({ request, env, params }) {
   checkDrafter(request, env);
   const r = await getRecord(env, params.id);
   const draft = r.draft ? { ...r.draft, files: undefined } : null;
-  return json({ id: r.id, format: r.format, formatName: r.formatName, kind: r.kind || '', size: r.size || '', spot: r.spot || '', ...(r.spots ? { spots: r.spots } : {}), fields: r.fields, image: r.image || '', mask: r.mask || '', post: r.post, story: r.story, banner: r.banner === true, notes: r.notes, replies: r.replies, status: r.status, draft });
+  return json({ id: r.id, format: r.format, formatName: r.formatName, kind: r.kind || '', size: r.size || '', spot: r.spot || '', ...(r.spots ? { spots: r.spots } : {}), fields: r.fields, image: r.image || '', mask: r.mask || '', crop: r.crop, post: r.post, story: r.story, banner: r.banner === true, notes: r.notes, replies: r.replies, status: r.status, draft });
 }
 
 const DRAFT_STATUSES = new Set(['review', 'needs-info', 'brief-a-person', 'failed']);

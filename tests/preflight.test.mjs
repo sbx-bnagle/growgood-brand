@@ -23,6 +23,15 @@ const site = () => {
   return root;
 };
 
+test('an image cut to a shape is checked where it shows, and for its full size (D-080)', { timeout: 120000 }, async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'preflight-cut-'));
+  writeFileSync(join(root, 'dot.png'), PNG);
+  writeFileSync(join(root, 'cut.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><style>*{box-sizing:border-box;margin:0}</style></head><body><div class="gg-format gg-format--social"><div class="gg-social gg-social--feed" style="width:1080px;height:1350px;padding:80px"><div style="position:relative;overflow:hidden;width:900px;height:900px"><img src="/dot.png" alt="" style="position:absolute;left:-600px;top:-600px;width:2000px;height:2000px"></div></div></div></body></html>');
+  const r = await checkFormats(root);
+  if (r.skipped) { t.skip(r.skipped); return; }
+  assert.deepEqual(r.findings.map((f) => f.check), ['images'], 'no margin finding for the part the shape hides');
+});
+
 test('formatPagesIn finds pages with a format frame', () => {
   assert.deepEqual(formatPagesIn(site()).sort(), ['/feed.html', '/flyer.html', '/short-feed.html', '/story.html']);
 });

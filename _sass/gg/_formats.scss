@@ -89,6 +89,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  container-type: size;
   height: 360px; // on the component’s own page; in a frame it takes the room left
   min-width: 0;
   min-height: 0;
@@ -98,7 +99,27 @@
 .gg-social .gg-social-image__picture { flex: 1 1 0; height: auto; .gg-wordmark { width: 60%; } }
 .gg-social-image__photo, .gg-social-image__spot { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .gg-social-image__spot { object-fit: contain; }
-.gg-social-image__photo--cut { mask: var(--gg-mask) center / contain no-repeat; }
+// An image cut to a spot (D-080): a box of the spot’s proportions, as large as the room allows, with
+// the spot’s ink as its mask. --gg-x and --gg-y are the point of the image at the box’s middle, and
+// --gg-zoom its size, where 1 just fills the box. The request form’s placing tool uses this too.
+.gg-social-image__cut {
+  --cut-w: calc(var(--gg-zoom) * max(1, var(--gg-photo) / var(--gg-shape)) * 100%);
+  --cut-h: calc(var(--gg-zoom) * max(1, var(--gg-shape) / var(--gg-photo)) * 100%);
+  position: relative;
+  flex: none;
+  width: min(100cqw, 100cqh * var(--gg-shape));
+  aspect-ratio: var(--gg-shape);
+  overflow: hidden;
+  mask: var(--gg-mask) center / 100% 100% no-repeat;
+  img {
+    position: absolute;
+    left: calc(50% - var(--gg-x) * var(--cut-w));
+    top: calc(50% - var(--gg-y) * var(--cut-h));
+    width: var(--cut-w);
+    max-width: none;
+    height: var(--cut-h);
+  }
+}
 // In a story the logo stays above what the app draws over the bottom 35% (D-076).
 .gg-social--story .gg-social-image__picture:has(.gg-wordmark) { align-items: flex-start; .gg-wordmark { width: 40%; } }
 .gg-social--cover .gg-social-image { flex-direction: row-reverse; align-items: stretch; }

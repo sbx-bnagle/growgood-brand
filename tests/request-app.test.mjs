@@ -3,11 +3,12 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fieldsFor, outputsFor, picturesFor, validateRequest, briefText, newId, takesImage, stalled, readable } from '../request/lib.js';
+import { clampCrop, resolution } from '../request/crop.js';
 import { signedInEmail, HttpError } from '../request-app/access.mjs';
 import * as app from '../request-app/app.mjs';
 import { loadData, draftRequest, draftSchema, partsFor, templateText } from '../tools/draft-request.mjs';
@@ -64,9 +65,9 @@ test('social media images: a title, optional details, one picture, and a banner 
 
   const cut = validateRequest({ ...base, fields: { title: 'Seed swap', details: 'Saturday, March 6\nThe library' }, image: 'A-0021', mask: 'rabbit', spot: 'oak', banner: true }, DATA).request;
   assert.deepEqual([cut.mask, cut.spot], ['rabbit', ''], 'an image leaves no room for a spot');
-  assert.match(briefText(cut, DATA.assets), /\nPicture: Leah Fagan.*\nCut to the shape of: Rabbit\nImages: post, story, Facebook event banner$/);
+  assert.match(briefText(cut, DATA.assets), /\nPicture: Leah Fagan.*\nCut to the shape of: Rabbit, image at 100%\nImages: post, story, Facebook event banner$/);
   const [post, story, banner] = outputsFor(f, cut);
-  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', image: 'A-0021', mask: 'rabbit', logo: true });
+  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', image: 'A-0021', mask: 'A-0029', crop: '0.5 0.5 1', logo: true });
   assert.equal(partsFor(story, cut.fields, DATA.contracts, cut.image, cut)[0].params.logo, true);
   assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.logo, undefined, 'no logo on an event banner (D-078)');
   assert.equal(partsFor(post, { title: 'A' }, DATA.contracts, '', {})[0].params.logo, undefined, 'the logo is not repeated');
@@ -89,7 +90,32 @@ test('social media images: a title, optional details, one picture, and a banner 
   assert.deepEqual(validateRequest({ ...base, image: 'A-0023' }, DATA).problems, ['Choose an image from the approved list.'], 'a spot is not a photo');
   assert.deepEqual(validateRequest({ ...base, image: 'A-0021', mask: 'x' }, DATA).problems, ['Choose a shape from the list.']);
   assert.deepEqual(validateRequest({ ...base, fields: { title: 'x'.repeat(61) } }, DATA).problems, ['Title is 61 characters; the most is 60.']);
-  for (const s of parseYaml(readFileSync('_data/components/social-image.yml', 'utf8')).params.find((p) => p.name === 'mask').values) assert.ok(existsSync(`assets/masks/${s}.png`), `${s} has a shape`);
+});
+
+test('an image is placed inside its shape, never leaves a gap, and says when it is too small (D-080)', () => {
+  const square = { width: 1600, height: 1600 };
+  const wide = { width: 840, height: 560 };
+  const shape = { width: 600, height: 600 };
+  assert.deepEqual(clampCrop(undefined, square, shape), { x: 0.5, y: 0.5, zoom: 1 });
+  assert.deepEqual(clampCrop({ x: 0, y: 1, zoom: 0.2 }, square, shape), { x: 0.5, y: 0.5, zoom: 1 }, 'at size 1 a square has no room to move');
+  assert.deepEqual(clampCrop({ x: 0, y: 1, zoom: 2 }, square, shape), { x: 0.25, y: 0.75, zoom: 2 });
+  assert.deepEqual(clampCrop({ x: 0, y: 0, zoom: 1 }, wide, shape), { x: 0.333, y: 0.5, zoom: 1 }, 'a wide image slides across');
+  assert.equal(clampCrop({ x: 'x', y: null, zoom: 99 }, square, shape).zoom, 4);
+
+  const outputs = fmt('social').outputs;
+  assert.ok(outputs.every((o) => o.room), 'every image says how much room its picture has');
+  assert.equal(resolution(square, shape, 1, outputs).low, false);
+  const r = resolution(square, shape, 2, outputs);
+  assert.deepEqual([r.low, r.label, Number(r.times.toFixed(2)), Number(r.sharpTo.toFixed(2))], [true, 'Story', 1.15, 1.74]);
+  assert.ok(resolution(wide, shape, 1, outputs).sharpTo < 1, 'too small at any size');
+  assert.equal(resolution(square, shape, 1.8, outputs.filter((o) => o.name === 'event-banner')).low, false, 'only the images asked for count');
+
+  const sent = validateRequest({ format: 'social', confirmed: true, fields: { title: 'A' }, image: 'A-0020', mask: 'bird', crop: { x: 0.1, y: 0.4, zoom: 1.5 } }, DATA).request;
+  assert.equal(sent.crop.zoom, 1.5);
+  assert.ok(sent.crop.x > 0.1, 'held inside the shape');
+  const params = partsFor(outputsFor(fmt('social'), sent)[0], sent.fields, DATA.contracts, sent.image, sent)[0].params;
+  assert.deepEqual([params.mask, params.crop], ['A-0024', `${sent.crop.x} ${sent.crop.y} 1.5`]);
+  assert.equal(validateRequest({ format: 'social', confirmed: true, fields: { title: 'A' }, image: 'A-0020', crop: { x: 0, y: 0, zoom: 2 } }, DATA).request.crop, undefined, 'no shape, no place');
 });
 
 test('a draft stalls after 25 minutes', () => {

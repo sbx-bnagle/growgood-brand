@@ -69,6 +69,16 @@ const MEASURE = () => {
     const bg = cs.backgroundColor;
     return ['IMG', 'svg', 'CANVAS', 'VIDEO'].includes(el.tagName) || (bg && !/rgba\(.*, 0\)$|transparent/.test(bg)) || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0;
   };
+  // The part of an element that shows: one cut to a shape runs past it, out of sight (D-080).
+  const visible = (el, box) => {
+    let { left, top, right, bottom } = el.getBoundingClientRect();
+    for (let e = el.parentElement; e && e !== box; e = e.parentElement) {
+      if (getComputedStyle(e).overflow !== 'hidden') continue;
+      const c = e.getBoundingClientRect();
+      left = Math.max(left, c.left); top = Math.max(top, c.top); right = Math.min(right, c.right); bottom = Math.min(bottom, c.bottom);
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  };
   const outside = [];
   for (const box of boxes) {
     const r = box.getBoundingClientRect();
@@ -93,7 +103,7 @@ const MEASURE = () => {
         range.selectNodeContents(n);
         for (const rect of range.getClientRects()) note(n.parentElement, rect, 'text');
       } else if (n !== box && shown(n) && painted(n)) {
-        note(n, n.getBoundingClientRect(), n.tagName === 'IMG' || n.tagName === 'svg' ? 'image' : 'box');
+        note(n, visible(n, box), n.tagName === 'IMG' || n.tagName === 'svg' ? 'image' : 'box');
       }
     }
   }

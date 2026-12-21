@@ -3,6 +3,7 @@
 // A flyer’s fields, limits and checks are in flyer.js (D-070).
 
 import { flyerFields, limitFor, spotByName, spotsOf, maxSpots, rankSpots, SIZES } from './flyer.js';
+import { clampCrop } from './crop.js';
 
 export const STATUS = {
   drafting: 'Being drafted',
@@ -107,9 +108,12 @@ export function validateRequest(body, data) {
   if (social && !options.story) delete fields.details;
   if (mask && !spotByName(mask)) problems.push('Choose a shape from the list.');
   if (spot && !spotByName(spot)) problems.push('Choose a spot from the list.');
+  // Where the image sits in the shape (D-080), held to places that leave no part of it empty.
+  const register = (id) => (data.assets || []).find((a) => a.id === id);
+  const crop = mask && register(image) && spotByName(mask) && register(spotByName(mask).asset) ? clampCrop(body.crop, register(image), register(spotByName(mask).asset)) : null;
   // Review gate G1: the requester confirms the brief as it was read back (CLAIM-002).
   if (body.confirmed !== true) problems.push('Confirm the brief before sending it.');
-  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, mask, spot, ...options } : {}) } };
+  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, mask, ...(crop ? { crop } : {}), spot, ...options } : {}) } };
 }
 
 const LABELS = { name: 'Event name', what: 'What it is', when: 'When', where: 'Where', cost: 'Cost', link: 'Button label', href: 'Link', title: 'Title', category: 'Category', points: 'What it says', links: 'Links' };
@@ -126,7 +130,7 @@ export function briefText(request, assets = []) {
   if (request.kind === 'social') {
     const a = assets.find((x) => x.id === request.image);
     lines.push(`Picture: ${request.image ? a?.alt || 'chosen from the library' : request.spot ? `${spotByName(request.spot)?.label || request.spot} spot` : 'the logo'}`);
-    if (request.mask) lines.push(`Cut to the shape of: ${spotByName(request.mask)?.label || request.mask}`);
+    if (request.mask) lines.push(`Cut to the shape of: ${spotByName(request.mask)?.label || request.mask}${request.crop ? `, image at ${Math.round(request.crop.zoom * 100)}%` : ''}`);
     lines.push(`Images: ${[request.post !== false && 'post', request.story !== false && 'story', request.banner && 'Facebook event banner'].filter(Boolean).join(', ')}`);
   } else if (request.image) {
     const a = assets.find((x) => x.id === request.image);

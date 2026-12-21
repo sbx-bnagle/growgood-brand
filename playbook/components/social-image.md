@@ -7,7 +7,7 @@ title: "Social image"
 
 A social image’s title, its details on a story, and one picture. The picture is a photo or render, whole or cut to a spot’s shape; a spot; or the logo.
 
-Include `gg/social-image.html` · Formats: social · Decisions: D-063, D-076, D-077, D-078 · Rules: IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-002, LOGO-005 · Reads site data: `assets.items`
+Include `gg/social-image.html` · Formats: social · Decisions: D-063, D-076, D-077, D-078, D-080 · Rules: IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-002, LOGO-005 · Reads site data: `assets.items`
 
 The contract is `_data/components/social-image.yml` (COMP-002). Sources are explained in [Components](../../brand/system/components.md).
 
@@ -18,7 +18,8 @@ The contract is `_data/components/social-image.yml` (COMP-002). Sources are expl
 | `title` | text | yes |  | request | The only words on a post or an event banner. |
 | `details` | text | no |  | request | For a story. For an event, the date and time, then the place, each on its own line. |
 | `image` | asset | no |  | assets | The register id of an approved photo or illustration. |
-| `mask` | enum: aster, bird, fern, glove, oak, pruner, rabbit, watercan, worm | no |  | assets | The spot whose silhouette the image is cut to, from assets/masks (tools/build-masks.mjs). Empty shows the whole image. |
+| `mask` | asset | no |  | assets | The register id of the spot the image is cut to. The image shows through the spot’s ink, and the gaps in the drawing, such as the bird’s eyes, stay open. Empty shows the whole image. |
+| `crop` | text | no |  | request | Where the image sits in the spot, as the form’s placing tool saves it. Three numbers, the point of the image at the middle of the shape, across and down from 0 to 1, then its size, where 1 just fills the shape (request/crop.js). Empty centers it at size 1. |
 | `spot` | asset | no |  | assets | With no image, the register id of a spot to show instead. With neither, the logo is the picture. |
 | `logo` | bool | no | false | fixed | On a post and a story, the one-line logo above the title (LOGO-002). Left out when the logo is already the picture. |
 
@@ -42,4 +43,14 @@ The contract is `_data/components/social-image.yml` (COMP-002). Sources are expl
 
 ```liquid
 {% raw %}{% include gg/social-image.html title="Title" spot="A-0023" logo="true" %}{% endraw %}
+```
+
+### An image cut to a spot
+
+<div class="pb-example"><div class="pb-example__stage">
+{% include gg/social-image.html title="Title" image="A-0020" mask="A-0024" crop="0.5 0.5 1" %}
+</div></div>
+
+```liquid
+{% raw %}{% include gg/social-image.html title="Title" image="A-0020" mask="A-0024" crop="0.5 0.5 1" %}{% endraw %}
 ```

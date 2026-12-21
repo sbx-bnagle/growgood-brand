@@ -2,7 +2,7 @@ name: Social image
 include: gg/social-image.html
 summary: A social image’s title, its details on a story, and one picture. The picture is a photo or render, whole or cut to a spot’s shape; a spot; or the logo.
 formats: [social]
-decisions: [D-063, D-076, D-077, D-078]
+decisions: [D-063, D-076, D-077, D-078, D-080]
 rules: [IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-002, LOGO-005]
 params:
   - name: title
@@ -21,11 +21,15 @@ params:
     source: assets
     notes: The register id of an approved photo or illustration.
   - name: mask
-    type: enum
-    values: [aster, bird, fern, glove, oak, pruner, rabbit, watercan, worm]
+    type: asset
     required: false
     source: assets
-    notes: The spot whose silhouette the image is cut to, from assets/masks (tools/build-masks.mjs). Empty shows the whole image.
+    notes: The register id of the spot the image is cut to. The image shows through the spot’s ink, and the gaps in the drawing, such as the bird’s eyes, stay open. Empty shows the whole image.
+  - name: crop
+    type: text
+    required: false
+    source: request
+    notes: Where the image sits in the spot, as the form’s placing tool saves it. Three numbers, the point of the image at the middle of the shape, across and down from 0 to 1, then its size, where 1 just fills the shape (request/crop.js). Empty centers it at size 1.
   - name: spot
     type: asset
     required: false
@@ -43,3 +47,5 @@ examples:
     params: { title: Title, details: "Date and time, then the place" }
   - title: A spot, with the small logo
     params: { title: Title, spot: A-0023, logo: true }
+  - title: An image cut to a spot
+    params: { title: Title, image: A-0020, mask: A-0024, crop: 0.5 0.5 1 }

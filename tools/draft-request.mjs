@@ -27,6 +27,7 @@ import { structured } from './lib/claude.mjs';
 import { draftFlyerOptions } from './flyer/draft.mjs';
 import { renderSpecs } from './flyer/render.mjs';
 import { spotByName } from '../request/flyer.js';
+import { cropText } from '../request/crop.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_REPO = process.env.SITE_REPO || 'sbx-bnagle/growgood';
@@ -208,7 +209,7 @@ export function partsFor(output, fields, contracts, image = '', brief = {}) {
   return output.parts.map((id) => {
     if (id === 'social-image') {
       const params = Object.fromEntries((output.fields || []).filter((k) => fields[k]).map((k) => [k, fields[k]]));
-      if (image) Object.assign(params, { image, ...(brief.mask ? { mask: brief.mask } : {}) });
+      if (image) Object.assign(params, { image, ...(brief.mask ? { mask: spotByName(brief.mask).asset, ...(brief.crop ? { crop: cropText(brief.crop) } : {}) } : {}) });
       else if (brief.spot) params.spot = spotByName(brief.spot).asset;
       // The small logo, unless the logo is already the picture (D-078).
       if (output.logo && (params.image || params.spot)) params.logo = true;
