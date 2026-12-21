@@ -538,3 +538,9 @@ Affects: `_data/request-formats.yml`, `_data/components/social-image.yml`, `_inc
 A social post and a story show the one-line mark, `hor-1`, above the title, 416px wide, whenever the picture is an image or a spot. When the logo is the picture, it is not repeated. The event banner has no logo. The place is provisional, with the rest of the layout, until Brad’s examples are in.
 Why: an image that is saved and posted again, or shared as a screenshot, loses the account’s name and picture, so the image has to say whose it is. An event is mostly shared as the event itself, with its own details. The one-line mark reads at about 150px wide on a phone; the primary mark, a circle, does not at a similar height.
 Affects: `brand/visual/logo.md` (LOGO-002), `_data/request-formats.yml`, `_data/components/social-image.yml`, `_data/components/wordmark.yml`, `_includes/gg/social-image.html`, `_sass/gg/_formats.scss`, `tools/draft-request.mjs`.
+
+### D-079 The requester chooses a post, a story or both
+2026-12-21, Brad Nagle. Amends D-077. Keeper approval pending.
+The social media images request opens with what to make: a post, a story and a Facebook event banner, each a checkbox with a line on what it is for. The post and the story start ticked, the banner does not, and at least one is needed. The details are asked for only with a story, the one image that shows them.
+Why: a post and a story do different jobs. A post reaches further and stays on the profile, so it announces; a story reaches mostly followers and is gone after a day, so it reminds. Not every piece of content needs both.
+Affects: `_data/request-formats.yml`, `request/`, `request-app/app.mjs`, `tools/draft-request.mjs`, `playbook/playbook.scss`.

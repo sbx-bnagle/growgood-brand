@@ -52,6 +52,10 @@ function imagePicker(assets) {
   return `<fieldset class="rq-images"><legend>Image (optional)</legend><p class="rq-hint">Only approved images can be used. A small image may be flagged as too low in resolution for print.</p><label class="rq-image rq-image--none"><input type="radio" name="image" value="" checked><span>No image yet: the art placeholder holds its place</span></label><div class="rq-image-grid">${assets.map(option).join('')}</div></fieldset>`;
 }
 
+// Which social images to make (D-079), each with what it is for. The details are asked for only
+// when a story, the one image that shows them, is ticked.
+const outputPicker = (format) => `<fieldset class="rq-images rq-outputs" id="rq-outputs"><legend>What to make</legend>${format.outputs.map((o) => `<p><label><input type="checkbox" name="${esc(o.option)}"${o.default ? ' checked' : ''}> <strong>${esc(o.label)}</strong></label><span class="rq-hint">${esc(o.about)}</span></p>`).join('')}</fieldset>`;
+
 // A social image’s picture (D-077): a photo or render, then the shape it is cut to; or, with
 // neither photo nor render, a spot or the logo. Only the part that applies shows.
 function socialPicker(format, assets, spotUrl) {
@@ -64,8 +68,7 @@ function socialPicker(format, assets, spotUrl) {
     <fieldset class="rq-images" id="rq-shapes" hidden><legend>Cut the image to a shape (optional)</legend><p class="rq-hint">Check that the shape doesn’t cut off anyone’s face.</p>
       <div class="rq-image-grid">${card('mask', '', '<span class="rq-shape" aria-hidden="true"></span>', '<strong>None</strong><br><small>The whole image</small>', true)}${SPOTS.map((s) => card('mask', s.name, `<span class="rq-shape" aria-hidden="true" style="--rq-mask: url('${esc(page(`assets/masks/${s.name}.png`))}')"></span>`, `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>
     <fieldset class="rq-images" id="rq-standins"><legend>Spot or logo</legend>
-      <div class="rq-image-grid">${card('spot', '', img(lib({ url: '/assets/library/A-0032-primary.svg' })), '<strong>Logo</strong>', true)}${SPOTS.map((s) => card('spot', s.name, img(spotUrl(s)), `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>
-    <fieldset class="rq-images"><legend>Event banner</legend><p><label><input type="checkbox" name="banner" id="rq-banner"> Include a Facebook event banner</label></p></fieldset>`;
+      <div class="rq-image-grid">${card('spot', '', img(lib({ url: '/assets/library/A-0032-primary.svg' })), '<strong>Logo</strong>', true)}${SPOTS.map((s) => card('spot', s.name, img(spotUrl(s)), `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>`;
 }
 
 // One form control for a field: a list for a choice, a box for long text, else a line. A field
@@ -144,7 +147,7 @@ async function newRequest() {
   // ---- any format but a flyer: its fields, an image, notes, then the read-back (G1) ----
   const drawOther = (f) => {
     const brief = f.ladder === 'brief';
-    step.fields.innerHTML = fieldsOf(f).map(fieldHtml).join('') + (isSocial(f) ? socialPicker(f, data.assets || [], spotImg) : takesImage(f) ? imagePicker(data.assets || []) : '')
+    step.fields.innerHTML = (isSocial(f) ? outputPicker(f) : '') + fieldsOf(f).map(fieldHtml).join('') + (isSocial(f) ? socialPicker(f, data.assets || [], spotImg) : takesImage(f) ? imagePicker(data.assets || []) : '')
       + `<p class="rq-field"><label for="rq-notes">${brief ? 'Describe the page you need' : 'Anything else the draft should know'}</label><textarea id="rq-notes" name="notes" rows="4" maxlength="2000" placeholder="${brief ? 'What it is for, what it says, and any facts it must include' : ''}"></textarea></p>`
       + '<p><button type="submit" class="rq-button">Check the brief</button></p>';
     for (const x of fieldsOf(f)) if (x.limit) { const el = $(`rq-f-${x.name}`); el.addEventListener('input', () => count(f, x.name)); }
@@ -157,12 +160,18 @@ async function newRequest() {
       };
       for (const el of step.fields.querySelectorAll('input[name="image"]')) el.addEventListener('change', follow);
       follow();
+      const story = step.fields.querySelector('input[name="story"]');
+      const details = () => { $('rq-f-details').closest('.rq-field').hidden = !story.checked; };
+      story.addEventListener('change', details);
+      details();
     }
   };
   const otherBody = () => {
     const f = chosen();
     const form = new FormData($('rq-form'));
-    return { format: f.id, fields: valueOf(f), notes: $('rq-notes')?.value || '', image: takesImage(f) ? (form.get('image') || '') : '', ...(isSocial(f) ? { mask: form.get('mask') || '', spot: form.get('spot') || '', banner: form.get('banner') === 'on' } : {}) };
+    const fields = valueOf(f);
+    if (isSocial(f) && form.get('story') !== 'on') fields.details = '';
+    return { format: f.id, fields, notes: $('rq-notes')?.value || '', image: takesImage(f) ? (form.get('image') || '') : '', ...(isSocial(f) ? { mask: form.get('mask') || '', spot: form.get('spot') || '', ...Object.fromEntries(f.outputs.map((o) => [o.option, form.get(o.option) === 'on'])) } : {}) };
   };
 
   // ---- a flyer: the fields, with drafting help in a sidebar ----

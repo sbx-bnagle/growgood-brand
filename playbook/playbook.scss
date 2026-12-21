@@ -256,6 +256,9 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 .rq-images legend { padding: 0; }
 .rq-images legend + p { margin-top: var(--gg-space-xxs); }
 .rq-images + .rq-images { margin-top: var(--gg-space-md); }
+.rq-outputs p { margin: var(--gg-space-xs) 0 0; }
+.rq-outputs input { width: 20px; height: 20px; margin: 0 var(--gg-space-xxs) 0 0; vertical-align: -3px; accent-color: var(--gg-color-green-500); }
+.rq-outputs .rq-hint { display: block; padding-left: 28px; }
 .rq-shape { display: block; width: 100%; height: 120px; background: var(--rq-photo, none) center / cover no-repeat; mask: var(--rq-mask, none) center / contain no-repeat; }
 .rq-shape--none { border: 1px dashed var(--gg-color-neutral-400); background: none; box-sizing: border-box; border-radius: 8px; }
 .rq-flag { margin: var(--gg-space-xxs) 0 0; padding-left: var(--gg-space-xs); border-left: 3px solid var(--gg-color-gold-500); font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); }

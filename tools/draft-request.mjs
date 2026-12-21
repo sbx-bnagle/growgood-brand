@@ -69,7 +69,8 @@ export function templateText(format, image, assets = [], brief = {}) {
 }
 
 export async function draftFields({ brief, format, data, repo = REPO, client = null }) {
-  const fields = fieldsFor(format, data.contracts);
+  // For social images, only the words the chosen images show (D-079).
+  const fields = fieldsFor(format, data.contracts).filter((f) => !isSocial(format) || outputsFor(format, brief).some((o) => o.fields.includes(f.name)));
   const job = LAYOUTS[format.outputs[0].render].family; // flyer, postcard or social: the brand guide’s job
   // Every part a template of this kind can hold, including the image a requester may choose.
   const ids = [...new Set([...format.outputs.flatMap((o) => o.parts), 'image'])];

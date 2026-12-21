@@ -35,12 +35,13 @@ export const stalled = (r, now = Date.now()) => r.status === 'drafting' && now -
 export const takesImage = (format) => format.kind !== 'flyer' && (format.image === true || (format.outputs || []).some((o) => (o.parts || []).includes('art-placeholder')));
 export const isFlyer = (format) => format?.kind === 'flyer';
 
-// Social media images (D-077): a post and a story, and an event banner when asked. The picture is
+// Social media images (D-077, D-079): a post, a story and an event banner, as ticked. The picture is
 // a photo or a render from the library, whole or cut to a spot’s shape; with none, a spot or the logo.
 export const isSocial = (format) => format?.kind === 'social';
 export const picturesFor = (format, assets = []) => (isSocial(format) ? assets.filter((a) => ['photo', 'illustration'].includes(a.type)) : assets);
-// The files a request makes: every output, except an optional one it did not ask for.
-export const outputsFor = (format, request = {}) => (format.outputs || []).filter((o) => !o.option || request[o.option] === true);
+// The files a request makes: every output, except an optional one it did not ask for. A request
+// that does not say, such as one made before D-079, gets the outputs that start ticked.
+export const outputsFor = (format, request = {}) => (format.outputs || []).filter((o) => !o.option || (request[o.option] ?? o.default) === true);
 
 // The fields a format asks the requester for: each request-sourced param of its parts, in order,
 // once, except those the format omits. Required when any part’s contract requires it.
@@ -100,11 +101,15 @@ export function validateRequest(body, data) {
   const named = (k) => (social && typeof body[k] === 'string' ? body[k].trim() : '');
   const mask = image ? named('mask') : '';
   const spot = image ? '' : named('spot');
+  const options = social ? Object.fromEntries(format.outputs.map((o) => [o.option, (body[o.option] ?? o.default) === true])) : {};
+  if (social && !Object.values(options).some(Boolean)) problems.push('Choose at least one image to make.');
+  // Only a story shows the details.
+  if (social && !options.story) delete fields.details;
   if (mask && !spotByName(mask)) problems.push('Choose a shape from the list.');
   if (spot && !spotByName(spot)) problems.push('Choose a spot from the list.');
   // Review gate G1: the requester confirms the brief as it was read back (CLAIM-002).
   if (body.confirmed !== true) problems.push('Confirm the brief before sending it.');
-  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, mask, spot, banner: body.banner === true } : {}) } };
+  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, mask, spot, ...options } : {}) } };
 }
 
 const LABELS = { name: 'Event name', what: 'What it is', when: 'When', where: 'Where', cost: 'Cost', link: 'Button label', href: 'Link', title: 'Title', category: 'Category', points: 'What it says', links: 'Links' };
@@ -122,7 +127,7 @@ export function briefText(request, assets = []) {
     const a = assets.find((x) => x.id === request.image);
     lines.push(`Picture: ${request.image ? a?.alt || 'chosen from the library' : request.spot ? `${spotByName(request.spot)?.label || request.spot} spot` : 'the logo'}`);
     if (request.mask) lines.push(`Cut to the shape of: ${spotByName(request.mask)?.label || request.mask}`);
-    lines.push(`Images: post, story${request.banner ? ', Facebook event banner' : ''}`);
+    lines.push(`Images: ${[request.post !== false && 'post', request.story !== false && 'story', request.banner && 'Facebook event banner'].filter(Boolean).join(', ')}`);
   } else if (request.image) {
     const a = assets.find((x) => x.id === request.image);
     lines.push(`Image: ${a ? a.alt : 'chosen from the library'}`);

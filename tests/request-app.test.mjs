@@ -74,6 +74,16 @@ test('social media images: a title, optional details, one picture, and a banner 
   assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, undefined, 'only a story shows the details');
   assert.deepEqual(partsFor(post, { title: 'A' }, DATA.contracts, '', { spot: 'aster' })[0].params, { title: 'A', spot: 'A-0023', logo: true });
 
+  // The requester ticks which images to make (D-079).
+  const only = (o) => validateRequest({ ...base, fields: { title: 'Seed swap', details: 'Saturday' }, ...o }, DATA);
+  assert.deepEqual(outputsFor(f, only({ story: false }).request).map((o) => o.name), ['post']);
+  assert.equal(only({ story: false }).request.fields.details, undefined, 'details go only with a story');
+  assert.deepEqual(outputsFor(f, only({ post: false }).request).map((o) => o.name), ['story']);
+  assert.match(briefText(only({ post: false }).request, DATA.assets), /\nImages: story$/);
+  assert.deepEqual(outputsFor(f, only({ post: false, story: false, banner: true }).request).map((o) => o.name), ['event-banner']);
+  assert.deepEqual(only({ post: false, story: false }).problems, ['Choose at least one image to make.']);
+  assert.deepEqual(outputsFor(f, { banner: true }).map((o) => o.name), ['post', 'story', 'event-banner'], 'an older request keeps its images');
+
   const spot = validateRequest({ ...base, mask: 'rabbit', spot: 'aster' }, DATA).request;
   assert.deepEqual([spot.mask, spot.spot], ['', 'aster'], 'no shape without an image');
   assert.deepEqual(validateRequest({ ...base, image: 'A-0023' }, DATA).problems, ['Choose an image from the approved list.'], 'a spot is not a photo');
