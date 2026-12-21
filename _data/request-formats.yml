@@ -30,14 +30,14 @@
   summary: Instagram and Facebook, 1080×1350px.
   outputs:
     - { render: social-feed, parts: [wordmark, art-placeholder, event-details] }
-  omit: [href]
+  omit: [link, href]
 - id: social-story
   name: Story
   # D-008
   summary: Instagram and Facebook, 1080×1920px.
   outputs:
     - { render: social-story, parts: [wordmark, art-placeholder, event-details] }
-  omit: [href]
+  omit: [link, href]
 - id: social-cover
   name: Event cover
   # D-008

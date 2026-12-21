@@ -7,7 +7,7 @@ title: "Event details"
 
 An event’s name, then what, when, where and cost, with a link.
 
-Include `gg/event-details.html` · Figma: Event details · Formats: web, flyer, postcard, social · Decisions: D-033, D-034 · Rules: VOICE-010, NAMES-003, NAMES-004, NAMES-005, NAMES-006
+Include `gg/event-details.html` · Figma: Event details · Formats: web, flyer, postcard, social · Decisions: D-033, D-034, D-076 · Rules: VOICE-010, NAMES-003, NAMES-004, NAMES-005, NAMES-006
 
 The contract is `_data/components/event-details.yml` (COMP-002). Sources are explained in [Components](../../brand/system/components.md).
 
@@ -20,7 +20,7 @@ The contract is `_data/components/event-details.yml` (COMP-002). Sources are exp
 | `when` | text | yes |  | request | As NAMES-005 writes it. |
 | `where` | text | yes |  | request | As people say the place, then the address once (NAMES-006). |
 | `cost` | text | yes |  | request |  |
-| `link` | text | no |  | request | The button’s label, such as ‘Link in bio’. With href it links there; in a social image, where nothing can be clicked, it shows as the same pill without a link. Leave out for print. |
+| `link` | text | no |  | request | The button’s label, such as ‘Register’. Shown only with href. Leave out for print and social, where nothing can be clicked; in a social post, the caption says it (D-076). |
 | `href` | url | no |  | request |  |
 
 ## Examples
@@ -35,7 +35,7 @@ The contract is `_data/components/event-details.yml` (COMP-002). Sources are exp
 {% raw %}{% include gg/event-details.html name="Event name" what="What it is, in one sentence" when="Day, date and time" where="Place" cost="Cost" link="Button label" href="#" %}{% endraw %}
 ```
 
-### Without a link, for print
+### Without a link, for print and social
 
 <div class="pb-example"><div class="pb-example__stage">
 {% include gg/event-details.html name="Event name" what="What it is, in one sentence" when="Day, date and time" where="Place" cost="Cost" %}

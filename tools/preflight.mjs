@@ -33,7 +33,7 @@ export const FORMATS = {
   'social-cover': { w: 1920, h: 1005, decision: 'D-008', name: 'event cover' },
 };
 export const MIN_PPI = 150;
-const LEVEL = { size: 'error', margin: 'error', pages: 'error', fonts: 'error', images: 'warn' };
+const LEVEL = { size: 'error', margin: 'error', pages: 'error', fonts: 'error', images: 'warn', safe: 'warn' };
 
 // Built pages that hold a format frame.
 export function formatPagesIn(root) {
@@ -98,11 +98,27 @@ const MEASURE = () => {
     }
   }
   const fr = frame.getBoundingClientRect();
+  // Words and the logo in a story that the app may draw over (D-076). The art may run under it.
+  const covered = [];
+  if (format === 'social-story') {
+    const lines = [...frame.querySelectorAll('.gg-wordmark img, .gg-wordmark__mark')].map((el) => [el, el.getBoundingClientRect()]);
+    const words = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT);
+    for (let n = words.nextNode(); n; n = words.nextNode()) {
+      if (!n.textContent.trim() || n.parentElement.closest('.gg-art') || !shown(n.parentElement)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const rect of range.getClientRects()) lines.push([n.parentElement, rect]);
+    }
+    for (const [el, r] of lines) {
+      const over = [['top', fr.top + fr.height * 0.14 - r.top], ['bottom', r.bottom - (fr.bottom - fr.height * 0.35)], ['left', fr.left + fr.width * 0.06 - r.left], ['right', r.right - (fr.right - fr.width * 0.06)]].filter(([, v]) => v > 0.5);
+      if (over.length && !covered.some((c) => c.target === name(el))) covered.push({ target: name(el), side: over.map(([s, v]) => `${Math.round(v)}px ${s}`).join(', ') });
+    }
+  }
   const images = [...root.querySelectorAll('img')].filter(shown).map((img) => {
     const r = img.getBoundingClientRect();
     return { src: img.currentSrc || img.src, natural: [img.naturalWidth, img.naturalHeight], placed: [r.width, r.height], fit: getComputedStyle(img).objectFit, target: name(img) };
   });
-  return { kind, format, size: [Math.round(fr.width * 100) / 100, Math.round(fr.height * 100) / 100], outside, images };
+  return { kind, format, size: [Math.round(fr.width * 100) / 100, Math.round(fr.height * 100) / 100], outside, covered, images };
 };
 
 // The fonts in a PDF, as [base font name, embedded].
@@ -141,6 +157,7 @@ export async function judge(path, m, pdf = null) {
   if (!spec) { add('size', 'D-054', `unknown format ‘${m.format}’`); return out; }
   if (Math.abs(m.size[0] - spec.w) > 0.5 || Math.abs(m.size[1] - spec.h) > 0.5) add('size', spec.decision, `the ${spec.name} is ${m.size[0]}×${m.size[1]}px; it should be ${spec.w}×${spec.h}px`);
   for (const o of m.outside) add('margin', m.format === 'flyer' ? 'D-006' : 'D-054', `${o.what} outside the template’s padding by ${o.side}${o.clipped ? ', and cut off at the edge' : ''}`, o.target);
+  for (const c of m.covered || []) add('safe', 'D-076', `in the part of a story the app may cover, by ${c.side}`, c.target);
   for (const img of m.images) {
     if (/\.svg(\?|$)|^data:image\/svg/i.test(img.src) || !img.natural[0]) continue;
     const sx = img.placed[0] / img.natural[0];

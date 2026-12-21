@@ -19,7 +19,7 @@ const AUD = 'aud-tag';
 
 test('each format asks for its template’s request fields', () => {
   assert.deepEqual(fieldsFor(fmt('postcard'), DATA.contracts).map((f) => `${f.name}${f.required ? '*' : ''}`), ['name*', 'what*', 'when*', 'where*', 'cost*']);
-  assert.deepEqual(fieldsFor(fmt('social-feed'), DATA.contracts).map((f) => f.name), ['name', 'what', 'when', 'where', 'cost', 'link']);
+  for (const id of ['social-feed', 'social-story', 'social-cover']) assert.deepEqual(fieldsFor(fmt(id), DATA.contracts).map((f) => f.name), ['name', 'what', 'when', 'where', 'cost'], `${id}: no button label (D-076)`);
   assert.deepEqual(fieldsFor(fmt('web-page'), DATA.contracts), []);
   assert.match(newId(new Date('2026-11-17T12:00:00Z'), () => 0.5), /^R-20261117-8000$/);
 });

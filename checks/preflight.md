@@ -23,6 +23,7 @@ Opens each built format page in headless Chrome, measures the frame, saves print
 | pages | D-006, D-007 | Print saves to one page of Letter, or of 4.25×5.5in for a postcard side. |
 | fonts | D-020, D-054 | Every font in the PDF is embedded and is Alegreya Sans, so a font that failed to load shows up. |
 | images | D-054 | Print: raster images are at least 150ppi at their placed size. Social: no image is shown larger than its pixel size. SVG is skipped. |
+| safe | D-076 | Story: every line of text and the logo stay out of the top 14%, the bottom 35% and 6% of each side, where the app draws its own controls. The art may run there. |
 
 With `--out` it also saves each format as it would be sent, PDF for print and PNG for social (D-005). In pull requests the files are attached to the Accessibility run.
 

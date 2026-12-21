@@ -235,15 +235,14 @@ ${assetTable}
 // ---- formats ---------------------------------------------------------------------------------
 const byName = Object.fromEntries(contracts.map((c) => [c.slug, c]));
 const printEvent = byName['event-details'].examples.find((e) => !e.params.href).params;
-const webEvent = byName['event-details'].examples.find((e) => e.params.href).params;
 const ev = (p) => includeTag(byName['event-details'], p);
 const FORMATS = [
   { slug: 'flyer', title: 'Flyer, Letter', layout: 'gg-flyer', size: '612×792pt', body: ['{% include gg/wordmark.html %}', '{% include gg/art-placeholder.html %}', ev(printEvent)] },
   { slug: 'postcard-front', title: 'Postcard, front', layout: 'gg-postcard', size: '306×396pt', body: ['{% include gg/art-placeholder.html %}', '{% include gg/wordmark.html %}'] },
   { slug: 'postcard-back', title: 'Postcard, back', layout: 'gg-postcard', size: '306×396pt', body: [ev(printEvent), '{% include gg/wordmark.html %}'] },
   { slug: 'postcard-sheet', title: 'Postcard, sheet of four', layout: 'gg-postcard-sheet', size: '612×792pt', body: ['{% include gg/art-placeholder.html %}', '{% include gg/wordmark.html %}'] },
-  { slug: 'social-feed', title: 'Social, feed', layout: 'gg-social', extra: { size: 'feed' }, size: '1080×1350px', body: ['{% include gg/wordmark.html %}', '{% include gg/art-placeholder.html %}', ev(webEvent)] },
-  { slug: 'social-story', title: 'Social, story', layout: 'gg-social', extra: { size: 'story' }, size: '1080×1920px', body: ['{% include gg/wordmark.html %}', '{% include gg/art-placeholder.html %}', ev(webEvent)] },
+  { slug: 'social-feed', title: 'Social, feed', layout: 'gg-social', extra: { size: 'feed' }, size: '1080×1350px', body: ['{% include gg/wordmark.html %}', '{% include gg/art-placeholder.html %}', ev(printEvent)] },
+  { slug: 'social-story', title: 'Social, story', layout: 'gg-social', extra: { size: 'story' }, size: '1080×1920px', body: ['{% include gg/wordmark.html %}', '{% include gg/art-placeholder.html %}', ev(printEvent)] },
   { slug: 'social-cover', title: 'Social, event cover', layout: 'gg-social', extra: { size: 'cover' }, size: '1920×1005px', body: ['{% include gg/art-placeholder.html %}', `<div class="gg-social__side">\n{% include gg/wordmark.html %}\n${ev(printEvent)}\n</div>`] },
 ];
 rmSync('playbook/formats', { recursive: true, force: true });

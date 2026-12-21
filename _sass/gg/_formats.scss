@@ -50,11 +50,30 @@
 .gg-social { display: flex; flex-direction: column; gap: var(--gg-space-md); padding: var(--gg-space-lg); }
 .gg-social > .gg-art { flex: 1 1 auto; }
 .gg-social--feed { width: 1080px; height: 1350px; }
-.gg-social--story { width: 1080px; height: 1920px; padding: var(--gg-space-xl) var(--gg-space-lg); }
+// The logo and words sit at the top, clear of what the app draws over a story: Meta asks for 14%
+// of the top (269px), 35% of the bottom and 6% of each side. The art runs below them (D-076).
+.gg-social--story {
+  width: 1080px;
+  height: 1920px;
+  padding-top: calc(2 * var(--gg-space-xl));
+  > .gg-art, > .gg-image { order: 1; }
+}
 .gg-social--cover { width: 1920px; height: 1005px; flex-direction: row; align-items: stretch; }
-.gg-social--cover > .gg-art { flex: 0 0 1040px; }
-.gg-social--cover > .gg-image { flex: 0 0 1040px; width: 1040px; height: 100%; }
-.gg-social--cover > .gg-social__side { display: flex; flex-direction: column; gap: var(--gg-space-md); justify-content: center; }
+.gg-social--cover > .gg-art { flex: 0 0 800px; }
+.gg-social--cover > .gg-image { flex: 0 0 800px; width: 800px; height: 100%; }
+.gg-social--cover > .gg-social__side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gg-space-md); justify-content: center; }
+
+// Type in a social image is read on a phone, at about a third of its size there (a cover at a
+// fifth). So the event’s name takes the display size and its details heading 2’s, at the weights
+// the component gives them; on a cover, the lead’s. Long words step down one size (D-076).
+.gg-social .gg-event {
+  gap: var(--gg-space-sm);
+  padding-bottom: var(--gg-space-xxs); // the last line’s letters reach 1px below its line
+  .gg-type-h2 { font-size: var(--gg-type-display-size); line-height: var(--gg-type-display-line); font-weight: var(--gg-type-display-weight); }
+  .gg-type-body { font-size: var(--gg-type-h2-size); line-height: var(--gg-type-h2-line); }
+}
+.gg-social .gg-event--long-name .gg-type-h2 { font-size: var(--gg-type-h1-size); line-height: var(--gg-type-h1-line); }
+.gg-social--cover .gg-event:not(.gg-event--long-details) .gg-type-body { font-size: var(--gg-type-lead-size); line-height: var(--gg-type-lead-line); }
 
 @media print {
   @page { margin: 0; }
