@@ -182,7 +182,7 @@ export async function replyToRequest(context) {
   r.replies.push({ from, note, at, ...(from === 'requester' && r.question ? { question: r.question } : {}) });
   log(r, email, from === 'requester' ? 'answered the question' : direction ? 'asked for new options' : r.status === 'review' ? 'sent the draft back' : 'asked for another try', note);
   if (direction) {
-    const entry = { at, id: r.id, format: r.format, formatName: r.formatName, title: r.fields?.title || '', spot: r.spot || '', note, by: email, round: r.replies.filter((x) => x.from === 'direction').length, shown: (r.draft?.options || []).map((o) => o.label), reviewed: false };
+    const entry = { at, id: r.id, format: r.format, formatName: r.formatName, title: r.fields?.title || '', spot: r.spot || '', ...(r.spots ? { spots: r.spots } : {}), note, by: email, round: r.replies.filter((x) => x.from === 'direction').length, shown: (r.draft?.options || []).map((o) => o.label), reviewed: false };
     await kv(env).put(`dir:${at}:${r.id}`, JSON.stringify(entry), { metadata: { at, format: r.format, reviewed: false } });
   }
   r.question = '';
@@ -207,7 +207,7 @@ export async function drafterRead({ request, env, params }) {
   checkDrafter(request, env);
   const r = await getRecord(env, params.id);
   const draft = r.draft ? { ...r.draft, files: undefined } : null;
-  return json({ id: r.id, format: r.format, formatName: r.formatName, kind: r.kind || '', size: r.size || '', spot: r.spot || '', fields: r.fields, image: r.image || '', notes: r.notes, replies: r.replies, status: r.status, draft });
+  return json({ id: r.id, format: r.format, formatName: r.formatName, kind: r.kind || '', size: r.size || '', spot: r.spot || '', ...(r.spots ? { spots: r.spots } : {}), fields: r.fields, image: r.image || '', notes: r.notes, replies: r.replies, status: r.status, draft });
 }
 
 const DRAFT_STATUSES = new Set(['review', 'needs-info', 'brief-a-person', 'failed']);

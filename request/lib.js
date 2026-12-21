@@ -2,7 +2,7 @@
 // the Cloudflare Pages Functions in functions/api/. Pure functions only: no DOM, no storage.
 // A flyer’s fields, limits and checks are in flyer.js (D-070).
 
-import { flyerFields, limitFor, spotByName, rankSpots, SIZES } from './flyer.js';
+import { flyerFields, limitFor, spotByName, spotsOf, maxSpots, rankSpots, SIZES } from './flyer.js';
 
 export const STATUS = {
   drafting: 'Being drafted',
@@ -77,16 +77,19 @@ export function validateRequest(body, data) {
   const image = typeof body.image === 'string' ? body.image.trim() : '';
   if (image && (!takesImage(format) || !(data.assets || []).some((a) => a.id === image))) problems.push('Choose an image from the approved list.');
   if (format.ladder === 'brief' && !notes) problems.push('Describe the page you need.');
-  // A flyer’s spot: one from the spots table that the rules allow for this event (FLY-008).
-  const spot = typeof body.spot === 'string' ? body.spot.trim() : '';
+  // A flyer’s spots, from the spots table, that the rules allow for this event (FLY-008): one on a
+  // full flyer, up to four on a quarter flyer (FLY-009).
+  const spots = [...new Set(spotsOf(body).map((x) => (typeof x === 'string' ? x.trim() : '')))].filter(Boolean);
   if (flyer) {
     const allowed = [...rankSpots(fields).suggested, ...rankSpots(fields).more].map((x) => x.name);
-    if (!spot) problems.push('Choose a spot.');
-    else if (!spotByName(spot) || !allowed.includes(spot)) problems.push('Choose a spot from the list.');
+    const most = maxSpots(format.size);
+    if (!spots.length) problems.push('Choose a spot.');
+    else if (spots.some((x) => !spotByName(x) || !allowed.includes(x))) problems.push('Choose a spot from the list.');
+    else if (spots.length > most) problems.push(most === 1 ? 'Choose one spot.' : `Choose up to ${most} spots.`);
   }
   // Review gate G1: the requester confirms the brief as it was read back (CLAIM-002).
   if (body.confirmed !== true) problems.push('Confirm the brief before sending it.');
-  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot } : {}) } };
+  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}) } };
 }
 
 const LABELS = { name: 'Event name', what: 'What it is', when: 'When', where: 'Where', cost: 'Cost', link: 'Button label', href: 'Link', title: 'Title', category: 'Category', points: 'What it says', links: 'Links' };
@@ -104,7 +107,7 @@ export function briefText(request, assets = []) {
     const a = assets.find((x) => x.id === request.image);
     lines.push(`Image: ${a ? a.alt : 'chosen from the library'}`);
   } else if (request.image === '') lines.push('Image: none');
-  if (request.kind === 'flyer') lines.push(`Spot: ${spotByName(request.spot)?.label || 'none'}`);
+  if (request.kind === 'flyer') { const s = spotsOf(request).map((x) => spotByName(x)?.label).filter(Boolean); lines.push(`${s.length > 1 ? 'Spots' : 'Spot'}: ${s.join(', ') || 'none'}`); }
   if (request.notes) lines.push(`Notes: ${request.notes}`);
   for (const r of request.replies || []) {
     if (r.question) lines.push(`Drafter asked: ${r.question}`, `Requester answered: ${r.note}`);

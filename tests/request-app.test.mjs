@@ -323,6 +323,39 @@ test('a flyer asks for its own fields, only the title is needed, and a spot is c
   assert.match(long.problems[0], /51 characters; the most is 50/);
 });
 
+test('a quarter flyer takes up to four spots; a full flyer takes one', async () => {
+  const { quarterCards, spotsOf, SPOTS } = await import('../request/flyer.js');
+  const { cardsFor, flyerBrief } = await import('../tools/flyer/draft.mjs');
+  const ask = (format, spots) => validateRequest({ format, confirmed: true, fields: { title: 'Seed swap' }, spots }, DATA);
+  const four = ['aster', 'bird', 'glove', 'worm'];
+  const ok = ask('flyer-quarter', four);
+  assert.equal(ok.ok, true);
+  assert.deepEqual([ok.request.spots, ok.request.spot], [four, 'aster']);
+  assert.match(briefText(ok.request), /^Spots: Aster, Bird, Glove, Worm$/m);
+  assert.match(flyerBrief(ok.request), /^Spots chosen by the requester: aster, bird, glove, worm$/m);
+  assert.deepEqual(ask('flyer-quarter', [...four, 'fern']).problems, ['Choose up to 4 spots.']);
+  assert.deepEqual(ask('flyer-quarter', []).problems, ['Choose a spot.']);
+  assert.deepEqual(ask('flyer-quarter', ['aster', 'logo']).problems, ['Choose a spot from the list.']);
+  assert.deepEqual(ask('flyer-quarter', ['aster', 'aster']).request.spots, ['aster'], 'the same spot twice counts once');
+  assert.deepEqual(ask('flyer', ['aster', 'bird']).problems, ['Choose one spot.']);
+  assert.deepEqual(spotsOf({ spot: 'aster' }), ['aster'], 'a request made before spots was a list');
+
+  // Every chosen spot is on the sheet, and a repeated one changes sides.
+  for (let n = 1; n <= 4; n++) {
+    const names = SPOTS.slice(0, n).map((s) => s.name);
+    const cards = quarterCards(names).map((c) => c.spot);
+    assert.equal(cards.length, 4);
+    assert.deepEqual([...new Set(cards.map((c) => c.name))].sort(), [...names].sort());
+    assert.equal(new Set(cards.map((c) => `${c.name} ${c.place}`)).size, n === 1 ? 2 : 4);
+    assert.equal(cards.filter((c) => c.place === 'left').length, 2);
+  }
+  // A draft that leaves a chosen spot out is dealt again; a direction is left alone.
+  const spec = { spot: { name: 'aster', place: 'left' }, cards: [{ spot: { name: 'aster', place: 'left' } }, { spot: { name: 'aster', place: 'right' } }] };
+  const dealt = cardsFor(spec, { spots: ['aster', 'bird'] });
+  assert.deepEqual(dealt.map((c) => c.spot), [{ name: 'aster', place: 'left' }, { name: 'bird', place: 'right' }, { name: 'bird', place: 'left' }, { name: 'aster', place: 'right' }]);
+  assert.ok(cardsFor(spec, { spots: ['aster', 'bird'], replies: [{ note: 'Only the aster.' }] }).every((c) => c.spot.name === 'aster'));
+});
+
 test('the flyer rules copy the request app reads is current', async () => {
   const { guideModule, GUIDE_OUT } = await import('../tools/build-request-guide.mjs');
   assert.equal(readFileSync(GUIDE_OUT, 'utf8'), guideModule(), 'run node tools/build-request-guide.mjs');

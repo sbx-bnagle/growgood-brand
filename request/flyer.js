@@ -31,11 +31,12 @@ export function flyerFields(size) {
 
 // The spots a flyer may use (FLY-008, the spots table in brand/formats/flyer.md), with the words
 // that make each one fit and the words that rule it out. Nothing else is offered for a flyer.
+// `turn` is how many degrees the template rotates a spot, one way or the other (FLY-015).
 export const SPOTS = [
   { name: 'aster', label: 'Aster', asset: 'A-0023', fits: 'any flower or bloom, native plants, pollinators, plant sales', words: ['plant', 'seed', 'flower', 'bloom', 'aster', 'native plant', 'native garden', 'pollinator', 'plant sale', 'plant swap', 'meadow', 'perennial', 'prairie', 'lawn to garden'] },
   { name: 'bird', label: 'Bird', asset: 'A-0024', fits: 'wildlife, birds, habitat, pollinators', words: ['bird', 'wildlife', 'habitat', 'nest', 'pollinator', 'feeder', 'migration'] },
   { name: 'fern', label: 'Fern', asset: 'A-0025', fits: 'shade gardens, woodland', words: ['shade', 'woodland', 'fern', 'forest'] },
-  { name: 'glove', label: 'Glove', asset: 'A-0026', fits: 'volunteering, community planting, tools', words: ['glove', 'hands-on', 'hands on', 'dirt', 'dig', 'volunteer', 'workday', 'work day', 'community planting', 'cleanup', 'clean-up', 'weeding', 'tools', 'help desk', 'ask a gardener'] },
+  { name: 'glove', label: 'Glove', asset: 'A-0026', turn: 15, fits: 'volunteering, community planting, tools', words: ['glove', 'hands-on', 'hands on', 'dirt', 'dig', 'volunteer', 'workday', 'work day', 'community planting', 'cleanup', 'clean-up', 'weeding', 'tools', 'help desk', 'ask a gardener'] },
   { name: 'oak', label: 'Oak leaf', asset: 'A-0027', fits: 'trees, leaves, woodland', words: ['tree', 'leaf', 'leaves', 'oak', 'acorn', 'woodland', 'orchard'] },
   { name: 'pruner', label: 'Pruners', asset: 'A-0028', fits: 'pruning, care', words: ['prune', 'pruning', 'pruner', 'trim', 'care', 'cutting'] },
   { name: 'rabbit', label: 'Rabbit', asset: 'A-0029', fits: 'wildlife, small spaces', words: ['rabbit', 'wildlife', 'small space', 'small yard', 'critter'] },
@@ -43,6 +44,22 @@ export const SPOTS = [
   { name: 'worm', label: 'Worm', asset: 'A-0031', fits: 'soil, compost', words: ['soil', 'compost', 'worm', 'vermicompost', 'mulch', 'scraps'] },
 ];
 export const spotByName = (name) => SPOTS.find((s) => s.name === name);
+
+// A quarter flyer prints four to a sheet, so its requester may choose up to four spots; a full
+// flyer has one (FLY-009).
+export const maxSpots = (size) => (size === '4up' ? 4 : 1);
+// The spots a request chose. `spots` is the list; a request made before D-075 has only `spot`.
+export const spotsOf = (r) => (Array.isArray(r?.spots) && r.spots.length ? r.spots : r?.spot ? [r.spot] : []);
+
+// The four cards of a sheet, in order across it: every chosen spot used, none more than one card
+// ahead of another, and the sides alternating so that a repeated spot changes sides (FLY-009).
+export function quarterCards(names, first = 'right') {
+  const n = names.slice(0, 4);
+  const order = n.length === 1 ? [0, 0, 0, 0] : n.length === 2 ? [0, 1, 1, 0] : n.length === 3 ? [0, 1, 2, 0] : [0, 1, 2, 3];
+  const other = first === 'left' ? 'right' : 'left';
+  const sides = n.length === 1 ? [first, other, other, first] : [first, other, first, other];
+  return order.map((k, i) => ({ spot: { name: n[k], place: sides[i] } }));
+}
 
 // Spots ranked for an event: matches in the title count most, then the summary, then the rest.
 // A spot whose subject the rules rule out (the watering can for a rain garden) is left out of

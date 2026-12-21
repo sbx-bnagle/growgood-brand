@@ -515,3 +515,8 @@ Small type is 15/20 in both sets, down from 15/24. 20px stays on the 4px grid (T
 Why: Brad’s direction on 2026-12-12. At 24px, short notes in small type, such as the one beside the request menu, read as loose.
 Affects: `tokens/type.json`, `tokens/build/`, `_sass/gg/`, `brand/visual/typography.md`, the playbook Brand page, the GG Tokens plugin and Figma variables, the site with the next release.
 
+### D-075 A quarter flyer sheet takes up to four spots, its cards vary, and the glove tilts
+2026-12-21, Brad Nagle. Amends D-066, D-067 and D-070, for the quarter flyer except where it says both. Keeper approval pending.
+The requester may choose up to four spots for a quarter flyer; the full flyer keeps one. Every chosen spot is on the sheet, and one that repeats changes sides. The template varies the cards: each spot and each logo prints from 10% smaller to 10% larger than its base size, and the logo’s place beside the spot differs on every card where the spot leaves enough open places. The logo may now go in any open place that holds it with room around it, not only the largest. The logo’s base size on a card is 54pt, close to what the template set before, and it comes down only where long text leaves little height. The spot’s base size is a little smaller than before, so that its largest card still leaves room for the logo. On both flyers the glove is rotated 15°, clockwise or counterclockwise.
+Why: Brad’s direction on 2026-12-21. The four cards of a sheet read as four flyers, not one flyer repeated.
+Affects: `brand/formats/flyer.md` (FLY-008, FLY-009, FLY-014, FLY-015), `request/`, `request-app/`, `tools/flyer/`, `tools/request-dev.mjs`.

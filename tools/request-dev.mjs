@@ -12,7 +12,7 @@ import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as app from '../request-app/app.mjs';
 import { draftRequest } from './draft-request.mjs';
-import { flyerFields, checkField } from '../request/flyer.js';
+import { flyerFields, checkField, quarterCards } from '../request/flyer.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(ROOT, '_site');
@@ -52,7 +52,7 @@ function stubClient() {
     let m;
     while ((m = re.exec(rest))) {
       const after = rest.slice(m.index + m[0].length);
-      const next = after.search(new RegExp(`\\n(${labels.join('|')}|Spot chosen[^:\\n]*|Direction[^:\\n]*|Question): `));
+      const next = after.search(new RegExp(`\\n(${labels.join('|')}|Spots? chosen[^:\\n]*|Direction[^:\\n]*|Question): `));
       const value = next < 0 ? after : after.slice(0, next);
       out[flyerFields('full').find((f) => f.label === m[1]).name] = value.trim();
       rest = next < 0 ? '' : after.slice(next + 1);
@@ -85,14 +85,18 @@ function stubClient() {
         }
       }
       for (const k of Object.keys(f)) f[k] = checkField(k, f[k], { size: /format "4up"/.test(user) ? '4up' : 'full', fields: f }).suggestion ?? f[k];
-      const spot = (user.match(/Spot chosen by the requester: (\w+)/) || [])[1] || 'aster';
+      const spots = ((user.match(/Spots? chosen by the requester: ([\w, ]+)/) || [])[1] || 'aster').split(', ');
+      const spot = spots[0];
       const title = f.title || 'Untitled';
       const base = { format: size, title: title.length > 18 ? split(title, 18) : [title], what: f.what ? (size === 'full' ? split(f.what, 40) : [f.what]) : [], description: size === 'full' ? f.description || '' : '', when: (f.when || '').split('\n').filter(Boolean), where: (f.where || '').split('\n').filter(Boolean), cost: f.cost || '', note: f.note || '', cards: [], questions: [] };
       const words = title.split(' ');
       const alt = words.length > 2 ? [words.slice(0, words.length - 1).join(' '), words[words.length - 1]] : base.title;
       const opt = (label, extra) => ({ label, spec: { ...base, ...extra } });
       const options = size === '4up'
-        ? [opt('Spot on the right of every card', { spot: { name: spot, place: 'right' } }), opt('Spot on the left of every card', { spot: { name: spot, place: 'left' } }), opt('Cards alternate the spot’s side', { spot: { name: spot, place: 'left' }, cards: [{ spot: { name: spot, place: 'left' } }, { spot: { name: spot, place: 'right' } }] })]
+        ? [[spots, 'right'], [spots, 'left'], [[...spots.slice(1), spots[0]], 'right']].map(([names, first], i) => {
+          const cards = quarterCards(names, first);
+          return opt(['First card’s image on the right', 'First card’s image on the left', spots.length > 1 ? 'Images in another order' : 'First card’s image on the right; other sizes'][i], { spot: cards[0].spot, cards });
+        })
         : [opt('Spot on the right', { spot: { name: spot, place: 'right' } }), opt('Spot on the left', { spot: { name: spot, place: 'left' } }), opt('Spot on the right; title broken later', { spot: { name: spot, place: 'right' }, title: alt })];
       // The latest free-text direction. Claude reads any note; the stand-in reads only a
       // title line break (‘break the title after Neighborhood’) and says so for anything else.

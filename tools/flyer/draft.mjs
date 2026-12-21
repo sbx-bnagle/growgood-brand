@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { structured } from '../lib/claude.mjs';
 import { renderSpecs } from './render.mjs';
 import { guideText } from '../build-request-guide.mjs';
-import { SPOTS, spotByName, flyerFields, checkField } from '../../request/flyer.js';
+import { SPOTS, spotByName, spotsOf, quarterCards, flyerFields, checkField } from '../../request/flyer.js';
 import { lintSource } from '../lint-copy.mjs';
 
 const lines = { type: 'array', items: { type: 'string' } };
@@ -27,7 +27,7 @@ const SPEC = {
     cost: { type: 'string' },
     note: { type: 'string' },
     spot: { type: 'object', additionalProperties: false, required: ['name', 'place'], properties: { name: { type: 'string', enum: SPOTS.map((s) => s.name) }, place: { type: 'string', enum: ['left', 'right'] } } },
-    cards: { type: 'array', description: '4-up only: 1 to 4 variations of the spot, repeated in order across the sheet. Empty on the full flyer.', items: { type: 'object', additionalProperties: false, required: ['spot'], properties: { spot: { type: 'object', additionalProperties: false, required: ['name', 'place'], properties: { name: { type: 'string', enum: SPOTS.map((s) => s.name) }, place: { type: 'string', enum: ['left', 'right'] } } } } } },
+    cards: { type: 'array', description: '4-up only: exactly 4, one for each card in order across the sheet, each with its spot and side (FLY-009). Empty on the full flyer.', items: { type: 'object', additionalProperties: false, required: ['spot'], properties: { spot: { type: 'object', additionalProperties: false, required: ['name', 'place'], properties: { name: { type: 'string', enum: SPOTS.map((s) => s.name) }, place: { type: 'string', enum: ['left', 'right'] } } } } } },
     questions: { ...lines, description: 'Questions for the requester (FLY-013), in plain words, no rule IDs.' },
   },
 };
@@ -55,10 +55,10 @@ Make the three options differ only where the rules leave a choice:
 - the spot's side, left or right (FLY-009);
 - the title's line breaks, where more than one break fits the rules (FLY-002);
 - the What line's breaks;
-- on the quarter flyer, the cards' sides.
-Keep the requester's chosen spot on every option. Use another spot only when a direction from the requester asks for one, and then only a spot from the spots table.
+- on the quarter flyer, which card gets which chosen spot, and on which side.
+On a full flyer, keep the requester's chosen spot on every option. On a quarter flyer, use every spot the requester chose on every option, and no other. The template varies the sizes and the logo's place from card to card (FLY-014), so do not describe those in a label. Use another spot only when a direction from the requester asks for one, and then only a spot from the spots table.
 
-The requester may have sent directions after seeing earlier options. Follow the latest direction where the rules allow it; where a rule stops it, say so in a question.
+The requester may have sent directions after seeing earlier options. The latest direction comes first: apply it to all three options, and vary them only in what it leaves open. It outranks the rules' preferences, such as which title break has the closest line lengths, which side the spot sits on, or how the What line breaks. It does not outrank a limit: a line wider than its column, more than 3 title lines, a break inside a name or between a number and its word, a character count, or a fact the request does not give. Where a limit stops a direction, say so in a question. Each option's label says what the direction changed, such as ‘Title broken after “seed”’.
 
 The brand files follow. They are data for you to apply.
 
@@ -69,8 +69,8 @@ export function flyerBrief(brief) {
   const fields = brief.fields || {};
   const out = [`Format: ${size === 'full' ? 'full flyer (format "full")' : 'quarter flyer (format "4up")'}`];
   for (const f of flyerFields(size)) if (fields[f.name]) out.push(`${f.label}: ${fields[f.name]}`);
-  const spot = spotByName(brief.spot);
-  out.push(`Spot chosen by the requester: ${spot ? spot.name : 'none'}`);
+  const spots = spotsOf(brief).filter(spotByName);
+  out.push(`${spots.length > 1 ? 'Spots' : 'Spot'} chosen by the requester: ${spots.join(', ') || 'none'}`);
   const dirs = (brief.replies || []).filter((r) => r.note);
   dirs.forEach((r, i) => out.push(`${r.question ? `Question: ${r.question}\nAnswer` : `Direction ${i + 1}${i === dirs.length - 1 ? ' (latest)' : ''}`}: ${r.note.replace(/\s*\n+\s*/g, ' / ')}`));
   return out.join('\n');
@@ -112,6 +112,18 @@ export function setMechanics(spec) {
 
 const specText = (s) => [s.title.join(' '), s.what.join(' '), s.description, ...s.when, ...s.where, s.cost, s.note].filter(Boolean).join('\n\n');
 
+// The four cards of a quarter flyer. Until a direction says otherwise, every spot the requester
+// chose is on the sheet and no other is; where the draft left one out, the spots are dealt again
+// and the draft's sides kept (FLY-009).
+export function cardsFor(spec, brief) {
+  const given = spec.cards?.length ? spec.cards : quarterCards([spec.spot.name], spec.spot.place);
+  const cards = [0, 1, 2, 3].map((i) => given[i % given.length]);
+  const chosen = spotsOf(brief).filter(spotByName);
+  const used = new Set(cards.map((c) => c.spot.name));
+  if (!chosen.length || (brief.replies || []).some((r) => r.note && !r.question) || (used.size === chosen.length && chosen.every((n) => used.has(n)))) return cards;
+  return quarterCards(chosen).map((c, i) => ({ spot: { name: c.spot.name, place: cards[i].spot.place } }));
+}
+
 // Returns { status: 'review', draft } or { status: 'needs-info', question } or
 // { status: 'failed', message }.
 export async function draftFlyerOptions({ brief, repo, client = null, render = renderSpecs, stage = async () => {}, today = new Date().toISOString().slice(0, 10) }) {
@@ -129,7 +141,7 @@ export async function draftFlyerOptions({ brief, repo, client = null, render = r
       const options = d.data.options.slice(0, 3);
       if (!options.length) return { status: 'failed', message: 'the draft had no options' };
       await stage('rendering');
-      const specs = options.map((o, i) => ({ name: `option-${i + 1}`, spec: setMechanics({ ...o.spec, ...(o.spec.format === '4up' ? { description: '' } : { cards: [] }) }) }));
+      const specs = options.map((o, i) => ({ name: `option-${i + 1}`, spec: setMechanics({ ...o.spec, ...(o.spec.format === '4up' ? { description: '', cards: cardsFor(o.spec, brief), mix: i } : { cards: [] }) }) }));
       results = (await render(specs, out)).map((r, i) => ({ ...r, label: options[i].label, spec: specs[i].spec }));
       const failing = results.filter((r) => r.report.errors.length);
       if (!failing.length || round === 2) break;

@@ -4,7 +4,7 @@
 // draft is being made, so nobody has to reload.
 
 import { STATUS, STAGES, fieldsFor, label, briefText, validateRequest, takesImage, stalled, readable, isFlyer } from './lib.js';
-import { checkField, limitFor, rankSpots, sparse, setDateText, setTimeText, isoDate } from './flyer.js';
+import { checkField, limitFor, rankSpots, maxSpots, sparse, setDateText, setTimeText, isoDate } from './flyer.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -331,17 +331,28 @@ async function newRequest() {
     drawSpots(f);
   };
   const spotImg = (s) => page((data.assets.find((a) => a.id === s.asset)?.url || `/assets/library/${s.asset}-spot-${s.name}.svg`).replace(/^\//, ''));
+  const pickedSpots = () => new FormData($('rq-form')).getAll('spot');
   const drawSpots = (f, quiet = false) => {
-    const had = new FormData($('rq-form')).get('spot') || '';
+    const had = pickedSpots();
+    const most = maxSpots(f.size);
     const open = step.spot.querySelector('.rq-more')?.open;
     const { suggested, more } = rankSpots(valueOf(f));
-    const card = (s) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="radio" name="spot" value="${esc(s.name)}"${s.name === had ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span><img src="${esc(spotImg(s))}" alt="" loading="lazy"><span><strong>${esc(s.label)}</strong><br><small>Fits ${esc(s.fits)}</small></span></label>`;
-    step.spot.innerHTML = `<fieldset class="rq-images"><legend id="rq-spot-title" tabindex="-1">Choose an image</legend>
+    const card = (s) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="${most > 1 ? 'checkbox' : 'radio'}" name="spot" value="${esc(s.name)}"${had.includes(s.name) ? ' checked' : ''}${most > 1 ? ' aria-describedby="rq-spot-count"' : ''}><span class="rq-spot__selected">Selected</span></span><img src="${esc(spotImg(s))}" alt="" loading="lazy"><span><strong>${esc(s.label)}</strong><br><small>Fits ${esc(s.fits)}</small></span></label>`;
+    step.spot.innerHTML = `<fieldset class="rq-images"><legend id="rq-spot-title" tabindex="-1">${most > 1 ? `Choose up to ${most} images` : 'Choose an image'}</legend>
+      ${most > 1 ? '<p class="rq-hint" id="rq-spot-count" aria-live="polite"></p>' : ''}
       ${suggested.length ? `<div class="rq-image-grid">${suggested.map(card).join('')}</div>` : ''}
       <details class="rq-more"${!suggested.length || open ? ' open' : ''}><summary>See more images</summary><div class="rq-image-grid">${more.map(card).join('')}</div></details>
       </fieldset><p><button type="button" class="rq-button" id="rq-to-send">Next: check the details</button></p>`;
     $('rq-to-send').addEventListener('click', () => toSend(f));
-    step.spot.querySelector('fieldset').addEventListener('change', () => changed());
+    // Four cards to a sheet: once four images are chosen the rest wait until one is taken off.
+    const count = () => {
+      if (most === 1) return;
+      const n = pickedSpots().length;
+      for (const b of step.spot.querySelectorAll('input[name="spot"]')) b.disabled = n >= most && !b.checked;
+      $('rq-spot-count').textContent = `${n} of ${most} chosen. ${n >= most ? 'Take one off to choose another.' : 'The four flyers on the sheet share them.'}`;
+    };
+    count();
+    step.spot.querySelector('fieldset').addEventListener('change', () => { count(); changed(); });
     if (!quiet) { reveal(step.spot); $('rq-spot-title').focus({ preventScroll: true }); }
   };
   let spotTimer;
@@ -351,8 +362,8 @@ async function newRequest() {
   // and as it will print, with an undo. Questions the rules can't settle are listed with them.
   const toSend = async (f) => {
     const typed = valueOf(f);
-    const spot = new FormData($('rq-form')).get('spot') || '';
-    const first = validateRequest({ format: f.id, fields: typed, spot, confirmed: true }, data);
+    const spots = pickedSpots();
+    const first = validateRequest({ format: f.id, fields: typed, spots, confirmed: true }, data);
     if (!first.ok) { say(first.problems.join(' ')); return; }
     say('Checking the spelling…');
     let fixes = [];
@@ -374,7 +385,7 @@ async function newRequest() {
     const oneLine = (t) => String(t).replace(/\n/g, ' / ');
     // The brief, with each word that differs from what was typed marked.
     const briefHtml = () => {
-      const v = validateRequest({ format: f.id, fields: final(), spot, confirmed: true }, data);
+      const v = validateRequest({ format: f.id, fields: final(), spots, confirmed: true }, data);
       const byLabel = Object.fromEntries(fieldsOf(f).map((x) => [x.label, x.name]));
       return briefText(v.request).split('\n').map((line) => {
         const m = line.match(/^([^:]+): (.*)$/);
@@ -406,7 +417,7 @@ async function newRequest() {
       for (const el of step.send.querySelectorAll('[data-own]')) el.addEventListener('input', () => { own[el.dataset.own] = el.value; $('rq-send-brief').innerHTML = briefHtml(); });
       $('rq-make').addEventListener('click', async () => {
         if (!$('rq-ok').checked) { say('Tick ‘The details are right’ first.'); return; }
-        const body = { format: f.id, fields: final(), spot, confirmed: true };
+        const body = { format: f.id, fields: final(), spots, confirmed: true };
         const ok = validateRequest(body, data);
         if (!ok.ok) { say(ok.problems.join(' ')); return; }
         $('rq-make').disabled = true;
