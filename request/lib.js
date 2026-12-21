@@ -35,6 +35,13 @@ export const stalled = (r, now = Date.now()) => r.status === 'drafting' && now -
 export const takesImage = (format) => format.kind !== 'flyer' && (format.image === true || (format.outputs || []).some((o) => (o.parts || []).includes('art-placeholder')));
 export const isFlyer = (format) => format?.kind === 'flyer';
 
+// Social media images (D-077): a post and a story, and an event banner when asked. The picture is
+// a photo or a render from the library, whole or cut to a spot’s shape; with none, a spot or the logo.
+export const isSocial = (format) => format?.kind === 'social';
+export const picturesFor = (format, assets = []) => (isSocial(format) ? assets.filter((a) => ['photo', 'illustration'].includes(a.type)) : assets);
+// The files a request makes: every output, except an optional one it did not ask for.
+export const outputsFor = (format, request = {}) => (format.outputs || []).filter((o) => !o.option || request[o.option] === true);
+
 // The fields a format asks the requester for: each request-sourced param of its parts, in order,
 // once, except those the format omits. Required when any part’s contract requires it.
 export function fieldsFor(format, contracts) {
@@ -50,7 +57,7 @@ export function fieldsFor(format, contracts) {
     }
   }
   // Fields a format names itself, such as a journal post’s (D-059).
-  for (const f of format.fields || []) out.set(f.name, { name: f.name, type: f.type, notes: f.notes || '', required: !!f.required, ...(f.values ? { values: f.values } : {}) });
+  for (const f of format.fields || []) out.set(f.name, { name: f.name, type: f.type, notes: f.notes || '', required: !!f.required, ...(f.values ? { values: f.values } : {}), ...(f.limit ? { limit: f.limit } : {}), ...(f.rows ? { rows: f.rows } : {}) });
   return [...out.values()];
 }
 
@@ -64,8 +71,8 @@ export function validateRequest(body, data) {
   const typed = Object.fromEntries(Object.entries(body.fields || {}).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : '']));
   for (const f of fieldsFor(format, data.contracts || {})) {
     const v = typeof body.fields?.[f.name] === 'string' ? body.fields[f.name].trim() : '';
-    const max = flyer ? limitFor(format.size, f.name, typed) : f.type === 'longtext' ? LIMITS.longtext : LIMITS.field;
-    if (v.replace(/\n/g, ' ').length > max) problems.push(flyer ? `${f.label} is ${v.replace(/\n/g, ' ').length} characters; the most is ${max}.` : `${label(f.name)} is too long.`);
+    const max = flyer ? limitFor(format.size, f.name, typed) : f.limit ? f.limit : f.type === 'longtext' ? LIMITS.longtext : LIMITS.field;
+    if (v.replace(/\n/g, ' ').length > max) problems.push(f.limit ? `${f.label || label(f.name)} is ${v.replace(/\n/g, ' ').length} characters; the most is ${max}.` : `${label(f.name)} is too long.`);
     if (flyer && ['when', 'where'].includes(f.name) && v.split('\n').filter(Boolean).length > 3) problems.push(`${f.label} has more than three lines.`);
     if (v && f.values && !f.values.some((x) => x.value === v)) problems.push(`Choose a ${label(f.name).toLowerCase()} from the list.`);
     if (f.required && !v) problems.push(`${f.label || label(f.name)} is needed.`);
@@ -75,7 +82,7 @@ export function validateRequest(body, data) {
   if (notes.length > LIMITS.notes) problems.push('The notes are too long.');
   // An optional approved image, by its register id (D-009, D-058).
   const image = typeof body.image === 'string' ? body.image.trim() : '';
-  if (image && (!takesImage(format) || !(data.assets || []).some((a) => a.id === image))) problems.push('Choose an image from the approved list.');
+  if (image && (!takesImage(format) || !picturesFor(format, data.assets).some((a) => a.id === image))) problems.push('Choose an image from the approved list.');
   if (format.ladder === 'brief' && !notes) problems.push('Describe the page you need.');
   // A flyer’s spots, from the spots table, that the rules allow for this event (FLY-008): one on a
   // full flyer, up to four on a quarter flyer (FLY-009).
@@ -87,9 +94,17 @@ export function validateRequest(body, data) {
     else if (spots.some((x) => !spotByName(x) || !allowed.includes(x))) problems.push('Choose a spot from the list.');
     else if (spots.length > most) problems.push(most === 1 ? 'Choose one spot.' : `Choose up to ${most} spots.`);
   }
+  // A social image’s picture (D-077): with an image, the spot whose shape it is cut to, if any;
+  // with none, the spot shown instead, or else the logo.
+  const social = isSocial(format);
+  const named = (k) => (social && typeof body[k] === 'string' ? body[k].trim() : '');
+  const mask = image ? named('mask') : '';
+  const spot = image ? '' : named('spot');
+  if (mask && !spotByName(mask)) problems.push('Choose a shape from the list.');
+  if (spot && !spotByName(spot)) problems.push('Choose a spot from the list.');
   // Review gate G1: the requester confirms the brief as it was read back (CLAIM-002).
   if (body.confirmed !== true) problems.push('Confirm the brief before sending it.');
-  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}) } };
+  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, mask, spot, banner: body.banner === true } : {}) } };
 }
 
 const LABELS = { name: 'Event name', what: 'What it is', when: 'When', where: 'Where', cost: 'Cost', link: 'Button label', href: 'Link', title: 'Title', category: 'Category', points: 'What it says', links: 'Links' };
@@ -103,7 +118,12 @@ export function briefText(request, assets = []) {
   const lines = [`Format: ${request.formatName}`];
   for (const [k, v] of Object.entries(request.fields || {})) lines.push(`${labelIn(request, k)}: ${String(v).replace(/\n/g, ' / ')}`);
   // An image by what it shows, never by its register number.
-  if (request.image) {
+  if (request.kind === 'social') {
+    const a = assets.find((x) => x.id === request.image);
+    lines.push(`Picture: ${request.image ? a?.alt || 'chosen from the library' : request.spot ? `${spotByName(request.spot)?.label || request.spot} spot` : 'the logo'}`);
+    if (request.mask) lines.push(`Cut to the shape of: ${spotByName(request.mask)?.label || request.mask}`);
+    lines.push(`Images: post, story${request.banner ? ', Facebook event banner' : ''}`);
+  } else if (request.image) {
     const a = assets.find((x) => x.id === request.image);
     lines.push(`Image: ${a ? a.alt : 'chosen from the library'}`);
   } else if (request.image === '') lines.push('Image: none');

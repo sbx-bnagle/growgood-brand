@@ -3,8 +3,8 @@
 // /api/requests on the same site, behind the same sign-in. Pages update by themselves while a
 // draft is being made, so nobody has to reload.
 
-import { STATUS, STAGES, fieldsFor, label, briefText, validateRequest, takesImage, stalled, readable, isFlyer } from './lib.js';
-import { checkField, limitFor, rankSpots, maxSpots, sparse, setDateText, setTimeText, isoDate } from './flyer.js';
+import { STATUS, STAGES, fieldsFor, label, briefText, validateRequest, takesImage, stalled, readable, isFlyer, isSocial, picturesFor } from './lib.js';
+import { SPOTS, checkField, limitFor, rankSpots, maxSpots, sparse, setDateText, setTimeText, isoDate } from './flyer.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -50,6 +50,22 @@ function poll(fn, ms) {
 function imagePicker(assets) {
   const option = (a) => `<label class="rq-image"><input type="radio" name="image" value="${esc(a.id)}"><img src="${esc(page(a.url.replace(/^\//, '')))}" alt="" loading="lazy"><span>${esc(a.alt)}<br><small>${esc(a.type)}</small></span></label>`;
   return `<fieldset class="rq-images"><legend>Image (optional)</legend><p class="rq-hint">Only approved images can be used. A small image may be flagged as too low in resolution for print.</p><label class="rq-image rq-image--none"><input type="radio" name="image" value="" checked><span>No image yet: the art placeholder holds its place</span></label><div class="rq-image-grid">${assets.map(option).join('')}</div></fieldset>`;
+}
+
+// A social image’s picture (D-077): a photo or render, then the shape it is cut to; or, with
+// neither photo nor render, a spot or the logo. Only the part that applies shows.
+function socialPicker(format, assets, spotUrl) {
+  const card = (name, value, picture, text, checked = false) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span>${picture}<span>${text}</span></label>`;
+  const img = (src) => `<img src="${esc(src)}" alt="" loading="lazy">`;
+  const lib = (a) => page(a.url.replace(/^\//, ''));
+  const blank = '<span class="rq-shape rq-shape--none" aria-hidden="true"></span>';
+  return `<fieldset class="rq-images"><legend>Photo or render (optional)</legend><p class="rq-hint">Only approved images can be used. A small image may be flagged as too low in resolution.</p>
+      <div class="rq-image-grid">${card('image', '', blank, '<strong>None</strong><br><small>Use a spot or the logo</small>', true)}${picturesFor(format, assets).map((a) => card('image', a.id, img(lib(a)), `${esc(a.alt)}<br><small>${esc(a.type)}</small>`)).join('')}</div></fieldset>
+    <fieldset class="rq-images" id="rq-shapes" hidden><legend>Cut the image to a shape (optional)</legend><p class="rq-hint">Check that the shape doesn’t cut off anyone’s face.</p>
+      <div class="rq-image-grid">${card('mask', '', '<span class="rq-shape" aria-hidden="true"></span>', '<strong>None</strong><br><small>The whole image</small>', true)}${SPOTS.map((s) => card('mask', s.name, `<span class="rq-shape" aria-hidden="true" style="--rq-mask: url('${esc(page(`assets/masks/${s.name}.png`))}')"></span>`, `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>
+    <fieldset class="rq-images" id="rq-standins"><legend>Spot or logo</legend>
+      <div class="rq-image-grid">${card('spot', '', img(lib({ url: '/assets/library/A-0032-primary.svg' })), '<strong>Logo</strong>', true)}${SPOTS.map((s) => card('spot', s.name, img(spotUrl(s)), `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>
+    <fieldset class="rq-images"><legend>Event banner</legend><p><label><input type="checkbox" name="banner" id="rq-banner"> Include a Facebook event banner</label></p></fieldset>`;
 }
 
 // One form control for a field: a list for a choice, a box for long text, else a line. A field
@@ -120,20 +136,33 @@ async function newRequest() {
     if (!f) { step.fields.hidden = true; return; }
     if (isFlyer(f)) drawFlyer(f); else drawOther(f);
     for (const x of fieldsOf(f)) { const el = $(`rq-f-${x.name}`); if (el && values[x.name] != null) el.value = values[x.name]; }
-    if (isFlyer(f)) { whenRows.fill(values.when || ''); for (const x of fieldsOf(f)) count(f, x.name); prompts(f); }
+    if (isFlyer(f)) { whenRows.fill(values.when || ''); prompts(f); }
+    for (const x of fieldsOf(f)) if (x.limit) count(f, x.name);
     reveal(step.fields);
   };
 
   // ---- any format but a flyer: its fields, an image, notes, then the read-back (G1) ----
   const drawOther = (f) => {
     const brief = f.ladder === 'brief';
-    step.fields.innerHTML = fieldsOf(f).map(fieldHtml).join('') + (takesImage(f) ? imagePicker(data.assets || []) : '')
+    step.fields.innerHTML = fieldsOf(f).map(fieldHtml).join('') + (isSocial(f) ? socialPicker(f, data.assets || [], spotImg) : takesImage(f) ? imagePicker(data.assets || []) : '')
       + `<p class="rq-field"><label for="rq-notes">${brief ? 'Describe the page you need' : 'Anything else the draft should know'}</label><textarea id="rq-notes" name="notes" rows="4" maxlength="2000" placeholder="${brief ? 'What it is for, what it says, and any facts it must include' : ''}"></textarea></p>`
       + '<p><button type="submit" class="rq-button">Check the brief</button></p>';
+    for (const x of fieldsOf(f)) if (x.limit) { const el = $(`rq-f-${x.name}`); el.addEventListener('input', () => count(f, x.name)); }
+    if (isSocial(f)) {
+      const follow = () => {
+        const a = (data.assets || []).find((x) => x.id === new FormData($('rq-form')).get('image'));
+        $('rq-shapes').hidden = !a;
+        $('rq-standins').hidden = !!a;
+        $('rq-shapes').style.setProperty('--rq-photo', a ? `url('${page(a.url.replace(/^\//, ''))}')` : 'none');
+      };
+      for (const el of step.fields.querySelectorAll('input[name="image"]')) el.addEventListener('change', follow);
+      follow();
+    }
   };
   const otherBody = () => {
     const f = chosen();
-    return { format: f.id, fields: valueOf(f), notes: $('rq-notes')?.value || '', image: takesImage(f) ? (new FormData($('rq-form')).get('image') || '') : '' };
+    const form = new FormData($('rq-form'));
+    return { format: f.id, fields: valueOf(f), notes: $('rq-notes')?.value || '', image: takesImage(f) ? (form.get('image') || '') : '', ...(isSocial(f) ? { mask: form.get('mask') || '', spot: form.get('spot') || '', banner: form.get('banner') === 'on' } : {}) };
   };
 
   // ---- a flyer: the fields, with drafting help in a sidebar ----
@@ -248,7 +277,7 @@ async function newRequest() {
   const count = (f, name) => {
     const el = $(`rq-f-${name}`); const out = $(`rq-c-${name}`);
     if (!el || !out) return;
-    const max = limitFor(f.size, name, valueOf(f));
+    const max = isFlyer(f) ? limitFor(f.size, name, valueOf(f)) : fieldsOf(f).find((x) => x.name === name).limit;
     const n = el.value.trim().replace(/\n/g, ' ').length;
     out.textContent = `${n} / ${max}`;
     out.classList.toggle('rq-count--over', n > max);

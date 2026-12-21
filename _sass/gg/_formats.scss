@@ -75,6 +75,32 @@
 .gg-social .gg-event--long-name .gg-type-h2 { font-size: var(--gg-type-h1-size); line-height: var(--gg-type-h1-line); }
 .gg-social--cover .gg-event:not(.gg-event--long-details) .gg-type-body { font-size: var(--gg-type-lead-size); line-height: var(--gg-type-lead-line); }
 
+// A social image (D-077): the title, a story’s details, and one picture, which takes the room the
+// words leave. Provisional until the layout and color examples are in.
+.gg-social-image { display: flex; flex-direction: column; gap: var(--gg-space-md); flex: 1 1 0; min-width: 0; min-height: 0; }
+.gg-social-image__words { display: flex; flex-direction: column; gap: var(--gg-space-sm); padding-top: var(--gg-space-sm); } // the title’s letters reach above its line
+.gg-social-image__title { margin: 0; font-size: var(--gg-type-display-size); line-height: var(--gg-type-display-line); font-weight: var(--gg-type-display-weight); overflow-wrap: break-word; }
+.gg-social-image--long-title .gg-social-image__title { font-size: var(--gg-type-h1-size); line-height: var(--gg-type-h1-line); }
+.gg-social-image__details { margin: 0; padding-bottom: var(--gg-space-xxs); font-size: var(--gg-type-lead-size); line-height: var(--gg-type-lead-line); }
+.gg-social-image--long-details .gg-social-image__details { font-size: var(--gg-type-h2-size); line-height: var(--gg-type-h2-line); }
+.gg-social-image__picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  .gg-wordmark { width: 60%; }
+  .gg-wordmark img { display: block; width: 100%; height: auto; }
+}
+.gg-social-image__photo, .gg-social-image__spot { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.gg-social-image__spot { object-fit: contain; }
+.gg-social-image__photo--cut { mask: var(--gg-mask) center / contain no-repeat; }
+// In a story the logo stays above what the app draws over the bottom 35% (D-076).
+.gg-social--story .gg-social-image__picture:has(.gg-wordmark) { align-items: flex-start; .gg-wordmark { width: 40%; } }
+.gg-social--cover .gg-social-image { flex-direction: row-reverse; align-items: stretch; }
+.gg-social--cover .gg-social-image__words { flex: 1 1 0; min-width: 0; justify-content: center; }
+
 @media print {
   @page { margin: 0; }
   .gg-format-body { background: none; }

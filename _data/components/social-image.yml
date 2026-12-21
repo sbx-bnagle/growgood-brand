@@ -1,0 +1,39 @@
+name: Social image
+include: gg/social-image.html
+summary: A social image’s title, its details on a story, and one picture. The picture is a photo or render, whole or cut to a spot’s shape; a spot; or the logo.
+formats: [social]
+decisions: [D-063, D-076, D-077]
+rules: [IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-005]
+params:
+  - name: title
+    type: text
+    required: true
+    source: request
+    notes: The only words on a post or an event banner.
+  - name: details
+    type: text
+    required: false
+    source: request
+    notes: For a story. For an event, the date and time, then the place, each on its own line.
+  - name: image
+    type: asset
+    required: false
+    source: assets
+    notes: The register id of an approved photo or illustration.
+  - name: mask
+    type: enum
+    values: [aster, bird, fern, glove, oak, pruner, rabbit, watercan, worm]
+    required: false
+    source: assets
+    notes: The spot whose silhouette the image is cut to, from assets/masks (tools/build-masks.mjs). Empty shows the whole image.
+  - name: spot
+    type: asset
+    required: false
+    source: assets
+    notes: With no image, the register id of a spot to show instead. With neither, the logo is the picture.
+data: [assets.items]
+examples:
+  - title: With no image or spot
+    params: { title: Title, details: "Date and time, then the place" }
+  - title: A spot
+    params: { title: Title, spot: A-0023 }

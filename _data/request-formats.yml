@@ -24,8 +24,31 @@
     - { render: postcard-sheet, name: front, parts: [art-placeholder, wordmark] }
     - { render: postcard-sheet, name: back, parts: [event-details, wordmark] }
   omit: [link, href]
+- id: social
+  name: Social media images
+  kind: social
+  # D-077. A post and a story, and an event banner when asked. `fields` lists the words each one shows.
+  summary: A post and a story for Instagram and Facebook, and a Facebook event banner if you need one.
+  image: true
+  outputs:
+    - { name: post, render: social-feed, parts: [social-image], fields: [title] }
+    - { name: story, render: social-story, parts: [social-image], fields: [title, details] }
+    - { name: event-banner, render: social-cover, parts: [social-image], fields: [title], option: banner }
+  fields:
+    - name: title
+      type: text
+      required: true
+      limit: 60
+      notes: On every image.
+    - name: details
+      type: longtext
+      required: false
+      limit: 160
+      rows: 4
+      notes: On the story only. For an event, give the date and time, then the place, each on its own line.
 - id: social-feed
   name: Feed post
+  menu: false # replaced on the menu by social (D-077); kept for requests already made
   # D-008
   summary: Instagram and Facebook, 1080×1350px.
   outputs:
@@ -33,6 +56,7 @@
   omit: [link, href]
 - id: social-story
   name: Story
+  menu: false
   # D-008
   summary: Instagram and Facebook, 1080×1920px.
   outputs:
@@ -40,6 +64,7 @@
   omit: [link, href]
 - id: social-cover
   name: Event cover
+  menu: false
   # D-008
   summary: Facebook event, 1920×1005px.
   outputs:

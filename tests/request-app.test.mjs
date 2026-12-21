@@ -3,11 +3,11 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fieldsFor, validateRequest, briefText, newId, takesImage, stalled, readable } from '../request/lib.js';
+import { fieldsFor, outputsFor, picturesFor, validateRequest, briefText, newId, takesImage, stalled, readable } from '../request/lib.js';
 import { signedInEmail, HttpError } from '../request-app/access.mjs';
 import * as app from '../request-app/app.mjs';
 import { loadData, draftRequest, draftSchema, partsFor, templateText } from '../tools/draft-request.mjs';
@@ -48,6 +48,35 @@ test('an approved image can be chosen for a format with art, and is read back wi
   assert.ok(logos.length > 0);
   for (const logo of logos) assert.deepEqual(validateRequest({ ...base, image: logo.id }, DATA).problems, ['Choose an image from the approved list.'], 'a logo is not offered as art');
   assert.equal(validateRequest(base, DATA).request.image, undefined);
+});
+
+test('social media images: a title, optional details, one picture, and a banner when asked (D-077)', () => {
+  const f = fmt('social');
+  assert.deepEqual(DATA.formats.filter((x) => x.menu !== false && /^social/.test(x.id)).map((x) => x.id), ['social'], 'one entry on the menu');
+  assert.deepEqual(fieldsFor(f, DATA.contracts).map((x) => [x.name, x.required, x.limit]), [['title', true, 60], ['details', false, 160]]);
+  assert.ok(picturesFor(f, DATA.assets).every((a) => ['photo', 'illustration'].includes(a.type)));
+  const base = { format: 'social', confirmed: true, fields: { title: 'Seed swap' } };
+  const plain = validateRequest(base, DATA);
+  assert.equal(plain.ok, true, plain.problems.join(' '));
+  assert.deepEqual([plain.request.image, plain.request.mask, plain.request.spot, plain.request.banner], ['', '', '', false]);
+  assert.deepEqual(outputsFor(f, plain.request).map((o) => o.name), ['post', 'story']);
+  assert.equal(briefText(plain.request, DATA.assets), 'Format: Social media images\nTitle: Seed swap\nPicture: the logo\nImages: post, story');
+
+  const cut = validateRequest({ ...base, fields: { title: 'Seed swap', details: 'Saturday, March 6\nThe library' }, image: 'A-0021', mask: 'rabbit', spot: 'oak', banner: true }, DATA).request;
+  assert.deepEqual([cut.mask, cut.spot], ['rabbit', ''], 'an image leaves no room for a spot');
+  assert.match(briefText(cut, DATA.assets), /\nPicture: Leah Fagan.*\nCut to the shape of: Rabbit\nImages: post, story, Facebook event banner$/);
+  const [post, story, banner] = outputsFor(f, cut);
+  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', image: 'A-0021', mask: 'rabbit' });
+  assert.equal(partsFor(story, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, 'Saturday, March 6\nThe library');
+  assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, undefined, 'only a story shows the details');
+  assert.deepEqual(partsFor(post, { title: 'A' }, DATA.contracts, '', { spot: 'aster' })[0].params, { title: 'A', spot: 'A-0023' });
+
+  const spot = validateRequest({ ...base, mask: 'rabbit', spot: 'aster' }, DATA).request;
+  assert.deepEqual([spot.mask, spot.spot], ['', 'aster'], 'no shape without an image');
+  assert.deepEqual(validateRequest({ ...base, image: 'A-0023' }, DATA).problems, ['Choose an image from the approved list.'], 'a spot is not a photo');
+  assert.deepEqual(validateRequest({ ...base, image: 'A-0021', mask: 'x' }, DATA).problems, ['Choose a shape from the list.']);
+  assert.deepEqual(validateRequest({ ...base, fields: { title: 'x'.repeat(61) } }, DATA).problems, ['Title is 61 characters; the most is 60.']);
+  for (const s of parseYaml(readFileSync('_data/components/social-image.yml', 'utf8')).params.find((p) => p.name === 'mask').values) assert.ok(existsSync(`assets/masks/${s}.png`), `${s} has a shape`);
 });
 
 test('a draft stalls after 25 minutes', () => {

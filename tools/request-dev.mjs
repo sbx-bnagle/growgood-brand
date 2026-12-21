@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import * as app from '../request-app/app.mjs';
 import { draftRequest } from './draft-request.mjs';
 import { flyerFields, checkField, quarterCards } from '../request/flyer.js';
+import { label } from '../request/lib.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(ROOT, '_site');
@@ -115,6 +116,12 @@ function stubClient() {
         options[0].label += ' (the local stand-in can’t read your note; Claude can)';
       }
       return { ask: '', options };
+    }
+    // Any other format’s words, as typed (D-057, D-077). A break in a field is ‘ / ’ in the brief.
+    if (schema.properties.ladder && schema.properties.fields) {
+      const brief = (user.match(/<brief>\n([\s\S]*?)\n<\/brief>/) || [])[1] || '';
+      const fields = Object.fromEntries(Object.keys(schema.properties.fields.properties).map((k) => [k, ((brief.match(new RegExp(`^${label(k)}: (.*)$`, 'm')) || [])[1] || '').replace(/ \/ /g, '\n')]));
+      return { ladder: 'make', note: 'The local stand-in sets the words as typed. Claude puts them in house style.', question: '', fields };
     }
     if (schema.properties.fields && /^Fields so far:/m.test(user)) {
       return { fields: Object.fromEntries(Object.keys(schema.properties.fields.properties).map((k) => [k, ''])), questions: ['The stand-in can’t add text. With the API key set, Claude fills in the thin fields from what is there.'] };

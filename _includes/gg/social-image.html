@@ -1,0 +1,26 @@
+{%- comment -%}
+  A social image (D-077): the title, the details on a story, and one picture. The layout is
+  provisional until Brad’s layout and color examples are in. Contract: _data/components/social-image.yml
+{%- endcomment -%}
+{%- assign si_title = include.title | append: "" -%}
+{%- assign si_details = include.details | append: "" | strip -%}
+{%- assign si_photo = site.data.assets.items | where: "id", include.image | first -%}
+{%- assign si_spot = site.data.assets.items | where: "id", include.spot | first -%}
+{%- if include.mask and include.mask != "" -%}{%- capture si_mask -%}/assets/masks/{{ include.mask }}.png{%- endcapture -%}{%- else -%}{%- assign si_mask = "" -%}{%- endif -%}
+<div class="gg-social-image{% if si_title.size > 32 %} gg-social-image--long-title{% endif %}{% if si_details.size > 90 %} gg-social-image--long-details{% endif %}">
+  <div class="gg-social-image__words">
+    <h2 class="gg-social-image__title">{{ si_title | escape }}</h2>
+    {%- if si_details != "" %}
+    <p class="gg-social-image__details">{{ si_details | escape | newline_to_br }}</p>
+    {%- endif %}
+  </div>
+  <div class="gg-social-image__picture">
+    {%- if si_photo %}
+    <img class="gg-social-image__photo{% if si_mask != "" %} gg-social-image__photo--cut{% endif %}" src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}"{% if si_mask != "" %} style="--gg-mask: url('{{ si_mask | relative_url }}')"{% endif %}>
+    {%- elsif si_spot %}
+    <img class="gg-social-image__spot" src="{{ si_spot.url | relative_url }}" alt="{{ si_spot.alt | escape }}">
+    {%- else %}
+    {% include gg/wordmark.html %}
+    {%- endif %}
+  </div>
+</div>
