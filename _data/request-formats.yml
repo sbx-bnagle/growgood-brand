@@ -27,12 +27,12 @@
 - id: social
   name: Social media images
   kind: social
-  # D-077. A post and a story, and an event banner when asked. `fields` lists the words each one shows.
+  # D-077. A post and a story, and an event banner when asked. `fields` lists the words each one shows; `logo` adds the small logo (D-078).
   summary: A post and a story for Instagram and Facebook, and a Facebook event banner if you need one.
   image: true
   outputs:
-    - { name: post, render: social-feed, parts: [social-image], fields: [title] }
-    - { name: story, render: social-story, parts: [social-image], fields: [title, details] }
+    - { name: post, render: social-feed, parts: [social-image], fields: [title], logo: true }
+    - { name: story, render: social-story, parts: [social-image], fields: [title, details], logo: true }
     - { name: event-banner, render: social-cover, parts: [social-image], fields: [title], option: banner }
   fields:
     - name: title

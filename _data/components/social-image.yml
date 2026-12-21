@@ -2,8 +2,8 @@ name: Social image
 include: gg/social-image.html
 summary: A social image’s title, its details on a story, and one picture. The picture is a photo or render, whole or cut to a spot’s shape; a spot; or the logo.
 formats: [social]
-decisions: [D-063, D-076, D-077]
-rules: [IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-005]
+decisions: [D-063, D-076, D-077, D-078]
+rules: [IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-002, LOGO-005]
 params:
   - name: title
     type: text
@@ -31,9 +31,15 @@ params:
     required: false
     source: assets
     notes: With no image, the register id of a spot to show instead. With neither, the logo is the picture.
+  - name: logo
+    type: bool
+    required: false
+    default: false
+    source: fixed
+    notes: On a post and a story, the one-line logo above the title (LOGO-002). Left out when the logo is already the picture.
 data: [assets.items]
 examples:
   - title: With no image or spot
     params: { title: Title, details: "Date and time, then the place" }
-  - title: A spot
-    params: { title: Title, spot: A-0023 }
+  - title: A spot, with the small logo
+    params: { title: Title, spot: A-0023, logo: true }

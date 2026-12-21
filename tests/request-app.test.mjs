@@ -66,10 +66,13 @@ test('social media images: a title, optional details, one picture, and a banner 
   assert.deepEqual([cut.mask, cut.spot], ['rabbit', ''], 'an image leaves no room for a spot');
   assert.match(briefText(cut, DATA.assets), /\nPicture: Leah Fagan.*\nCut to the shape of: Rabbit\nImages: post, story, Facebook event banner$/);
   const [post, story, banner] = outputsFor(f, cut);
-  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', image: 'A-0021', mask: 'rabbit' });
+  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', image: 'A-0021', mask: 'rabbit', logo: true });
+  assert.equal(partsFor(story, cut.fields, DATA.contracts, cut.image, cut)[0].params.logo, true);
+  assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.logo, undefined, 'no logo on an event banner (D-078)');
+  assert.equal(partsFor(post, { title: 'A' }, DATA.contracts, '', {})[0].params.logo, undefined, 'the logo is not repeated');
   assert.equal(partsFor(story, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, 'Saturday, March 6\nThe library');
   assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, undefined, 'only a story shows the details');
-  assert.deepEqual(partsFor(post, { title: 'A' }, DATA.contracts, '', { spot: 'aster' })[0].params, { title: 'A', spot: 'A-0023' });
+  assert.deepEqual(partsFor(post, { title: 'A' }, DATA.contracts, '', { spot: 'aster' })[0].params, { title: 'A', spot: 'A-0023', logo: true });
 
   const spot = validateRequest({ ...base, mask: 'rabbit', spot: 'aster' }, DATA).request;
   assert.deepEqual([spot.mask, spot.spot], ['', 'aster'], 'no shape without an image');

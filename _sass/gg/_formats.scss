@@ -79,6 +79,8 @@
 // words leave. Provisional until the layout and color examples are in.
 .gg-social-image { display: flex; flex-direction: column; gap: var(--gg-space-md); flex: 1 1 0; min-width: 0; min-height: 0; }
 .gg-social-image__words { display: flex; flex-direction: column; gap: var(--gg-space-sm); padding-top: var(--gg-space-sm); } // the title’s letters reach above its line
+// The one-line logo, about 150px wide on a phone (D-078).
+.gg-social-image__logo { width: 416px; max-width: 100%; .gg-wordmark, img { display: block; width: 100%; height: auto; } }
 .gg-social-image__title { margin: 0; font-size: var(--gg-type-display-size); line-height: var(--gg-type-display-line); font-weight: var(--gg-type-display-weight); overflow-wrap: break-word; }
 .gg-social-image--long-title .gg-social-image__title { font-size: var(--gg-type-h1-size); line-height: var(--gg-type-h1-line); }
 .gg-social-image__details { margin: 0; padding-bottom: var(--gg-space-xxs); font-size: var(--gg-type-lead-size); line-height: var(--gg-type-lead-line); }

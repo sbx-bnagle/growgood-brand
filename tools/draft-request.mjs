@@ -209,6 +209,8 @@ export function partsFor(output, fields, contracts, image = '', brief = {}) {
       const params = Object.fromEntries((output.fields || []).filter((k) => fields[k]).map((k) => [k, fields[k]]));
       if (image) Object.assign(params, { image, ...(brief.mask ? { mask: brief.mask } : {}) });
       else if (brief.spot) params.spot = spotByName(brief.spot).asset;
+      // The small logo, unless the logo is already the picture (D-078).
+      if (output.logo && (params.image || params.spot)) params.logo = true;
       return { component: id, params };
     }
     if (id === 'art-placeholder' && image) return { component: 'image', params: { id: image } };

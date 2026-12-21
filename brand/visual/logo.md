@@ -4,13 +4,13 @@ title: Logo
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.2.0
-last_reviewed: 2026-12-11
+version: 0.3.0
+last_reviewed: 2026-12-21
 lane: fixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: LOGO
 depends_on: [asset-library, system.components]
-decisions: [D-025, D-037, D-053, D-062, D-063]
+decisions: [D-025, D-037, D-053, D-062, D-063, D-078]
 ---
 
 # Logo
@@ -23,8 +23,8 @@ The Grow Good wordmark, and which version goes where. The current mark is provis
 *Why:* the include finds the approved logo row by variant, so a new mark reaches every format by changing the register, not the templates (D-037).
 *Check:* `components:check`; reviewer.
 
-**LOGO-002.** Use the `primary` variant everywhere until another variant is approved and listed here. `hor-1`, the one-line mark, is for the playbook masthead, followed by ‘| playbook’; under 640px the masthead uses `tri` instead (D-073).
-*Why:* one variant exists. More are expected for different contexts, each added as a register row, a component variant and a rule here.
+**LOGO-002.** Use the `primary` variant everywhere until another variant is approved and listed here. `hor-1`, the one-line mark, is for the playbook masthead, followed by ‘| playbook’; under 640px the masthead uses `tri` instead (D-073). `hor-1` is also the small logo above the title on a social post or story, 416px wide, which is about 150px on a phone (D-078).
+*Why:* at a small size the primary mark’s curved letters can’t be read, and the one-line mark’s can. More variants are expected for different contexts, each added as a register row, a component variant and a rule here.
 *Check:* `components:check` rejects a variant the contract does not list.
 
 **LOGO-003.** The mark is one color, set by its context: the color theme’s logo role, or the shared ink `#231f20` in black and white. Nobody picks it by hand. Never redraw, stretch, outline or add effects to the mark, and never set the name in type as a substitute, except as the include’s own text fallback.

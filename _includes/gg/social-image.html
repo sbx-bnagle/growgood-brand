@@ -1,5 +1,5 @@
 {%- comment -%}
-  A social image (D-077): the title, the details on a story, and one picture. The layout is
+  A social image (D-077): the title, the details on a story, one picture, and the small logo (D-078). The layout is
   provisional until Brad’s layout and color examples are in. Contract: _data/components/social-image.yml
 {%- endcomment -%}
 {%- assign si_title = include.title | append: "" -%}
@@ -9,6 +9,9 @@
 {%- if include.mask and include.mask != "" -%}{%- capture si_mask -%}/assets/masks/{{ include.mask }}.png{%- endcapture -%}{%- else -%}{%- assign si_mask = "" -%}{%- endif -%}
 <div class="gg-social-image{% if si_title.size > 32 %} gg-social-image--long-title{% endif %}{% if si_details.size > 90 %} gg-social-image--long-details{% endif %}">
   <div class="gg-social-image__words">
+    {%- if include.logo and si_photo or include.logo and si_spot %}
+    <div class="gg-social-image__logo">{% include gg/wordmark.html variant="hor-1" %}</div>
+    {%- endif %}
     <h2 class="gg-social-image__title">{{ si_title | escape }}</h2>
     {%- if si_details != "" %}
     <p class="gg-social-image__details">{{ si_details | escape | newline_to_br }}</p>

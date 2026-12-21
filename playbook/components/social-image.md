@@ -7,7 +7,7 @@ title: "Social image"
 
 A social image’s title, its details on a story, and one picture. The picture is a photo or render, whole or cut to a spot’s shape; a spot; or the logo.
 
-Include `gg/social-image.html` · Formats: social · Decisions: D-063, D-076, D-077 · Rules: IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-005 · Reads site data: `assets.items`
+Include `gg/social-image.html` · Formats: social · Decisions: D-063, D-076, D-077, D-078 · Rules: IMG-001, IMG-002, IMG-004, LOGO-001, LOGO-002, LOGO-005 · Reads site data: `assets.items`
 
 The contract is `_data/components/social-image.yml` (COMP-002). Sources are explained in [Components](../../brand/system/components.md).
 
@@ -20,6 +20,7 @@ The contract is `_data/components/social-image.yml` (COMP-002). Sources are expl
 | `image` | asset | no |  | assets | The register id of an approved photo or illustration. |
 | `mask` | enum: aster, bird, fern, glove, oak, pruner, rabbit, watercan, worm | no |  | assets | The spot whose silhouette the image is cut to, from assets/masks (tools/build-masks.mjs). Empty shows the whole image. |
 | `spot` | asset | no |  | assets | With no image, the register id of a spot to show instead. With neither, the logo is the picture. |
+| `logo` | bool | no | false | fixed | On a post and a story, the one-line logo above the title (LOGO-002). Left out when the logo is already the picture. |
 
 ## Examples
 
@@ -33,12 +34,12 @@ The contract is `_data/components/social-image.yml` (COMP-002). Sources are expl
 {% raw %}{% include gg/social-image.html title="Title" details="Date and time, then the place" %}{% endraw %}
 ```
 
-### A spot
+### A spot, with the small logo
 
 <div class="pb-example"><div class="pb-example__stage">
-{% include gg/social-image.html title="Title" spot="A-0023" %}
+{% include gg/social-image.html title="Title" spot="A-0023" logo="true" %}
 </div></div>
 
 ```liquid
-{% raw %}{% include gg/social-image.html title="Title" spot="A-0023" %}{% endraw %}
+{% raw %}{% include gg/social-image.html title="Title" spot="A-0023" logo="true" %}{% endraw %}
 ```
