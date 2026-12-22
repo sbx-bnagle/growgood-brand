@@ -23,10 +23,10 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
 
 <h3>green</h3>
 <ul class="pb-swatches">
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d8f0db</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-100)"></div><span class="gg-type-small">green-100 <code>#d8eddd</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-200)"></div><span class="gg-type-small">green-200 <code>#bfe3c4</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-300)"></div><span class="gg-type-small">green-300 <code>#4ff062</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-500)"></div><span class="gg-type-small">green-500 <code>#2d6431</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-500)"></div><span class="gg-type-small">green-500 <code>#1f612e</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-green-600)"></div><span class="gg-type-small">green-600 <code>#132516</code></span></li>
 </ul>
 
@@ -46,7 +46,7 @@ The values in `tokens/*.json`, as the theme uses them. Values are changed in Fig
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-200)"></div><span class="gg-type-small">gold-200 <code>#fffb92</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-300)"></div><span class="gg-type-small">gold-300 <code>#f9ea28</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-400)"></div><span class="gg-type-small">gold-400 <code>#8d6f08</code></span></li>
-  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-500)"></div><span class="gg-type-small">gold-500 <code>#70572f</code></span></li>
+  <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-500)"></div><span class="gg-type-small">gold-500 <code>#614b1b</code></span></li>
   <li><div class="pb-swatch__chip" style="background: var(--gg-color-gold-600)"></div><span class="gg-type-small">gold-600 <code>#311e12</code></span></li>
 </ul>
 
@@ -67,19 +67,19 @@ D-030. Text needs 4.5:1 on its surface; an action needs 3:1 against the surface 
 | Text or action | On | Contrast | Needs |
 |---|---|---|---|
 | `text.default` | `surface.default` | 15.13:1 | 4.5:1 |
-| `text.default` | `surface.tint` | 14.43:1 | 4.5:1 |
+| `text.default` | `surface.tint` | 14.15:1 | 4.5:1 |
 | `text.muted` | `surface.default` | 6.09:1 | 4.5:1 |
-| `text.muted` | `surface.tint` | 5.80:1 | 4.5:1 |
-| `text.link` | `surface.default` | 6.13:1 | 4.5:1 |
-| `text.link` | `surface.tint` | 5.84:1 | 4.5:1 |
+| `text.muted` | `surface.tint` | 5.69:1 | 4.5:1 |
+| `text.link` | `surface.default` | 6.50:1 | 4.5:1 |
+| `text.link` | `surface.tint` | 6.08:1 | 4.5:1 |
 | `text.inverse` | `surface.inverse` | 14.00:1 | 4.5:1 |
-| `action.on-default` | `action.default` | 6.13:1 | 4.5:1 |
+| `action.on-default` | `action.default` | 6.50:1 | 4.5:1 |
 | `action.on-bright` | `action.bright` | 11.58:1 | 4.5:1 |
 | `action.bright` | `surface.inverse` | 10.72:1 | 3:1 |
-| `action.default` | `surface.default` | 6.13:1 | 3:1 |
-| `text.inverse` | `accent.green` | 6.13:1 | 4.5:1 |
+| `action.default` | `surface.default` | 6.50:1 | 3:1 |
+| `text.inverse` | `accent.green` | 6.50:1 | 4.5:1 |
 | `text.inverse` | `accent.red` | 5.83:1 | 4.5:1 |
-| `text.inverse` | `accent.gold` | 5.90:1 | 4.5:1 |
+| `text.inverse` | `accent.gold` | 7.21:1 | 4.5:1 |
 | `text.inverse` | `accent.purple` | 6.34:1 | 4.5:1 |
 
 ## Type
@@ -158,7 +158,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Neutral, middle</strong>: neutral 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 500, 6.09:1</li><li>ink muted: green 100 on neutral 500, 5.80:1</li><li>ink on subtle: neutral 600 on neutral 200, 13.86:1</li><li>ink on strong: green 100 on neutral 600, 14.43:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Neutral, middle</strong>: neutral 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 500, 6.09:1</li><li>ink muted: green 100 on neutral 500, 5.69:1</li><li>ink on subtle: neutral 600 on neutral 200, 13.86:1</li><li>ink on strong: green 100 on neutral 600, 14.15:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-neutral-dark">
@@ -170,7 +170,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Neutral, dark</strong>: neutral 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 600, 15.13:1</li><li>ink muted: green 100 on neutral 600, 14.43:1</li><li>ink on subtle: neutral 100 on neutral 500, 6.09:1</li><li>ink on strong: neutral 600 on neutral 100, 15.13:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Neutral, dark</strong>: neutral 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on neutral 600, 15.13:1</li><li>ink muted: green 100 on neutral 600, 14.15:1</li><li>ink on subtle: neutral 100 on neutral 500, 6.09:1</li><li>ink on strong: neutral 600 on neutral 100, 15.13:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 </div>
 
@@ -187,7 +187,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Green, dark</strong>: green 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on green 600, 14.00:1</li><li>ink muted: gold 100 on green 600, 15.61:1</li><li>ink on subtle: green 100 on green 500, 5.84:1</li><li>ink on strong: green 600 on green 100, 13.35:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Green, dark</strong>: green 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on green 600, 14.00:1</li><li>ink muted: gold 100 on green 600, 15.61:1</li><li>ink on subtle: green 100 on green 500, 6.08:1</li><li>ink on strong: green 600 on green 100, 13.10:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-green-middle">
@@ -199,7 +199,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Green, middle</strong>: green 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on green 500, 6.13:1</li><li>ink muted: green 300 on green 500, 4.69:1</li><li>ink on subtle: gold 100 on green 600, 15.61:1</li><li>ink on strong: green 600 on green 100, 13.35:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Green, middle</strong>: green 500 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on green 500, 6.50:1</li><li>ink muted: green 300 on green 500, 4.98:1</li><li>ink on subtle: gold 100 on green 600, 15.61:1</li><li>ink on strong: green 600 on green 100, 13.10:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-green-light">
@@ -211,7 +211,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Green, light</strong>: green 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 600 on green 100, 14.43:1</li><li>ink muted: green 500 on green 100, 5.84:1</li><li>ink on subtle: green 600 on green 200, 11.50:1</li><li>ink on strong: green 100 on green 600, 13.35:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Green, light</strong>: green 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 600 on green 100, 14.15:1</li><li>ink muted: green 500 on green 100, 6.08:1</li><li>ink on subtle: green 600 on green 200, 11.50:1</li><li>ink on strong: green 100 on green 600, 13.10:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 </div>
 
@@ -269,7 +269,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Gold, dark</strong>: gold 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on gold 600, 13.77:1</li><li>ink muted: green 100 on gold 600, 13.14:1</li><li>ink on subtle: green 100 on gold 500, 5.63:1</li><li>ink on strong: gold 600 on gold 100, 15.36:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Gold, dark</strong>: gold 600 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: neutral 100 on gold 600, 13.77:1</li><li>ink muted: green 100 on gold 600, 12.89:1</li><li>ink on subtle: green 100 on gold 500, 6.75:1</li><li>ink on strong: gold 600 on gold 100, 15.36:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-gold-middle">
@@ -281,7 +281,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Gold, middle</strong>: gold 300 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: gold 600 on gold 300, 12.70:1</li><li>ink muted: gold 500 on gold 300, 5.44:1</li><li>ink on subtle: green 100 on gold 600, 13.14:1</li><li>ink on strong: gold 600 on gold 100, 15.36:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Gold, middle</strong>: gold 300 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: gold 600 on gold 300, 12.70:1</li><li>ink muted: gold 500 on gold 300, 6.65:1</li><li>ink on subtle: green 100 on gold 600, 12.89:1</li><li>ink on strong: gold 600 on gold 100, 15.36:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 <figure class="pb-theme-item">
   <div class="pb-theme gg-theme-gold-light">
@@ -293,7 +293,7 @@ Put the theme’s class on a block. Inside it, three classes make panels and thr
     <p class="pb-theme__panel gg-theme-highlight">Ink on the highlight</p>
     <p class="pb-theme__panel gg-theme-strong">Ink on the strong panel</p>
   </div>
-  <figcaption><strong>Gold, light</strong>: gold 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: gold 600 on gold 100, 15.36:1</li><li>ink muted: gold 500 on gold 100, 6.58:1</li><li>ink on subtle: gold 600 on gold 200, 14.69:1</li><li>ink on strong: green 100 on gold 600, 13.14:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
+  <figcaption><strong>Gold, light</strong>: gold 100 surface<ul class="pb-theme__ratios gg-type-small"><li>ink: gold 600 on gold 100, 15.36:1</li><li>ink muted: gold 500 on gold 100, 8.04:1</li><li>ink on subtle: gold 600 on gold 200, 14.69:1</li><li>ink on strong: green 100 on gold 600, 12.89:1</li><li>ink on highlight: neutral 600 on green 300, 11.58:1</li></ul></figcaption>
 </figure>
 </div>
 
