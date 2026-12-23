@@ -89,6 +89,19 @@ for (const [name, roles] of Object.entries(themes)) {
   low.length ? fail('D-062', `theme ${name}: ${low.join('; ')}, needs 4.5:1`) : pass('D-062', `theme ${name}: every text role reaches 4.5:1`);
 }
 
+// ---- social color pairs: D-082 (draft) ------------------------------------------------------
+let pairs = {};
+try { pairs = JSON.parse(readFileSync(join(dir, 'pairs.json'), 'utf8')).pair ?? {}; } catch (e) { if (e.code !== 'ENOENT') fail('D-082', `pairs.json does not parse: ${e.message}`); }
+for (const [name, p] of Object.entries(pairs)) {
+  if (name.startsWith('$')) continue;
+  const val = (part) => { const v = p[part]?.$value; return v && resolved.get(v.slice(1, -1)); };
+  const a = val('ink'); const b = val('ground');
+  if (!a || !b) { fail('D-082', `pair ${name}: ink or ground does not resolve`); continue; }
+  const r = ratio(a, b);
+  const what = `pair ${name}: ink on ground is ${r.toFixed(2)}:1 (needs 4.5)`;
+  r >= 4.5 ? pass('D-082', what) : fail('D-082', what);
+}
+
 // ---- color roles: D-030 --------------------------------------------------------------------
 for (const [fg, bg, min] of ROLE_PAIRS) {
   const r = ratio(get(fg), get(bg));

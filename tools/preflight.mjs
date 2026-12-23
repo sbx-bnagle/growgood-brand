@@ -33,7 +33,7 @@ export const FORMATS = {
   'social-cover': { w: 1920, h: 1005, decision: 'D-008', name: 'event cover' },
 };
 export const MIN_PPI = 150;
-const LEVEL = { size: 'error', margin: 'error', pages: 'error', fonts: 'error', images: 'warn', safe: 'warn' };
+const LEVEL = { title: 'error', size: 'error', margin: 'error', pages: 'error', fonts: 'error', images: 'warn', safe: 'warn' };
 
 // Built pages that hold a format frame.
 export function formatPagesIn(root) {
@@ -51,7 +51,7 @@ const MEASURE = () => {
   if (kind === 'social') {
     frame = root.querySelector('.gg-social') || root;
     format = `social-${([...frame.classList].find((c) => c.startsWith('gg-social--')) || 'gg-social--feed').slice('gg-social--'.length)}`;
-    boxes = [frame];
+    boxes = [root.querySelector('.gg-social-image__frame') || frame]; // a social image keeps its own padding (D-082)
   }
   if (kind === 'sheet') boxes = [...root.querySelectorAll('.gg-sheet__card')];
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${[...el.classList].slice(0, 2).map((c) => `.${c}`).join('')}`;
@@ -124,11 +124,19 @@ const MEASURE = () => {
       if (over.length && !covered.some((c) => c.target === name(el))) covered.push({ target: name(el), side: over.map(([s, v]) => `${Math.round(v)}px ${s}`).join(', ') });
     }
   }
+  // How many lines a post’s title takes: its image area is drawn for up to three (D-082).
+  let lines = 0;
+  const title = root.querySelector('.gg-social-image--post .gg-social-image__title');
+  if (title) {
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  }
   const images = [...root.querySelectorAll('img')].filter(shown).map((img) => {
     const r = img.getBoundingClientRect();
     return { src: img.currentSrc || img.src, natural: [img.naturalWidth, img.naturalHeight], placed: [r.width, r.height], fit: getComputedStyle(img).objectFit, target: name(img) };
   });
-  return { kind, format, size: [Math.round(fr.width * 100) / 100, Math.round(fr.height * 100) / 100], outside, covered, images };
+  return { kind, format, size: [Math.round(fr.width * 100) / 100, Math.round(fr.height * 100) / 100], outside, covered, lines, images };
 };
 
 // The fonts in a PDF, as [base font name, embedded].
@@ -168,6 +176,7 @@ export async function judge(path, m, pdf = null) {
   if (Math.abs(m.size[0] - spec.w) > 0.5 || Math.abs(m.size[1] - spec.h) > 0.5) add('size', spec.decision, `the ${spec.name} is ${m.size[0]}×${m.size[1]}px; it should be ${spec.w}×${spec.h}px`);
   for (const o of m.outside) add('margin', m.format === 'flyer' ? 'D-006' : 'D-054', `${o.what} outside the template’s padding by ${o.side}${o.clipped ? ', and cut off at the edge' : ''}`, o.target);
   for (const c of m.covered || []) add('safe', 'D-076', `in the part of a story the app may cover, by ${c.side}`, c.target);
+  if (m.lines > 3) add('title', 'D-082', `the title takes ${m.lines} lines on a post; the most is three, so shorten it`);
   for (const img of m.images) {
     if (/\.svg(\?|$)|^data:image\/svg/i.test(img.src) || !img.natural[0]) continue;
     const sx = img.placed[0] / img.natural[0];

@@ -5,6 +5,7 @@
 
 import { STATUS, STAGES, fieldsFor, label, briefText, validateRequest, takesImage, stalled, readable, isFlyer, isSocial, picturesFor } from './lib.js';
 import { makeCropper } from './cropper.js';
+import { designs, designText, startFor, socialHtml, areaFor, shapeByName, MAX_LINES } from './social.js';
 import { SPOTS, checkField, limitFor, rankSpots, maxSpots, sparse, setDateText, setTimeText, isoDate } from './flyer.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,20 +58,20 @@ function imagePicker(assets) {
 // when a story, the one image that shows them, is ticked.
 const outputPicker = (format) => `<fieldset class="rq-images rq-outputs" id="rq-outputs"><legend>What to make</legend>${format.outputs.map((o) => `<p><label><input type="checkbox" name="${esc(o.option)}"${o.default ? ' checked' : ''}> <strong>${esc(o.label)}</strong></label><span class="rq-hint">${esc(o.about)}</span></p>`).join('')}</fieldset>`;
 
-// A social image’s picture (D-077): a photo or render, then the shape it is cut to; or, with
-// neither photo nor render, a spot or the logo. Only the part that applies shows.
-function socialPicker(format, assets, spotUrl) {
-  const card = (name, value, picture, text, checked = false) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span>${picture}<span>${text}</span></label>`;
+// A social image’s picture (D-077, D-082): a photo or render; or, with neither, a spot or the
+// circle logo. Then the designs, and where the image sits in its shape. Only what applies shows.
+const card = (name, value, picture, text, checked = false) => `<label class="rq-image rq-spot"><span class="rq-spot__pick"><input type="radio" name="${name}" value="${esc(value)}"${checked ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span>${picture}<span>${text}</span></label>`;
+function socialPicker(format, assets) {
   const img = (src) => `<img src="${esc(src)}" alt="" loading="lazy">`;
   const lib = (a) => page(a.url.replace(/^\//, ''));
-  const blank = '<span class="rq-shape rq-shape--none" aria-hidden="true"></span>';
-  return `<fieldset class="rq-images"><legend>Photo or render (optional)</legend><p class="rq-hint">Only approved images can be used. A small image may be flagged as too low in resolution.</p>
+  const blank = '<span class="rq-shape--none" aria-hidden="true"></span>';
+  return `<fieldset class="rq-images"><legend>Photo or render (optional)</legend><p class="rq-hint">Only approved images can be used. The image is cut to a shape. A small image may be flagged as too low in resolution.</p>
       <div class="rq-image-grid">${card('image', '', blank, '<strong>None</strong><br><small>Use a spot or the logo</small>', true)}${picturesFor(format, assets).map((a) => card('image', a.id, img(lib(a)), `${esc(a.alt)}<br><small>${esc(a.type)}</small>`)).join('')}</div></fieldset>
-    <fieldset class="rq-images" id="rq-shapes" hidden><legend>Cut the image to a shape (optional)</legend><p class="rq-hint">The image shows through the drawing’s ink. Check that it doesn’t cut into anyone’s face.</p>
-      <div class="rq-image-grid">${card('mask', '', '<span class="rq-shape" aria-hidden="true"></span>', '<strong>None</strong><br><small>The whole image</small>', true)}${SPOTS.map((s) => card('mask', s.name, `<span class="rq-shape" aria-hidden="true" style="--rq-mask: url('${esc(spotUrl(s))}')"></span>`, `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>
-    <fieldset class="rq-images" id="rq-place" hidden><legend>Place the image in the shape</legend><div id="rq-cropper"></div></fieldset>
-    <fieldset class="rq-images" id="rq-standins"><legend>Spot or logo</legend>
-      <div class="rq-image-grid">${card('spot', '', img(lib({ url: '/assets/library/A-0032-primary.svg' })), '<strong>Logo</strong>', true)}${SPOTS.map((s) => card('spot', s.name, img(spotUrl(s)), `<strong>${esc(s.label)}</strong>`)).join('')}</div></fieldset>`;
+    <fieldset class="rq-images" id="rq-standins"><legend>Spot or logo</legend><div id="rq-spots"></div></fieldset>
+    <fieldset class="rq-images" id="rq-designs"><legend>Choose a design</legend>
+      <div class="rq-design-grid"></div>
+      <p><button type="button" class="rq-button rq-button--quiet" id="rq-more-designs">Show three more</button></p></fieldset>
+    <fieldset class="rq-images" id="rq-place" hidden><legend>Place the image in the shape</legend><p class="rq-hint">Check that the shape doesn’t cut into anyone’s face.</p><div id="rq-cropper"></div></fieldset>`;
 }
 
 // One form control for a field: a list for a choice, a box for long text, else a line. A field
@@ -148,50 +149,113 @@ async function newRequest() {
 
   // ---- any format but a flyer: its fields, an image, notes, then the read-back (G1) ----
   let crop = null; // where the image sits in its shape (D-080)
+  let design = null; // the colors, text position and shape chosen (D-082)
+  let titleLines = 1; // how many lines the title takes on a post
   const drawOther = (f) => {
     const brief = f.ladder === 'brief';
-    step.fields.innerHTML = (isSocial(f) ? outputPicker(f) : '') + fieldsOf(f).map(fieldHtml).join('') + (isSocial(f) ? socialPicker(f, data.assets || [], spotImg) : takesImage(f) ? imagePicker(data.assets || []) : '')
+    step.fields.innerHTML = (isSocial(f) ? outputPicker(f) : '') + fieldsOf(f).map(fieldHtml).join('') + (isSocial(f) ? socialPicker(f, data.assets || []) : takesImage(f) ? imagePicker(data.assets || []) : '')
       + `<p class="rq-field"><label for="rq-notes">${brief ? 'Describe the page you need' : 'Anything else the draft should know'}</label><textarea id="rq-notes" name="notes" rows="4" maxlength="2000" placeholder="${brief ? 'What it is for, what it says, and any facts it must include' : ''}"></textarea></p>`
       + '<p><button type="submit" class="rq-button">Check the brief</button></p>';
     for (const x of fieldsOf(f)) if (x.limit) { const el = $(`rq-f-${x.name}`); el.addEventListener('input', () => count(f, x.name)); }
-    if (isSocial(f)) {
-      // The placing tool, once an image and a shape are chosen. A new image or shape starts it over.
-      const asset = (id) => (data.assets || []).find((x) => x.id === id);
-      const made = () => f.outputs.filter((o) => step.fields.querySelector(`input[name="${o.option}"]`).checked);
-      let cropper = null;
-      const place = () => {
-        const form = new FormData($('rq-form'));
-        const photo = asset(form.get('image'));
-        const spot = SPOTS.find((s) => s.name === form.get('mask'));
-        const on = !!(photo && spot);
-        $('rq-place').hidden = !on;
-        crop = null;
-        cropper = on ? makeCropper($('rq-cropper'), { photo, shape: asset(spot.asset), photoUrl: page(photo.url.replace(/^\//, '')), shapeUrl: spotImg(spot), name: spot.label, outputs: made(), onChange: (c) => { crop = c; } }) : null;
-        if (!on) $('rq-cropper').innerHTML = '';
-      };
-      for (const el of step.fields.querySelectorAll('input[name="mask"]')) el.addEventListener('change', place);
-      $('rq-outputs').addEventListener('change', () => cropper?.outputs(made()));
-      const follow = () => {
-        const a = (data.assets || []).find((x) => x.id === new FormData($('rq-form')).get('image'));
-        $('rq-shapes').hidden = !a;
-        $('rq-standins').hidden = !!a;
-        place();
-        $('rq-shapes').style.setProperty('--rq-photo', a ? `url('${page(a.url.replace(/^\//, ''))}')` : 'none');
-      };
-      for (const el of step.fields.querySelectorAll('input[name="image"]')) el.addEventListener('change', follow);
-      follow();
-      const story = step.fields.querySelector('input[name="story"]');
-      const details = () => { $('rq-f-details').closest('.rq-field').hidden = !story.checked; };
-      story.addEventListener('change', details);
-      details();
-    }
+    if (isSocial(f)) drawSocial(f);
+  };
+
+  // ---- social images: the picture, three designs at a time drawn as they will come out, and the
+  // placing tool. The designs follow the title and the picture as they change (D-082).
+  const drawSocial = (f) => {
+    const assets = data.assets || [];
+    const asset = (id) => assets.find((x) => x.id === id);
+    const picked = (name) => new FormData($('rq-form')).get(name) || '';
+    const made = () => f.outputs.filter((o) => step.fields.querySelector(`input[name="${o.option}"]`).checked);
+    const grid = step.fields.querySelector('.rq-design-grid');
+    const title = $('rq-f-title');
+    let cropper = null;
+    let shown = 3;
+    let list = [];
+    let touched = false; // whether the requester has chosen a spot, or the logo, themselves
+    let settled = false; // and a design
+    crop = null;
+    design = null;
+
+    // The spots that fit the title first, the best already chosen; the rest a click away.
+    const drawSpotList = () => {
+      const { suggested, more, matched } = rankSpots(valueOf(f));
+      const had = touched ? picked('spot') : matched ? suggested[0].name : '';
+      const open = $('rq-spots').querySelector('.rq-more')?.open;
+      const spotCard = (s) => card('spot', s.name, `<img src="${esc(spotImg(s))}" alt="" loading="lazy">`, `<strong>${esc(s.label)}</strong><br><small>Fits ${esc(s.fits)}</small>`, s.name === had);
+      const logo = card('spot', '', `<img src="${esc(page('assets/library/A-0032-primary.svg'))}" alt="" loading="lazy">`, '<strong>Logo</strong><br><small>Fits anything</small>', !had);
+      $('rq-spots').innerHTML = `<div class="rq-image-grid">${matched ? suggested.map(spotCard).join('') : ''}${logo}</div>
+        <details class="rq-more"${open || (had && matched && !suggested.some((s) => s.name === had)) || (had && !matched) ? ' open' : ''}><summary>See more spots</summary><div class="rq-image-grid">${(matched ? more : [...suggested, ...more]).map(spotCard).join('')}</div></details>`;
+    };
+    const url = (p) => page(p.replace(/^\//, ''));
+    const preview = (d) => {
+      const o = made()[0] || f.outputs[0];
+      const spot = SPOTS.find((s) => s.name === picked('spot'));
+      return socialHtml({ size: o.size, title: title.value.trim() || 'Your title', details: o.fields.includes('details') ? $('rq-f-details').value : '', ...d, crop, photo: asset(picked('image')), spot: spot ? { ...asset(spot.asset), url: asset(spot.asset)?.url || `/assets/library/${spot.asset}-spot-${spot.name}.svg` } : null, logos: data.logos, url });
+    };
+    // The lines the title takes on a post, as the browser sets them. The most is three.
+    const measure = () => {
+      const el = grid.querySelector('.gg-social-image--post .gg-social-image__title');
+      if (!el) { titleLines = 1; return; }
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      titleLines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size || 1;
+    };
+    const flagTitle = () => { $('rq-k-title').textContent = titleLines > MAX_LINES ? `The title takes ${titleLines} lines on a post, and the most is three. Shorten it.` : ''; };
+    const place = () => {
+      const photo = asset(picked('image'));
+      $('rq-place').hidden = !photo;
+      if (!photo) { cropper = null; crop = null; $('rq-cropper').innerHTML = ''; return; }
+      const first = made()[0]?.size;
+      const shape = areaFor(first === 'post' ? titleLines : first === 'banner' ? 2 : 1);
+      cropper = makeCropper($('rq-cropper'), { photo, shape, photoUrl: url(photo.url), shapeUrl: page(`assets/shapes/${design.shape}-${shape.height}.svg`), name: shapeByName(design.shape).label, crop, outputs: made(), onChange: (c) => {
+        crop = c;
+        for (const el of grid.querySelectorAll('.gg-social-image__area')) for (const k of ['x', 'y', 'zoom']) el.style.setProperty(`--gg-${k}`, c[k]);
+      } });
+    };
+    const key = (d) => `${d.colors} ${d.position} ${d.shape}`;
+    const drawDesigns = () => {
+      grid.innerHTML = list.slice(0, shown).map((d) => `<label class="rq-image rq-spot rq-design"><span class="rq-spot__pick"><input type="radio" name="design" value="${esc(key(d))}"${key(d) === key(design) ? ' checked' : ''}><span class="rq-spot__selected">Selected</span></span><span class="rq-design__picture" aria-hidden="true">${preview(d)}</span><small>${esc(designText(d))}</small></label>`).join('');
+      $('rq-more-designs').hidden = shown >= list.length;
+      measure();
+      flagTitle();
+    };
+    // A new picture gets new suggestions. A design the requester chose is kept, first.
+    const suggest = () => {
+      const image = picked('image');
+      list = designs({ start: startFor(image || picked('spot')), shapes: !!image, positions: made().some((o) => o.size === 'post'), keep: settled ? design : null });
+      design = list[0];
+      drawDesigns();
+      place();
+    };
+    let timer;
+    const later = (fn) => { clearTimeout(timer); timer = setTimeout(fn, 250); };
+
+    drawSpotList();
+    suggest();
+    document.fonts?.ready.then(() => { if (grid.isConnected) { measure(); flagTitle(); } });
+    grid.addEventListener('change', (e) => { settled = true; design = list.find((d) => key(d) === e.target.value) || design; place(); });
+    $('rq-more-designs').addEventListener('click', () => {
+      const from = shown;
+      shown += 3;
+      drawDesigns();
+      grid.querySelectorAll('input')[from]?.focus();
+    });
+    const words = () => later(() => { const was = titleLines; const had = picked('spot'); if (!touched) drawSpotList(); if (picked('spot') !== had && !picked('image')) suggest(); else { drawDesigns(); if (titleLines !== was) place(); } });
+    title.addEventListener('input', words);
+    $('rq-f-details').addEventListener('input', words);
+    $('rq-spots').addEventListener('change', () => { touched = true; suggest(); });
+    for (const el of step.fields.querySelectorAll('input[name="image"]')) el.addEventListener('change', () => { $('rq-standins').hidden = !!picked('image'); crop = null; suggest(); });
+    const details = () => { $('rq-f-details').closest('.rq-field').hidden = !step.fields.querySelector('input[name="story"]').checked; };
+    $('rq-outputs').addEventListener('change', () => { details(); suggest(); });
+    details();
   };
   const otherBody = () => {
     const f = chosen();
     const form = new FormData($('rq-form'));
     const fields = valueOf(f);
     if (isSocial(f) && form.get('story') !== 'on') fields.details = '';
-    return { format: f.id, fields, notes: $('rq-notes')?.value || '', image: takesImage(f) ? (form.get('image') || '') : '', ...(isSocial(f) ? { mask: form.get('mask') || '', crop, spot: form.get('spot') || '', ...Object.fromEntries(f.outputs.map((o) => [o.option, form.get(o.option) === 'on'])) } : {}) };
+    return { format: f.id, fields, notes: $('rq-notes')?.value || '', image: takesImage(f) ? (form.get('image') || '') : '', ...(isSocial(f) ? { ...design, crop, spot: form.get('spot') || '', ...Object.fromEntries(f.outputs.map((o) => [o.option, form.get(o.option) === 'on'])) } : {}) };
   };
 
   // ---- a flyer: the fields, with drafting help in a sidebar ----
@@ -499,6 +563,7 @@ async function newRequest() {
     if (!f || isFlyer(f)) return;
     const v = validateRequest({ ...otherBody(), confirmed: true }, data);
     if (!v.ok) { say(v.problems.join(' ')); return; }
+    if (isSocial(f) && v.request.post && titleLines > MAX_LINES) { say(`The title takes ${titleLines} lines on a post, and the most is three. Shorten it.`); $('rq-f-title').focus(); return; }
     say('');
     $('rq-brief').textContent = briefText({ ...v.request, fields: readable(f, v.request.fields), image: takesImage(f) ? (v.request.image || '') : undefined }, data.assets);
     $('rq-confirm').checked = false;

@@ -32,6 +32,16 @@ test('an image cut to a shape is checked where it shows, and for its full size (
   assert.deepEqual(r.findings.map((f) => f.check), ['images'], 'no margin finding for the part the shape hides');
 });
 
+test('a post’s title may take three lines, and a social image keeps its own padding (D-082)', { timeout: 120000 }, async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'preflight-title-'));
+  const post = (lines) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><style>*{box-sizing:border-box;margin:0}</style></head><body><div class="gg-format gg-format--social"><div class="gg-social gg-social--feed" style="width:1080px;height:1350px"><div class="gg-social-image gg-social-image--post"><div class="gg-social-image__frame" style="height:1350px;padding:45px 60px"><h2 class="gg-social-image__title">${Array(lines).fill('Line').join('<br>')}</h2></div></div></div></div></body></html>`;
+  writeFileSync(join(root, 'three.html'), post(3));
+  writeFileSync(join(root, 'four.html'), post(4));
+  const r = await checkFormats(root);
+  if (r.skipped) { t.skip(r.skipped); return; }
+  assert.deepEqual(r.findings.map((f) => [f.page, f.check, f.rule, f.level]), [['/four.html', 'title', 'D-082', 'error']]);
+});
+
 test('formatPagesIn finds pages with a format frame', () => {
   assert.deepEqual(formatPagesIn(site()).sort(), ['/feed.html', '/flyer.html', '/short-feed.html', '/story.html']);
 });

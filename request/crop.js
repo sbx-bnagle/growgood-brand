@@ -1,4 +1,4 @@
-// Where an image sits inside the spot it is cut to (D-080). Used by the form, the API and the
+// Where an image sits inside the shape it is cut to (D-080, D-082). Used by the form, the API and the
 // drafter. Pure functions only. `x` and `y` are the point of the image, from 0 to 1 across and
 // down, at the middle of the shape. `zoom` is the image’s size: 1 just fills the shape’s frame.
 

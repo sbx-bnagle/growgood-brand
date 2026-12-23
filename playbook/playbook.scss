@@ -48,6 +48,7 @@
   .pb-main > form > .rq-step, .pb-main > #rq-item > .rq-layout, .pb-main .rq-step > .rq-layout, .pb-main .rq-step > .rq-send { grid-column: 1 / -1; }
   .pb-main .rq-layout > .rq-layout__main, .pb-main .rq-send > :first-child { grid-column: 2 / 6; }
   .pb-main .rq-layout > .rq-layout__aside, .pb-main .rq-send > :last-child { grid-column: 6 / 9; }
+  .pb-main .rq-step > #rq-designs { grid-column: 2 / 9; .rq-design-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } // three designs in a row (D-082)
   .pb-main > .pb-subnav { grid-column: 1 / -1; }
 }
 .pb-main > h1 { font-size: var(--gg-type-h1-size); line-height: var(--gg-type-h1-line); font-weight: var(--gg-type-h1-weight); margin: var(--gg-space-md) 0 var(--gg-space-sm); }
@@ -282,8 +283,11 @@ a.rq-button { display: inline-flex; align-items: center; text-decoration: none; 
 .rq-crop__move[data-move="down"] span { transform: rotate(90deg); }
 .rq-crop__move:hover { background: var(--gg-role-surface-default); }
 .rq-crop__alert { max-width: 480px; font-weight: var(--gg-font-weight-bold); }
-.rq-shape { display: block; width: 100%; height: 120px; background: var(--rq-photo, none) center / cover no-repeat; mask: var(--rq-mask, none) center / contain no-repeat; }
-.rq-shape--none { border: 1px dashed var(--gg-color-neutral-400); background: none; box-sizing: border-box; border-radius: 8px; }
+.rq-shape--none { display: block; width: 100%; height: 120px; border: 1px dashed var(--gg-color-neutral-400); background: none; box-sizing: border-box; border-radius: 8px; }
+// The designs a social image can take, three at a time, drawn as they will come out (D-082).
+.rq-design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: var(--gg-space-xs); margin-top: var(--gg-space-xs); }
+.rq-design__picture { display: block; width: 100%; }
+.rq-design .gg-social-image__cut img { width: var(--cut-w); max-width: none; height: var(--cut-h); object-fit: fill; background: none; }
 .rq-flag { margin: var(--gg-space-xxs) 0 0; padding-left: var(--gg-space-xs); border-left: 3px solid var(--gg-color-gold-500); font-size: var(--gg-type-small-size); line-height: var(--gg-type-small-line); }
 .rq-flag:empty { display: none; }
 .rq-when { margin-top: var(--gg-space-xs); }

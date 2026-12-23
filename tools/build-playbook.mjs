@@ -239,14 +239,15 @@ const ev = (p) => includeTag(byName['event-details'], p);
 // A post and an event banner show only the title; a story its details too (D-077).
 const social = (p) => includeTag(byName['social-image'], p);
 const SOCIAL = byName['social-image'].examples[0].params;
+const STORY = byName['social-image'].examples.find((e) => e.params.size === 'story').params;
 const FORMATS = [
   { slug: 'flyer', title: 'Flyer, Letter', layout: 'gg-flyer', size: '612×792pt', body: ['{% include gg/wordmark.html %}', '{% include gg/art-placeholder.html %}', ev(printEvent)] },
   { slug: 'postcard-front', title: 'Postcard, front', layout: 'gg-postcard', size: '306×396pt', body: ['{% include gg/art-placeholder.html %}', '{% include gg/wordmark.html %}'] },
   { slug: 'postcard-back', title: 'Postcard, back', layout: 'gg-postcard', size: '306×396pt', body: [ev(printEvent), '{% include gg/wordmark.html %}'] },
   { slug: 'postcard-sheet', title: 'Postcard, sheet of four', layout: 'gg-postcard-sheet', size: '612×792pt', body: ['{% include gg/art-placeholder.html %}', '{% include gg/wordmark.html %}'] },
-  { slug: 'social-feed', title: 'Social, feed', layout: 'gg-social', extra: { size: 'feed' }, size: '1080×1350px', body: [social({ title: SOCIAL.title })] },
-  { slug: 'social-story', title: 'Social, story', layout: 'gg-social', extra: { size: 'story' }, size: '1080×1920px', body: [social(SOCIAL)] },
-  { slug: 'social-cover', title: 'Social, event banner', layout: 'gg-social', extra: { size: 'cover' }, size: '1920×1005px', body: [social({ title: SOCIAL.title })] },
+  { slug: 'social-feed', title: 'Social, feed', layout: 'gg-social', extra: { size: 'feed' }, size: '1080×1350px', body: [social({ title: SOCIAL.title, spot: 'A-0029', logo: true })] },
+  { slug: 'social-story', title: 'Social, story', layout: 'gg-social', extra: { size: 'story' }, size: '1080×1920px', body: [social({ ...STORY, colors: 'gold-dark' })] },
+  { slug: 'social-cover', title: 'Social, event banner', layout: 'gg-social', extra: { size: 'cover' }, size: '1920×1005px', body: [social({ size: 'banner', title: SOCIAL.title, spot: 'A-0030', colors: 'purple-middle' })] },
 ];
 rmSync('playbook/formats', { recursive: true, force: true });
 mkdirSync('playbook/formats', { recursive: true });

@@ -25,7 +25,7 @@ Every include in the theme, rendered from its contract (D-042). Build pages, fly
   <li><a href="components/hero.html"><strong>Hero</strong></a><br><span class="gg-type-small">The wordmark and a deck in the lead style, at the top of the home page.</span></li>
   <li><a href="components/image-with-spot.html"><strong>Image with spot</strong></a><br><span class="gg-type-small">A photograph with an animated spot laid over it.</span></li>
   <li><a href="components/image.html"><strong>Image</strong></a><br><span class="gg-type-small">An approved image from the asset library, placed by its register id, with the register’s alt text.</span></li>
-  <li><a href="components/social-image.html"><strong>Social image</strong></a><br><span class="gg-type-small">A social image’s title, its details on a story, and one picture. The picture is a photo or render, whole or cut to a spot’s shape; a spot; or the logo.</span></li>
+  <li><a href="components/social-image.html"><strong>Social image</strong></a><br><span class="gg-type-small">A post, a story or a Facebook event banner. One ground and one ink, the logo, a title, a story’s details, and one picture. The picture is a photo or render cut to one of four shapes, a spot, or the circle logo.</span></li>
   <li><a href="components/subscribe.html"><strong>Subscribe</strong></a><br><span class="gg-type-small">The newsletter sign-up, on a dark band, with reCAPTCHA’s attribution line. Needs newsletter.js and float-label.js on the page.</span></li>
   <li><a href="components/wordmark.html"><strong>Wordmark</strong></a><br><span class="gg-type-small">The Grow Good mark, chosen by variant from the approved logo rows of the asset register.</span></li>
 </ul>

@@ -4,6 +4,7 @@
 
 import { flyerFields, limitFor, spotByName, spotsOf, maxSpots, rankSpots, SIZES } from './flyer.js';
 import { clampCrop } from './crop.js';
+import { AREA, PAIRS, POSITIONS, SHAPES, pairByName, shapeByName, designText } from './social.js';
 
 export const STATUS = {
   drafting: 'Being drafted',
@@ -37,7 +38,8 @@ export const takesImage = (format) => format.kind !== 'flyer' && (format.image =
 export const isFlyer = (format) => format?.kind === 'flyer';
 
 // Social media images (D-077, D-079): a post, a story and an event banner, as ticked. The picture is
-// a photo or a render from the library, whole or cut to a spot’s shape; with none, a spot or the logo.
+// a photo or a render from the library, cut to one of four shapes; with none, a spot or the logo. The
+// requester picks one design, its colors, text position and shape, from those suggested (D-082).
 export const isSocial = (format) => format?.kind === 'social';
 export const picturesFor = (format, assets = []) => (isSocial(format) ? assets.filter((a) => ['photo', 'illustration'].includes(a.type)) : assets);
 // The files a request makes: every output, except an optional one it did not ask for. A request
@@ -96,24 +98,26 @@ export function validateRequest(body, data) {
     else if (spots.some((x) => !spotByName(x) || !allowed.includes(x))) problems.push('Choose a spot from the list.');
     else if (spots.length > most) problems.push(most === 1 ? 'Choose one spot.' : `Choose up to ${most} spots.`);
   }
-  // A social image’s picture (D-077): with an image, the spot whose shape it is cut to, if any;
-  // with none, the spot shown instead, or else the logo.
+  // A social image’s picture and its design (D-077, D-082): with an image, the shape it is cut to;
+  // with none, the spot shown instead, or else the logo. A design left out is the first of each.
   const social = isSocial(format);
   const named = (k) => (social && typeof body[k] === 'string' ? body[k].trim() : '');
-  const mask = image ? named('mask') : '';
   const spot = image ? '' : named('spot');
+  const colors = named('colors') || PAIRS[0].name;
+  const position = named('position') || POSITIONS[0];
+  const shape = image ? named('shape') || SHAPES[0].name : '';
+  if (social && (!pairByName(colors) || !POSITIONS.includes(position) || (shape && !shapeByName(shape)))) problems.push('Choose a design from those shown.');
   const options = social ? Object.fromEntries(format.outputs.map((o) => [o.option, (body[o.option] ?? o.default) === true])) : {};
   if (social && !Object.values(options).some(Boolean)) problems.push('Choose at least one image to make.');
   // Only a story shows the details.
   if (social && !options.story) delete fields.details;
-  if (mask && !spotByName(mask)) problems.push('Choose a shape from the list.');
   if (spot && !spotByName(spot)) problems.push('Choose a spot from the list.');
   // Where the image sits in the shape (D-080), held to places that leave no part of it empty.
-  const register = (id) => (data.assets || []).find((a) => a.id === id);
-  const crop = mask && register(image) && spotByName(mask) && register(spotByName(mask).asset) ? clampCrop(body.crop, register(image), register(spotByName(mask).asset)) : null;
+  const photo = social && image ? (data.assets || []).find((a) => a.id === image) : null;
+  const crop = photo ? clampCrop(body.crop, photo, AREA) : null;
   // Review gate G1: the requester confirms the brief as it was read back (CLAIM-002).
   if (body.confirmed !== true) problems.push('Confirm the brief before sending it.');
-  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, mask, ...(crop ? { crop } : {}), spot, ...options } : {}) } };
+  return { ok: !problems.length, problems, request: { format: format.id, formatName: format.name, fields, notes: flyer ? '' : notes, ...(image && !flyer ? { image } : {}), ...(flyer ? { kind: 'flyer', size: format.size, spot: spots[0] || '', ...(format.size === '4up' ? { spots } : {}) } : {}), ...(social ? { kind: 'social', image, spot, colors, ...(options.post ? { position } : {}), ...(shape ? { shape } : {}), ...(crop ? { crop } : {}), ...options } : {}) } };
 }
 
 const LABELS = { name: 'Event name', what: 'What it is', when: 'When', where: 'Where', cost: 'Cost', link: 'Button label', href: 'Link', title: 'Title', category: 'Category', points: 'What it says', links: 'Links' };
@@ -130,7 +134,7 @@ export function briefText(request, assets = []) {
   if (request.kind === 'social') {
     const a = assets.find((x) => x.id === request.image);
     lines.push(`Picture: ${request.image ? a?.alt || 'chosen from the library' : request.spot ? `${spotByName(request.spot)?.label || request.spot} spot` : 'the logo'}`);
-    if (request.mask) lines.push(`Cut to the shape of: ${spotByName(request.mask)?.label || request.mask}${request.crop ? `, image at ${Math.round(request.crop.zoom * 100)}%` : ''}`);
+    if (request.colors) lines.push(`Design: ${designText(request)}${request.crop ? `, image at ${Math.round(request.crop.zoom * 100)}%` : ''}`);
     lines.push(`Images: ${[request.post !== false && 'post', request.story !== false && 'story', request.banner && 'Facebook event banner'].filter(Boolean).join(', ')}`);
   } else if (request.image) {
     const a = assets.find((x) => x.id === request.image);

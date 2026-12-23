@@ -1,32 +1,38 @@
 {%- comment -%}
-  A social image (D-077): the title, the details on a story, one picture, and the small logo (D-078). The layout is
-  provisional until Brad’s layout and color examples are in. Contract: _data/components/social-image.yml
+  A social image: a post, a story or a Facebook event banner (D-077, D-082). One ground and one ink from a color
+  pair; the logo, a rule and the title at the top or the bottom of a post; and one picture. Everything is sized from
+  the image’s own width, so it draws the same at any size. The request form draws it too, with socialHtml in
+  request/social.js: change both together. Contract: _data/components/social-image.yml
 {%- endcomment -%}
+{%- assign si_size = include.size | default: "post" -%}
 {%- assign si_title = include.title | append: "" -%}
 {%- assign si_details = include.details | append: "" | strip -%}
+{%- assign si_shape = include.shape | default: "step" -%}
 {%- assign si_photo = site.data.assets.items | where: "id", include.image | first -%}
 {%- assign si_spot = site.data.assets.items | where: "id", include.spot | first -%}
-{%- assign si_mask = site.data.assets.items | where: "id", include.mask | first -%}
-<div class="gg-social-image{% if si_title.size > 32 %} gg-social-image--long-title{% endif %}{% if si_details.size > 90 %} gg-social-image--long-details{% endif %}">
-  <div class="gg-social-image__words">
-    {%- if include.logo and si_photo or include.logo and si_spot %}
-    <div class="gg-social-image__logo">{% include gg/wordmark.html variant="hor-1" %}</div>
-    {%- endif %}
-    <h2 class="gg-social-image__title">{{ si_title | escape }}</h2>
-    {%- if si_details != "" %}
-    <p class="gg-social-image__details">{{ si_details | escape | newline_to_br }}</p>
-    {%- endif %}
-  </div>
-  <div class="gg-social-image__picture">
-    {%- if si_photo and si_mask %}
-    {%- assign si_crop = include.crop | default: "0.5 0.5 1" | split: " " %}
-    <div class="gg-social-image__cut" style="--gg-mask: url('{{ si_mask.url | relative_url }}'); --gg-shape: {{ si_mask.width | times: 1.0 | divided_by: si_mask.height }}; --gg-photo: {{ si_photo.width | times: 1.0 | divided_by: si_photo.height }}; --gg-x: {{ si_crop[0] | times: 1.0 }}; --gg-y: {{ si_crop[1] | times: 1.0 }}; --gg-zoom: {{ si_crop[2] | times: 1.0 }}"><img src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}"></div>
-    {%- elsif si_photo %}
-    <img class="gg-social-image__photo" src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}">
-    {%- elsif si_spot %}
-    <img class="gg-social-image__spot" src="{{ si_spot.url | relative_url }}" alt="{{ si_spot.alt | escape }}">
-    {%- else %}
-    {% include gg/wordmark.html %}
-    {%- endif %}
+{%- assign si_crop = include.crop | default: "0.5 0.5 1" | split: " " -%}
+<div class="gg-social-image gg-social-image--{{ si_size }} gg-social-image--{{ include.position | default: 'top' }} gg-pair-{{ include.colors | default: 'green-middle' }}{% if si_title.size > 32 %} gg-social-image--long-title{% endif %}{% if si_details.size > 90 %} gg-social-image--long-details{% endif %}">
+  <div class="gg-social-image__frame">
+    <div class="gg-social-image__words">
+      {%- if include.logo and si_photo or include.logo and si_spot %}
+      <div class="gg-social-image__logo">{% include gg/wordmark.html variant="hor-1" tint=true %}</div>
+      {%- endif %}
+      {%- if si_size == "post" %}
+      <div class="gg-social-image__rule"></div>
+      {%- endif %}
+      <h2 class="gg-social-image__title">{{ si_title | escape }}</h2>
+      {%- if si_details != "" %}
+      <p class="gg-social-image__details">{{ si_details | escape | newline_to_br }}</p>
+      {%- endif %}
+    </div>
+    <div class="gg-social-image__picture">
+      {%- if si_photo %}
+      <div class="gg-social-image__area" style="{% for h in (0..2) %}{% assign si_h = 2 | minus: h | times: 100 | plus: 790 %}--gg-shape-{{ si_h }}: url('{{ '/assets/shapes/' | append: si_shape | append: '-' | append: si_h | append: '.svg' | relative_url }}'); {% endfor %}--gg-photo: {{ si_photo.width | times: 1.0 | divided_by: si_photo.height }}; --gg-x: {{ si_crop[0] | times: 1.0 }}; --gg-y: {{ si_crop[1] | times: 1.0 }}; --gg-zoom: {{ si_crop[2] | times: 1.0 }}"><div class="gg-social-image__cut"><img src="{{ si_photo.url | relative_url }}" alt="{{ si_photo.alt | escape }}"></div></div>
+      {%- elsif si_spot %}
+      <div class="gg-social-image__area"><div class="gg-social-image__spot" role="img" aria-label="{{ si_spot.alt | escape }}" style="--gg-mask: url('{{ si_spot.url | relative_url }}')"></div></div>
+      {%- else %}
+      <div class="gg-social-image__mark">{% include gg/wordmark.html tint=true %}</div>
+      {%- endif %}
+    </div>
   </div>
 </div>

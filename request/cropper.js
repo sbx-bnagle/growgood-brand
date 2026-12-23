@@ -1,4 +1,4 @@
-// Places an image inside a spot’s shape by dragging and resizing it (D-080). Drag anywhere on the
+// Places an image inside its shape by dragging and resizing it (D-080). Drag anywhere on the
 // picture to move it; drag a corner, pinch, or use the slider to resize it. Buttons and the
 // arrow, + and − keys do the same without dragging (A11Y). `outputs` gives the pixel room each
 // finished image has, so the alert speaks for the images being made.

@@ -28,20 +28,20 @@
   name: Social media images
   kind: social
   # D-077, D-079. The requester ticks which images to make; `default` ones start ticked. `fields` lists the words each one shows; `logo` adds the small logo (D-078).
-  # `room` is about the px the picture gets, with a two-line title, for the form’s resolution alert (D-080).
+  # `room` is about the px the picture gets, with a one-line title, for the form’s resolution alert (D-080). `size` is the template’s (D-082).
   summary: A post, a story or both, for Instagram and Facebook, and a Facebook event banner if you need one.
   image: true
-  omit: [crop] # set by the placing tool, not typed (D-080)
+  omit: [crop, colors, position, shape] # chosen by eye in the form, not typed (D-080, D-082)
   outputs:
-    - { name: post, option: post, default: true, label: Post, about: To announce something. It stays on your profile., render: social-feed, parts: [social-image], fields: [title], logo: true, room: [920, 860] }
-    - { name: story, option: story, default: true, label: Story, about: To remind people. It is gone after a day., render: social-story, parts: [social-image], fields: [title, details], logo: true, room: [920, 1010] }
-    - { name: event-banner, option: banner, label: Facebook event banner, about: For the top of a Facebook event., render: social-cover, parts: [social-image], fields: [title], room: [864, 845] }
+    - { name: post, option: post, default: true, label: Post, about: To announce something. It stays on your profile., render: social-feed, size: post, parts: [social-image], fields: [title], logo: true, room: [960, 990] }
+    - { name: story, option: story, default: true, label: Story, about: To remind people. It is gone after a day., render: social-story, size: story, parts: [social-image], fields: [title, details], logo: true, room: [920, 1010] }
+    - { name: event-banner, option: banner, label: Facebook event banner, about: For the top of a Facebook event., render: social-cover, size: banner, parts: [social-image], fields: [title], room: [864, 845] }
   fields:
     - name: title
       type: text
       required: true
       limit: 60
-      notes: On every image.
+      notes: On every image. A post fits three lines, of about 20 letters each.
     - name: details
       type: longtext
       required: false

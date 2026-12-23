@@ -28,6 +28,7 @@ import { draftFlyerOptions } from './flyer/draft.mjs';
 import { renderSpecs } from './flyer/render.mjs';
 import { spotByName } from '../request/flyer.js';
 import { cropText } from '../request/crop.js';
+import { PAIRS, POSITIONS, SHAPES, pairByName, shapeByName } from '../request/social.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_REPO = process.env.SITE_REPO || 'sbx-bnagle/growgood';
@@ -209,7 +210,11 @@ export function partsFor(output, fields, contracts, image = '', brief = {}) {
   return output.parts.map((id) => {
     if (id === 'social-image') {
       const params = Object.fromEntries((output.fields || []).filter((k) => fields[k]).map((k) => [k, fields[k]]));
-      if (image) Object.assign(params, { image, ...(brief.mask ? { mask: spotByName(brief.mask).asset, ...(brief.crop ? { crop: cropText(brief.crop) } : {}) } : {}) });
+      params.size = output.size;
+      // One color pair and one shape for the whole set (D-082). Where the text sits is the post’s own.
+      params.colors = pairByName(brief.colors) ? brief.colors : PAIRS[0].name;
+      if (output.size === 'post') params.position = POSITIONS.includes(brief.position) ? brief.position : POSITIONS[0];
+      if (image) Object.assign(params, { image, shape: shapeByName(brief.shape) ? brief.shape : SHAPES[0].name, ...(brief.crop ? { crop: cropText(brief.crop) } : {}) });
       else if (brief.spot) params.spot = spotByName(brief.spot).asset;
       // The small logo, unless the logo is already the picture (D-078).
       if (output.logo && (params.image || params.spot)) params.logo = true;

@@ -3,12 +3,13 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fieldsFor, outputsFor, picturesFor, validateRequest, briefText, newId, takesImage, stalled, readable } from '../request/lib.js';
 import { clampCrop, resolution } from '../request/crop.js';
+import { PAIRS, SHAPES, POSITIONS, areaFor, designs, designText, socialHtml } from '../request/social.js';
 import { signedInEmail, HttpError } from '../request-app/access.mjs';
 import * as app from '../request-app/app.mjs';
 import { loadData, draftRequest, draftSchema, partsFor, templateText } from '../tools/draft-request.mjs';
@@ -59,21 +60,22 @@ test('social media images: a title, optional details, one picture, and a banner 
   const base = { format: 'social', confirmed: true, fields: { title: 'Seed swap' } };
   const plain = validateRequest(base, DATA);
   assert.equal(plain.ok, true, plain.problems.join(' '));
-  assert.deepEqual([plain.request.image, plain.request.mask, plain.request.spot, plain.request.banner], ['', '', '', false]);
+  assert.deepEqual([plain.request.image, plain.request.shape, plain.request.spot, plain.request.banner], ['', undefined, '', false]);
   assert.deepEqual(outputsFor(f, plain.request).map((o) => o.name), ['post', 'story']);
-  assert.equal(briefText(plain.request, DATA.assets), 'Format: Social media images\nTitle: Seed swap\nPicture: the logo\nImages: post, story');
+  assert.equal(briefText(plain.request, DATA.assets), 'Format: Social media images\nTitle: Seed swap\nPicture: the logo\nDesign: Bright green on dark green, text at the top\nImages: post, story');
 
-  const cut = validateRequest({ ...base, fields: { title: 'Seed swap', details: 'Saturday, March 6\nThe library' }, image: 'A-0021', mask: 'rabbit', spot: 'oak', banner: true }, DATA).request;
-  assert.deepEqual([cut.mask, cut.spot], ['rabbit', ''], 'an image leaves no room for a spot');
-  assert.match(briefText(cut, DATA.assets), /\nPicture: Leah Fagan.*\nCut to the shape of: Rabbit, image at 100%\nImages: post, story, Facebook event banner$/);
+  const cut = validateRequest({ ...base, fields: { title: 'Seed swap', details: 'Saturday, March 6\nThe library' }, image: 'A-0021', colors: 'purple-middle', position: 'bottom', shape: 'stack', spot: 'oak', banner: true }, DATA).request;
+  assert.deepEqual([cut.colors, cut.position, cut.shape, cut.spot], ['purple-middle', 'bottom', 'stack', ''], 'an image leaves no room for a spot');
+  assert.match(briefText(cut, DATA.assets), /\nPicture: Leah Fagan.*\nDesign: Pale purple on purple, text at the bottom, stack shape, image at 100%\nImages: post, story, Facebook event banner$/);
   const [post, story, banner] = outputsFor(f, cut);
-  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', image: 'A-0021', mask: 'A-0029', crop: '0.5 0.5 1', logo: true });
+  assert.deepEqual(partsFor(post, cut.fields, DATA.contracts, cut.image, cut)[0].params, { title: 'Seed swap', size: 'post', colors: 'purple-middle', position: 'bottom', image: 'A-0021', shape: 'stack', crop: '0.5 0.5 1', logo: true });
   assert.equal(partsFor(story, cut.fields, DATA.contracts, cut.image, cut)[0].params.logo, true);
   assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.logo, undefined, 'no logo on an event banner (D-078)');
   assert.equal(partsFor(post, { title: 'A' }, DATA.contracts, '', {})[0].params.logo, undefined, 'the logo is not repeated');
   assert.equal(partsFor(story, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, 'Saturday, March 6\nThe library');
   assert.equal(partsFor(banner, cut.fields, DATA.contracts, cut.image, cut)[0].params.details, undefined, 'only a story shows the details');
-  assert.deepEqual(partsFor(post, { title: 'A' }, DATA.contracts, '', { spot: 'aster' })[0].params, { title: 'A', spot: 'A-0023', logo: true });
+  assert.deepEqual(partsFor(post, { title: 'A' }, DATA.contracts, '', { spot: 'aster' })[0].params, { title: 'A', size: 'post', colors: PAIRS[0].name, position: 'top', spot: 'A-0023', logo: true });
+  assert.deepEqual([story, banner].map((o) => partsFor(o, cut.fields, DATA.contracts, cut.image, cut)[0].params).map((x) => [x.size, x.colors, x.position, x.shape]), [['story', 'purple-middle', undefined, 'stack'], ['banner', 'purple-middle', undefined, 'stack']], 'the set shares its colors and shape; only a post’s text moves (D-082)');
 
   // The requester ticks which images to make (D-079).
   const only = (o) => validateRequest({ ...base, fields: { title: 'Seed swap', details: 'Saturday' }, ...o }, DATA);
@@ -85,10 +87,10 @@ test('social media images: a title, optional details, one picture, and a banner 
   assert.deepEqual(only({ post: false, story: false }).problems, ['Choose at least one image to make.']);
   assert.deepEqual(outputsFor(f, { banner: true }).map((o) => o.name), ['post', 'story', 'event-banner'], 'an older request keeps its images');
 
-  const spot = validateRequest({ ...base, mask: 'rabbit', spot: 'aster' }, DATA).request;
-  assert.deepEqual([spot.mask, spot.spot], ['', 'aster'], 'no shape without an image');
+  const spot = validateRequest({ ...base, shape: 'wave', spot: 'aster' }, DATA).request;
+  assert.deepEqual([spot.shape, spot.spot], [undefined, 'aster'], 'no shape without an image');
   assert.deepEqual(validateRequest({ ...base, image: 'A-0023' }, DATA).problems, ['Choose an image from the approved list.'], 'a spot is not a photo');
-  assert.deepEqual(validateRequest({ ...base, image: 'A-0021', mask: 'x' }, DATA).problems, ['Choose a shape from the list.']);
+  for (const bad of [{ colors: 'x' }, { position: 'x' }, { image: 'A-0021', shape: 'x' }]) assert.deepEqual(validateRequest({ ...base, ...bad }, DATA).problems, ['Choose a design from those shown.']);
   assert.deepEqual(validateRequest({ ...base, fields: { title: 'x'.repeat(61) } }, DATA).problems, ['Title is 61 characters; the most is 60.']);
 });
 
@@ -106,16 +108,47 @@ test('an image is placed inside its shape, never leaves a gap, and says when it 
   assert.ok(outputs.every((o) => o.room), 'every image says how much room its picture has');
   assert.equal(resolution(square, shape, 1, outputs).low, false);
   const r = resolution(square, shape, 2, outputs);
-  assert.deepEqual([r.low, r.label, Number(r.times.toFixed(2)), Number(r.sharpTo.toFixed(2))], [true, 'Story', 1.15, 1.74]);
+  assert.deepEqual([r.low, r.label, Number(r.times.toFixed(2)), Number(r.sharpTo.toFixed(2))], [true, 'Post', 1.2, 1.67]);
   assert.ok(resolution(wide, shape, 1, outputs).sharpTo < 1, 'too small at any size');
   assert.equal(resolution(square, shape, 1.8, outputs.filter((o) => o.name === 'event-banner')).low, false, 'only the images asked for count');
 
-  const sent = validateRequest({ format: 'social', confirmed: true, fields: { title: 'A' }, image: 'A-0020', mask: 'bird', crop: { x: 0.1, y: 0.4, zoom: 1.5 } }, DATA).request;
+  const sent = validateRequest({ format: 'social', confirmed: true, fields: { title: 'A' }, image: 'A-0020', shape: 'pebble', crop: { x: 0.1, y: 0.4, zoom: 1.5 } }, DATA).request;
   assert.equal(sent.crop.zoom, 1.5);
   assert.ok(sent.crop.x > 0.1, 'held inside the shape');
   const params = partsFor(outputsFor(fmt('social'), sent)[0], sent.fields, DATA.contracts, sent.image, sent)[0].params;
-  assert.deepEqual([params.mask, params.crop], ['A-0024', `${sent.crop.x} ${sent.crop.y} 1.5`]);
-  assert.equal(validateRequest({ format: 'social', confirmed: true, fields: { title: 'A' }, image: 'A-0020', crop: { x: 0, y: 0, zoom: 2 } }, DATA).request.crop, undefined, 'no shape, no place');
+  assert.deepEqual([params.shape, params.crop], ['pebble', `${sent.crop.x} ${sent.crop.y} 1.5`]);
+  assert.equal(validateRequest({ format: 'social', confirmed: true, fields: { title: 'A' }, spot: 'oak', crop: { x: 0, y: 0, zoom: 2 } }, DATA).request.crop, undefined, 'no image, no place');
+});
+
+test('the designs offered match the tokens, the contract and the shape files (D-082)', () => {
+  const tokens = JSON.parse(readFileSync('tokens/pairs.json', 'utf8'));
+  const names = Object.keys(tokens.pair).filter((k) => !k.startsWith('$')).sort();
+  assert.deepEqual(PAIRS.map((p) => p.name).sort(), names);
+  const values = (n) => DATA.contracts['social-image'].params.find((p) => p.name === n).values;
+  assert.deepEqual([...values('colors')].sort(), names);
+  assert.deepEqual(values('position'), POSITIONS);
+  assert.deepEqual(values('shape'), SHAPES.map((s) => s.name));
+  for (const s of SHAPES) for (const lines of [1, 2, 3]) {
+    const { width, height } = areaFor(lines);
+    const file = `assets/shapes/${s.name}-${height}.svg`;
+    assert.ok(existsSync(file), file);
+    assert.match(readFileSync(file, 'utf8'), new RegExp(`viewBox="0 0 ${width} ${height}"`));
+  }
+  assert.deepEqual([1, 2, 3].map((n) => areaFor(n).height), [990, 890, 790]);
+
+  const family = (d) => d.colors.split('-')[0];
+  for (const shapes of [false, true]) for (const start of [0, 5, 17]) {
+    const all = designs({ start, shapes });
+    assert.equal(new Set(all.map(designText)).size, all.length, 'no design twice');
+    for (let i = 0; i < all.length; i += 3) { const three = all.slice(i, i + 3).map(family); assert.equal(new Set(three).size, three.length, `three color families at ${i}`); }
+  }
+  const keep = { colors: 'gold-light', position: 'bottom', shape: 'wave' };
+  assert.deepEqual(designs({ shapes: true, keep })[0], keep, 'a chosen design stays, first');
+
+  // The form’s preview and the template draw the same parts.
+  const include = readFileSync('_includes/gg/social-image.html', 'utf8');
+  const html = ['A-0021', ''].map((image) => socialHtml({ size: 'post', title: 'A', colors: PAIRS[0].name, position: 'top', shape: 'step', photo: DATA.assets.find((a) => a.id === image), spot: null, logos: { circle: { url: '/c.svg', width: 1, height: 1 }, line: { url: '/l.svg', width: 1, height: 1 } } })).join('');
+  for (const c of new Set(html.match(/gg-social-image__[a-z]+/g))) assert.ok(include.includes(c), `${c} is in the template`);
 });
 
 test('a draft stalls after 25 minutes', () => {
@@ -556,4 +589,13 @@ test('a past date is still set in house style, and flagged', async () => {
   assert.equal(rankSpots({ title: 'Gloves day', what: 'Hands-on', description: 'Dirt under your nails.' }).suggested[0].name, 'glove');
   assert.deepEqual(rankSpots({ title: 'Annual meeting' }).suggested.map((x) => x.name), ['aster', 'rabbit'], 'with nothing to go on, the aster and the rabbit');
   assert.deepEqual((await import('../request/flyer.js')).setWhere('Rogers Park library\n6907 North Clark Street, Chicago'), ['Rogers Park library', '6907 N Clark St, Chicago']);
+});
+
+test('the drafter is handed everything a social request chose (D-082)', async () => {
+  const { request } = validateRequest({ format: 'social', confirmed: true, fields: { title: 'Seed swap' }, image: 'A-0021', colors: 'red-light', position: 'bottom', shape: 'wave', crop: { x: 0.5, y: 0.5, zoom: 1.4 }, banner: true }, DATA);
+  const id = 'R-20261222-0082';
+  const env = { DRAFTER_SECRET: 's', REQUESTS: memoryKV() };
+  await env.REQUESTS.put(`req:${id}`, JSON.stringify({ id, ...request, replies: [], status: 'drafting' }), {});
+  const read = await (await app.drafterRead({ request: new Request(`https://x.example/api/drafter/${id}`, { headers: { Authorization: 'Bearer s' } }), env, params: { id } })).json();
+  for (const [k, v] of Object.entries(request)) assert.deepEqual(read[k], v, k);
 });
