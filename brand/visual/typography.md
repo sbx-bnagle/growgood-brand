@@ -34,7 +34,7 @@ One face and one scale in two sizes. Alegreya Sans in every format, on an augmen
 | Heading 3 | 30/40 | 24/36 | 700 |
 | Heading 4 | 21/32 | 19/28 | 700 |
 | Body | 21/32 | 19/28 | 400 |
-| Small | 15/24 | 15/24 | 400 |
+| Small | 15/20 | 15/20 | 400 |
 | Caption | 11/16 | 12/20 | 400 italic |
 
 *Why:* a fixed set gives every piece the same hierarchy, and a tool cannot drift between near sizes (D-026, D-027).

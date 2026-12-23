@@ -1,0 +1,94 @@
+{
+  "$description": "Color pairs for social images (D-082), draft. Each is one ground and one ink: the ink colors the logo, the rule, the words and the spot. tools/check-tokens.mjs holds every ink at 4.5:1 on its ground. tools/build-tokens.mjs builds one gg-pair-* class per pair. Red uses 400 with 100, because 300 with 100 is 2.8:1.",
+  "pair": {
+    "$type": "color",
+    "green-middle": {
+      "ground": {
+        "$value": "{color.green.500}"
+      },
+      "ink": {
+        "$value": "{color.green.300}"
+      }
+    },
+    "green-light": {
+      "ground": {
+        "$value": "{color.green.100}"
+      },
+      "ink": {
+        "$value": "{color.green.500}"
+      }
+    },
+    "red-dark": {
+      "ground": {
+        "$value": "{color.red.600}"
+      },
+      "ink": {
+        "$value": "{color.red.300}"
+      }
+    },
+    "red-middle": {
+      "ground": {
+        "$value": "{color.red.400}"
+      },
+      "ink": {
+        "$value": "{color.red.100}"
+      }
+    },
+    "red-light": {
+      "ground": {
+        "$value": "{color.red.100}"
+      },
+      "ink": {
+        "$value": "{color.red.400}"
+      }
+    },
+    "gold-dark": {
+      "ground": {
+        "$value": "{color.gold.500}"
+      },
+      "ink": {
+        "$value": "{color.gold.300}"
+      }
+    },
+    "gold-middle": {
+      "ground": {
+        "$value": "{color.gold.300}"
+      },
+      "ink": {
+        "$value": "{color.gold.500}"
+      }
+    },
+    "gold-light": {
+      "ground": {
+        "$value": "{color.gold.100}"
+      },
+      "ink": {
+        "$value": "{color.gold.500}"
+      }
+    },
+    "purple-dark": {
+      "ground": {
+        "$value": "{color.purple.600}"
+      },
+      "ink": {
+        "$value": "{color.purple.300}"
+      }
+    },
+    "purple-middle": {
+      "ground": {
+        "$value": "{color.purple.400}"
+      },
+      "ink": {
+        "$value": "{color.purple.100}"
+      }
+    },
+    "purple-light": {
+      "ground": {
+        "$value": "{color.purple.100}"
+      },
+      "ink": {
+        "$value": "{color.purple.400}"
+      }
+    }
+  }
+}

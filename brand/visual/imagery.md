@@ -4,13 +4,13 @@ title: Imagery
 owner: leah-fagan
 maintainer: brad-nagle
 status: draft
-version: 0.1.0
-last_reviewed: 2026-11-16
+version: 0.2.0
+last_reviewed: 2026-12-22
 lane: mixed
 applies_to: [web, flyer, postcard, social]
 rule_prefix: IMG
 depends_on: [asset-library, system.request-ladder]
-decisions: [D-009, D-024, D-035, D-053]
+decisions: [D-009, D-024, D-035, D-053, D-082]
 ---
 
 # Imagery
@@ -31,7 +31,7 @@ How to choose an image and describe it. Every image comes from the asset registe
 *Why:* a snowman on a June flyer, or a stretched photo, undoes the piece.
 *Check:* reviewer.
 
-**IMG-004.** Never stretch, recolor or crop out a person’s face. Scale an image down, never past its file’s size.
+**IMG-004.** Never stretch, recolor or crop out a person’s face. Scale an image down, never past its file’s size. On a social image, a photo or render is cut to one of four shapes, step, wave, stack or pebble, and keeps its own colors (D-082).
 *Why:* stretched or enlarged images look careless, and people in photos are shown whole.
 *Check:* reviewer.
 

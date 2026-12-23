@@ -2,40 +2,80 @@
 # one rendered file: a format from mcp/render.mjs and its parts in order, as the templates in
 # playbook/formats/ compose them. The form asks for each param whose contract source is
 # ‘request’, except those in omit. A format with ladder: brief goes to Brad (LADDER-003).
+# A flyer (kind: flyer) is drafted from the flyer rules, not from component contracts: its fields
+# and limits are in request/flyer.js, it takes a spot rather than an image, the drafter makes three
+# options, and the requester approves one (D-065 to D-070).
 - id: flyer
-  name: Flyer
-  summary: Letter, printed in house (D-006).
-  outputs:
-    - { render: flyer, parts: [wordmark, art-placeholder, event-details] }
-  omit: [link, href]
+  name: Full flyer
+  kind: flyer
+  size: full
+  outputs: []
+- id: flyer-quarter
+  name: Quarter flyer
+  kind: flyer
+  size: 4up
+  outputs: []
 - id: postcard
   name: Postcards
-  summary: Quarter Letter, four to a sheet, a sheet for the front and one for the back (D-007).
+  menu: false # off the request menu for now (D-070)
+  # D-007
+  summary: Quarter Letter, four to a sheet, a sheet for the front and one for the back.
   outputs:
     - { render: postcard-sheet, name: front, parts: [art-placeholder, wordmark] }
     - { render: postcard-sheet, name: back, parts: [event-details, wordmark] }
   omit: [link, href]
+- id: social
+  name: Social media images
+  kind: social
+  # D-077, D-079. The requester ticks which images to make; `default` ones start ticked. `fields` lists the words each one shows; `logo` adds the small logo (D-078).
+  # `room` is about the px the picture gets, with a one-line title, for the form’s resolution alert (D-080). `size` is the template’s (D-082).
+  summary: A post, a story or both, for Instagram and Facebook, and a Facebook event banner if you need one.
+  image: true
+  omit: [crop, colors, position, shape] # chosen by eye in the form, not typed (D-080, D-082)
+  outputs:
+    - { name: post, option: post, default: true, label: Post, about: To announce something. It stays on your profile., render: social-feed, size: post, parts: [social-image], fields: [title], logo: true, room: [960, 990] }
+    - { name: story, option: story, default: true, label: Story, about: To remind people. It is gone after a day., render: social-story, size: story, parts: [social-image], fields: [title, details], logo: true, room: [920, 1010] }
+    - { name: event-banner, option: banner, label: Facebook event banner, about: For the top of a Facebook event., render: social-cover, size: banner, parts: [social-image], fields: [title], room: [864, 845] }
+  fields:
+    - name: title
+      type: text
+      required: true
+      limit: 60
+      notes: On every image. A post fits three lines, of about 20 letters each.
+    - name: details
+      type: longtext
+      required: false
+      limit: 160
+      rows: 4
+      notes: On the story only. For an event, give the date and time, then the place, each on its own line.
 - id: social-feed
   name: Feed post
-  summary: Instagram and Facebook, 1080×1350px (D-008).
+  menu: false # replaced on the menu by social (D-077); kept for requests already made
+  # D-008
+  summary: Instagram and Facebook, 1080×1350px.
   outputs:
     - { render: social-feed, parts: [wordmark, art-placeholder, event-details] }
-  omit: [href]
+  omit: [link, href]
 - id: social-story
   name: Story
-  summary: Instagram and Facebook, 1080×1920px (D-008).
+  menu: false
+  # D-008
+  summary: Instagram and Facebook, 1080×1920px.
   outputs:
     - { render: social-story, parts: [wordmark, art-placeholder, event-details] }
-  omit: [href]
+  omit: [link, href]
 - id: social-cover
   name: Event cover
-  summary: Facebook event, 1920×1005px (D-008).
+  menu: false
+  # D-008
+  summary: Facebook event, 1920×1005px.
   outputs:
     - { render: social-cover, parts: [art-placeholder, wordmark, event-details] }
   omit: [link, href]
 - id: journal-post
   name: Journal post
-  summary: A post for the site’s journal. Leah approves the draft here, then a pull request on the site publishes it when merged (D-059).
+  # D-059
+  summary: A post for the site’s journal. Leah approves the draft here, then a pull request on the site publishes it when merged.
   kind: post
   image: true
   outputs: []
@@ -66,6 +106,7 @@
       notes: Sources to link, one address per line. The post links only to these.
 - id: web-page
   name: Web page
-  summary: A new page on the site. Brad builds it from your brief (LADDER-003).
+  # LADDER-003
+  summary: A new page on the site. Brad builds it from your brief.
   ladder: brief
   outputs: []

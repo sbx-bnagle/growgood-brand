@@ -14,3 +14,6 @@ asset-seed/
 # Formats saved by the preflight and render tools.
 formats-rendered/
 gg-render/
+
+# Flyer test runs for review (tools/flyer/).
+flyer-tests/

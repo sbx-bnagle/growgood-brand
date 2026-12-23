@@ -17,13 +17,18 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parse as parseYaml, stringify as toYaml } from 'yaml';
 import MarkdownIt from 'markdown-it';
-import { fieldsFor, briefText, label } from '../request/lib.js';
+import { fieldsFor, briefText, label, outputsFor, isSocial } from '../request/lib.js';
 import { guide, guideText } from '../mcp/brand.mjs';
 import { localSource } from '../mcp/source.mjs';
 import { renderFormat, LAYOUTS } from '../mcp/render.mjs';
 import { lintSource } from './lint-copy.mjs';
 import { judge } from './brand-judge.mjs';
 import { structured } from './lib/claude.mjs';
+import { draftFlyerOptions } from './flyer/draft.mjs';
+import { renderSpecs } from './flyer/render.mjs';
+import { spotByName } from '../request/flyer.js';
+import { cropText } from '../request/crop.js';
+import { PAIRS, POSITIONS, SHAPES, pairByName, shapeByName } from '../request/social.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_REPO = process.env.SITE_REPO || 'sbx-bnagle/growgood';
@@ -51,7 +56,7 @@ export function draftSchema(fields) {
         type: 'object',
         additionalProperties: false,
         required: fields.map((f) => f.name),
-        properties: Object.fromEntries(fields.map((f) => [f.name, { type: 'string', description: `${label(f.name)}${f.required ? '' : ' (optional: empty to leave it out)'}. ${f.notes}`.trim() }])),
+        properties: Object.fromEntries(fields.map((f) => [f.name, { type: 'string', description: `${label(f.name)}${f.required ? '' : ' (optional: empty to leave it out)'}. ${f.notes}${f.limit ? ` At most ${f.limit} characters.` : ''}${f.type === 'longtext' ? ' One item to a line, separated by \\n.' : ''}`.trim() }])),
       },
     },
   };
@@ -59,13 +64,15 @@ export function draftSchema(fields) {
 
 // What this request’s template holds, output by output: the parts in order, with a chosen image
 // in the art placeholder’s place. Goes in the user message, so the system prompt stays cached.
-export function templateText(format, image, assets = []) {
+export function templateText(format, image, assets = [], brief = {}) {
   const alt = assets.find((a) => a.id === image)?.alt;
+  if (isSocial(format)) return outputsFor(format, brief).map((o) => `${o.name}: the ${o.fields.join(' and ')}, with the picture the requester chose`).join('\n');
   return format.outputs.map((o) => `${o.name || format.name}: ${o.parts.map((id) => (id === 'art-placeholder' && image ? `image ${image}${alt ? ` (${alt})` : ''}, chosen by the requester` : id)).join(', ')}`).join('\n');
 }
 
 export async function draftFields({ brief, format, data, repo = REPO, client = null }) {
-  const fields = fieldsFor(format, data.contracts);
+  // For social images, only the words the chosen images show (D-079).
+  const fields = fieldsFor(format, data.contracts).filter((f) => !isSocial(format) || outputsFor(format, brief).some((o) => o.fields.includes(f.name)));
   const job = LAYOUTS[format.outputs[0].render].family; // flyer, postcard or social: the brand guide’s job
   // Every part a template of this kind can hold, including the image a requester may choose.
   const ids = [...new Set([...format.outputs.flatMap((o) => o.parts), 'image'])];
@@ -87,7 +94,7 @@ ${guideText(await guide(localSource(repo), job))}
 
 ${contracts}`;
   const today = new Date().toISOString().slice(0, 10);
-  const user = `Today is ${today}.\n\n<template>\n${templateText(format, brief.image, data.assets)}\n</template>\n\n<brief>\n${briefText(brief, data.assets)}\n</brief>`;
+  const user = `Today is ${today}.\n\n<template>\n${templateText(format, brief.image, data.assets, brief)}\n</template>\n\n<brief>\n${briefText(brief, data.assets)}\n</brief>`;
   return structured({ system, user, schema: draftSchema(fields), client, effort: 'medium', maxTokens: 16000 });
 }
 
@@ -198,8 +205,21 @@ export async function publishPost({ id, post, token, fetchImpl = fetch, site = S
 
 // The parts for one output: each component gets the drafted values its contract takes from the
 // request. A chosen image takes the art placeholder’s place (D-058).
-export function partsFor(output, fields, contracts, image = '') {
+// A social image shows only the words its output lists, and the picture the requester chose (D-077).
+export function partsFor(output, fields, contracts, image = '', brief = {}) {
   return output.parts.map((id) => {
+    if (id === 'social-image') {
+      const params = Object.fromEntries((output.fields || []).filter((k) => fields[k]).map((k) => [k, fields[k]]));
+      params.size = output.size;
+      // One color pair and one shape for the whole set (D-082). Where the text sits is the post’s own.
+      params.colors = pairByName(brief.colors) ? brief.colors : PAIRS[0].name;
+      if (output.size === 'post') params.position = POSITIONS.includes(brief.position) ? brief.position : POSITIONS[0];
+      if (image) Object.assign(params, { image, shape: shapeByName(brief.shape) ? brief.shape : SHAPES[0].name, ...(brief.crop ? { crop: cropText(brief.crop) } : {}) });
+      else if (brief.spot) params.spot = spotByName(brief.spot).asset;
+      // The small logo, unless the logo is already the picture (D-078).
+      if (output.logo && (params.image || params.spot)) params.logo = true;
+      return { component: id, params };
+    }
     if (id === 'art-placeholder' && image) return { component: 'image', params: { id: image } };
     const params = {};
     for (const p of contracts[id]?.params || []) if (p.source === 'request' && fields[p.name]) params[p.name] = fields[p.name];
@@ -207,7 +227,7 @@ export function partsFor(output, fields, contracts, image = '') {
   });
 }
 
-export async function draftRequest(id, { mode = 'draft', api = process.env.REQUEST_API, secret = process.env.REQUEST_DRAFTER_SECRET, token = process.env.SITE_PR_TOKEN, fetchImpl = fetch, client = null, render = renderFormat, judgeFn = judge, repo = REPO } = {}) {
+export async function draftRequest(id, { mode = 'draft', api = process.env.REQUEST_API, secret = process.env.REQUEST_DRAFTER_SECRET, token = process.env.SITE_PR_TOKEN, fetchImpl = fetch, client = null, render = renderFormat, flyerRender = renderSpecs, judgeFn = judge, repo = REPO } = {}) {
   const call = async (method, body) => {
     const res = await fetchImpl(`${api}/api/drafter/${id}`, { method, headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (!res.ok) throw new Error(`the request app answered ${res.status}`);
@@ -226,6 +246,13 @@ export async function draftRequest(id, { mode = 'draft', api = process.env.REQUE
   const format = data.formats.find((f) => f.id === brief.format);
   if (!format) return call('POST', { status: 'failed', message: `unknown format ${brief.format}` });
   if (format.kind === 'post') return draftPostRequest({ brief, format, data, repo, client, judgeFn, call, stage });
+  // A flyer: three options from the flyer rules, for the requester to choose from (D-070).
+  if (format.kind === 'flyer') {
+    const r = await draftFlyerOptions({ brief: { ...brief, size: brief.size || format.size }, repo, client, render: flyerRender, stage });
+    if (r.status === 'review') return call('POST', { status: 'review', message: `${r.draft.options.length} options`, draft: r.draft });
+    if (r.status === 'needs-info') return call('POST', { status: 'needs-info', question: r.question, asks: r.asks || [] });
+    return call('POST', { status: 'failed', message: r.message });
+  }
   if (format.ladder === 'brief') return call('POST', { status: 'brief-a-person', message: 'a web page is briefed to Brad (LADDER-003)', draft: { ladder: 'brief', note: briefText(brief), files: [] } });
   await stage('writing');
   const d = await draftFields({ brief, format, data, repo, client });
@@ -239,8 +266,8 @@ export async function draftRequest(id, { mode = 'draft', api = process.env.REQUE
     const preflight = [];
     let ref = '';
     await stage('rendering');
-    for (const output of format.outputs) {
-      const r = await render({ format: output.render, parts: partsFor(output, fields, data.contracts, brief.image), title: fields.name || format.name, out, from: 'working' });
+    for (const output of outputsFor(format, brief)) {
+      const r = await render({ format: output.render, parts: partsFor(output, fields, data.contracts, brief.image, brief), title: fields.name || fields.title || format.name, out, from: 'working' });
       if (!r.ok) return call('POST', { status: 'failed', message: r.problems.join('; ') });
       ref = r.ref;
       preflight.push(...r.findings.map((f) => ({ ...f, output: output.name || output.render })));
@@ -249,7 +276,7 @@ export async function draftRequest(id, { mode = 'draft', api = process.env.REQUE
       files.push({ name: `${output.name || format.id}.${ext}`, type: ext === 'pdf' ? 'application/pdf' : 'image/png', base64: readFileSync(file).toString('base64') });
     }
     await stage('checking');
-    const text = Object.entries(fields).filter(([, v]) => v).map(([k, v]) => (k === 'name' ? `# ${v}` : v)).join('\n');
+    const text = Object.entries(fields).filter(([, v]) => v).map(([k, v]) => (k === 'name' || k === 'title' ? `# ${v}` : v)).join('\n');
     const copy = lintSource(text, '.md', 'draft').map(({ rule, msg, text: t }) => ({ rule, msg, text: t }));
     const verdict = await judgeFn({ drafts: [{ file: format.name, text }], request: briefText(brief, data.assets), repo });
     const judged = verdict.skipped ? { skipped: verdict.skipped } : { summary: verdict.report.summary, findings: verdict.findings };

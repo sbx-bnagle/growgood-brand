@@ -3,7 +3,7 @@ include: gg/event-details.html
 figma: Event details
 summary: An event’s name, then what, when, where and cost, with a link.
 formats: [web, flyer, postcard, social]
-decisions: [D-033, D-034]
+decisions: [D-033, D-034, D-076]
 rules: [VOICE-010, NAMES-003, NAMES-004, NAMES-005, NAMES-006]
 params:
   - name: name
@@ -34,7 +34,7 @@ params:
     type: text
     required: false
     source: request
-    notes: The button’s label, such as ‘Link in bio’. With href it links there; in a social image, where nothing can be clicked, it shows as the same pill without a link. Leave out for print.
+    notes: The button’s label, such as ‘Register’. Shown only with href. Leave out for print and social, where nothing can be clicked; in a social post, the caption says it (D-076).
   - name: href
     type: url
     required: false
@@ -42,5 +42,5 @@ params:
 examples:
   - title: With a link, for the web
     params: { name: Event name, what: "What it is, in one sentence", when: "Day, date and time", where: Place, cost: Cost, link: Button label, href: "#" }
-  - title: Without a link, for print
+  - title: Without a link, for print and social
     params: { name: Event name, what: "What it is, in one sentence", when: "Day, date and time", where: Place, cost: Cost }

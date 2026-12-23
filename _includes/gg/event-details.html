@@ -1,7 +1,10 @@
 {%- comment -%} An event: its name, then what, when, where, cost (VOICE-010). Contract: _data/components/event-details.yml {%- endcomment -%}
 {%- assign ev_link = include.link -%}
 {%- assign ev_href = include.href -%}
-<div class="gg-event">
+{%- comment -%} Social images set the words large (D-076); long ones step down a size. Only the social styles read these classes. {%- endcomment -%}
+{%- assign ev_name = include.name | append: "" -%}
+{%- assign ev_details = include.what | append: include.when | append: include.where | append: include.cost -%}
+<div class="gg-event{% if ev_name.size > 32 %} gg-event--long-name{% endif %}{% if ev_details.size > 130 or ev_name.size > 24 %} gg-event--long-details{% endif %}">
   <h2 class="gg-type-h2">{{ include.name }}</h2>
   <p class="gg-type-body">{{ include.what }}</p>
   <dl class="gg-type-body">
@@ -11,8 +14,5 @@
   </dl>
   {%- if ev_link and ev_href %}
   {% include gg/button.html label=ev_link href=ev_href %}
-  {%- elsif ev_link %}
-  {%- comment -%} A social image has nothing to click: the label shows as the same pill, without a link. {%- endcomment %}
-  <span class="gg-button">{{ ev_link }}</span>
   {%- endif %}
 </div>

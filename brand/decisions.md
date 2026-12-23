@@ -45,12 +45,8 @@ Raised 2026-11-17 in Phase 6. Needed by launch (Phase 9).
 Until launch every check warns (D-054). Each rule carries a proposed level for launch: block for MECH, NAMES, component contracts, assets, accessibility failures, contrast, and print size and margin; warn for VOICE patterns and the brand judge’s style notes. Confirm or change the split, and decide whether failing checks become required on `main`.
 Affects: `checks/`, branch protection in both repos, D-047.
 
-### O-21 Black and white print
-Raised 2026-11-17 in Phase 6. Narrowed 2026-12-11 by D-064: only the postcards print in black and white.
-Still to settle for the postcards: grayscale or pure black, and how photographs and the colored spots print. Until then, print preflight checks size, margin, fonts and image resolution, and leaves color out.
-Affects: D-006, D-007, `formats/flyer.md`, `formats/postcard.md`, `visual/color.md`, the format templates, print preflight.
-
 ### Closed
+- O-21 Black and white print: decided as D-064 and D-065.
 - O-01 Figma plan: decided as D-017.
 - O-02 Figma-to-repo export method: decided as D-018.
 - O-05 Typeface: decided as D-020.
@@ -458,3 +454,111 @@ Affects: `brand/visual/logo.md`, `brand/visual/spots-and-icons.md`, the request 
 Two formats join the system: an 11×17in poster and a Chicago bus bench ad. Every format is in color except the postcards, printed four to a Letter sheet (D-007), which print in black and white. Posters print on a print shop’s laser printer, such as FedEx Office, so they follow the flyer’s rules: no bleed, everything inside a printer-safe margin (D-006). Bench ads are printed by the bench operator, such as Wright Advertising. The usual bench is 7×2ft (84×24in) with a safe copy area of about 82.5×22.5in, but it varies by bench, so each run is checked against that operator’s spec. Brad will mock up each format in Figma, marking what can change, and the suggestion tables follow from the mock-ups.
 Why: Brad’s direction on 2026-12-11, ahead of the mock-ups; the reasons are his to add.
 Affects: the Figma Templates page (Poster / Tabloid and Bench / Ad frames), `_data/request-formats.yml` and the renderers once the mock-ups exist, O-21.
+
+### D-065 Flyer rules: black on pastel paper, a 3pt baseline grid, and a spec the template draws
+2026-12-11, Brad Nagle, from his flyer mock-ups (`flyer-examples.pdf`, 14 pages). Closes O-21 and narrows D-064; Leah reviews it with the other development decisions.
+Both flyers, the full Letter flyer and the 4-up (four quarter-Letter flyers to a Letter sheet), print in pure black on pastel office paper: no grays, no photographs; the only images are the plain primary logo and one spot. Type sits on a 3pt baseline grid (print only; the web keeps its 4px grid). The template in `tools/flyer/render.mjs` owns the grid, type, spacing and how the layout closes up around missing fields; a model or a person fills a short spec with the words, line breaks, spot and logo corner, and the render report checks it. New mechanics from the mock-ups: an ampersand only in titles (MECH-014), no comma at a line end (MECH-015), a one-digit day zero-padded (NAMES-003), no periods in abbreviations (NAMES-006), and ‘Free event’ (NAMES-007).
+Why: Brad’s mock-ups and direction on 2026-12-11. A template that does the measuring lets a lower-effort model match a higher-effort one, since its only choices are words, breaks and placement.
+Affects: `brand/formats/flyer.md` (new), `verbal/mechanics.md`, `verbal/names-and-dates.md`, `tools/flyer/`, O-21, closed: flyers print pure black. The 4-up flyer replaces the D-007 postcard: one side, and a sheet may hold up to four variations of spot and logo.
+
+### D-066 Flyers after the first review: limits instead of stops, and the template places the art
+2026-12-11, Brad Nagle, from his ratings of the round-2 test flyers (the ‘Flyer tests’ tab of the logo and spot sheet). Amends D-065; Leah reviews it with the other development decisions.
+The template now sizes the spot and puts the logo near the middle of the largest open space left, instead of a corner the spec names; on the 4-up it cuts the rule through its full height wherever the spot comes near, so no thin strip is left. The hairline prints at 0.4pt (it had been rounded up to 0.75pt). On the 4-up the What line sits 18pt under the title, as on the full flyer. Each line of the place starts with a capital, a note starts with ‘Note:’, and a price says what it is for (‘$10 admission’). The title, What line and description have character limits; a flyer that runs over them is shortened and rendered, with questions for the requester, instead of stopping. A 4-up sheet varies the spot only when another spot fits the subject as well.
+Why: Brad’s ratings on 2026-12-11. Three of twelve test requests produced no flyer; logos sat in corners; the spot outline left thin strips of the rule.
+Affects: `brand/formats/flyer.md`, `verbal/names-and-dates.md` (NAMES-007), `tools/flyer/render.mjs`.
+
+### D-067 Flyers after the second review: no centered art, open space split at pinches, spots tallied
+2026-12-11, Brad Nagle, from his ratings of the round-3 test flyers. Amends D-066; Leah reviews it with the other development decisions.
+The spot sits left or right, never centered, and is at most 85% of the image width, so no flyer is symmetrical. The template splits the open space where the spot pinches it and puts the logo in the middle of the widest part of the largest area, off the center line, with room around it that grows with the space. A spot’s season is no reason to change it; the aster stands for any flower. When no spot fits, the spec names the subject in `spot.gap`, and `tools/flyer/spot-tally.mjs` counts spots and gaps, so the aster’s use and the missing spots can be watched over time.
+Why: Brad’s ratings on 2026-12-11: centered flyers felt symmetrical, logos sat at pinch points or close to the spot, and the aster may be overused.
+Affects: `brand/formats/flyer.md` (FLY-008, FLY-009, the spots table), `tools/flyer/`.
+
+### D-068 Every flyer ends with the website line
+2026-12-11, Brad Nagle, from his mock-ups of the full and 4-up flyers. Amends D-065; Leah reviews it with the other development decisions.
+Every flyer’s last line is ‘For more info: growgoodgardens.com’, bold, under a 0.4pt hairline. On the full flyer it goes under the note in the details column, or in the note’s place when there is none. The full flyer’s rule moves up 6pt, to 162pt above the bottom edge, so that column holds the extra line; the image area ends 18pt above it as before. The template adds the line, so a spec never carries it, but a web address for a page of its own (signing up, reserving) stays in the note. A note that no longer fits drops whole sentences, keeping access, safety and web addresses first. The website joins the claims as C-019.
+Why: Brad’s direction on 2026-12-11. A flyer should send readers somewhere for more.
+Affects: `brand/formats/flyer.md`, `brand/claims.md` (C-019), `tools/flyer/render.mjs`.
+
+### D-069 The flyer note has a length limit
+2026-12-11, Brad Nagle, from round 6 of the flyer tests. Amends D-068; Leah reviews it with the other development decisions.
+The note is at most 100 characters on a full flyer with a description, 300 on a full flyer with no description, and 210 on the 4-up. A longer note drops whole sentences, keeping access, safety and web addresses first, and the requester is asked about what was dropped. The renderer checks the count.
+Why: with the website line under it, a long note no longer fits the full flyer’s details column, and in round 6 the cut was made at render time, one sentence per run. Measured: beside a description, with two date lines, three place lines and a price, a 109-character note fits and a 120-character one does not; alone in column 4, 289 characters fit.
+Affects: `brand/formats/flyer.md` (FLY-007), `tools/flyer/render.mjs`.
+
+### D-070 The requester approves a flyer; directions are logged
+2026-12-11, Brad Nagle, from the request process revisions. Amends D-047 and D-057 for flyers only; Leah reviews it with the other development decisions.
+A flyer request is made in steps: what you need, then only that format’s fields, then a spot, then the read-back (G1). Only the title is needed. Each field shows its count and limit, is checked when you leave it, and offers an in-house-style version. The form can draft the fields from a description, and asks for more when the text is thin. Spots are offered by the event’s words, and only spots from FLY-008. The drafter makes three options; the requester approves one and downloads it, so G2 is retired for flyers. A note asking for three more is kept in a direction log, which admins (`ADMINS`, and every approver) read to ask for rule refinements. Leah keeps the rules, and every rule change still comes through this file. Rule, decision and asset numbers stay out of the requester’s running text; where a number shows, as in a check list or a request’s number, it sits in a small black pill. Every field is checked before the image step, with a suggestion for each, and the requester may carry on as written; when the rules still refuse something after the drafter’s fixes, the drafter asks the requester in plain words instead of failing. Postcards are off the request menu for now. Amended 2026-12-11 from the first review of the form. The second review changed how edits reach the requester: the form leaves what is typed as typed, and house style is applied at the read-back, where every edit is listed, with a spelling check, and each can be undone. The form speaks up only about what looks like a mistake: text that can’t be read, or a date that has passed (FLY-012). Field instructions are placeholders, with no formatting rules; only the title is marked, with an asterisk. Amended again 2026-12-11. Drafting help writes the flyer’s text from the requester’s notes in the house voice, rather than repeating them: the title is the event’s name, each fact goes in one field, and what the notes don’t give is asked for, never guessed. The voice rules join the brand files it and the flyer drafter read. Amended 2026-12-12.
+Why: a flyer set to the flyer rules needs no second reviewer for each copy, and the log shows Leah where the rules fall short, across every request, instead of one draft at a time.
+Affects: `request/`, `request-app/`, `functions/api/requests/`, `tools/flyer/draft.mjs`, `tools/draft-request.mjs`, `_data/request-formats.yml`.
+
+### D-071 Neutral 200 is lighter
+2026-12-11, Brad Nagle. Amends D-062. Keeper approval pending.
+Neutral 200 changes from `#dadbd9` to `#e4e6e3`. It stays a step darker than neutral 100, as D-062 asks of the light pair. Every theme’s text roles still pass `tokens:check`. The roles, themes and the site’s neutral XX point at neutral 200, so they follow it; the site changes with the next release. The record of the old site palette in `tokens/seed/` keeps the old value.
+Why: the request form’s fields and hovers sit on neutral 200, and the lighter step reads as a panel without looking gray.
+Affects: `tokens/color.json`, `tokens/build/`, `_sass/gg/`, the playbook tokens page, the GG Tokens plugin and Figma variables, the site with the next release.
+
+### D-072 Street addresses shorten the street type and direction
+2026-12-11, Brad Nagle, from the request form review. Amends NAMES-006. Keeper approval pending.
+A street address writes its street type and direction short, with no periods: ‘450 N Maple St, Chicago’. The request form makes the change in the place field, and lists it with the other edits before the flyers are made.
+Why: NAMES-006 showed the short form but did not say to use it, so ‘Street’ went through as written.
+Affects: `brand/verbal/names-and-dates.md`, `request/flyer.js`, the flyer rules copy in `request-app/flyer-guide.mjs`.
+
+### D-073 The playbook is laid out on eight columns, in three sections, and opens on the request form
+2026-12-12, Brad Nagle. Refines D-052 and LOGO-002. Keeper approval pending.
+Every playbook page sits on an eight-column grid. Text, headings, lists and code take columns 2 to 5; tables, examples, swatches, themes and cards take all eight. On the request pages the form takes columns 2 to 5 and its side panel 6 to 8. On a narrow screen everything takes the full width. The nav has three sections, in this order: Request; Assets (the asset library, and every request as the Archive); and Specs (Brand, the tokens and themes on one page; Materials, the components and formats on one page; the checks; the decisions; and the direction log). The brand files belong to Specs and are linked from its landing page. Each section has a landing page and a row of its own pages; the old addresses of the merged pages forward to the new ones. The playbook’s address opens the request form, which asks for sign-in as before; the brand pages stay public (D-052). The masthead is the one-line mark, `hor-1`, in the green-dark theme’s logo color, followed by ‘| playbook’; under 640px it is the `tri` mark. The row of a section’s pages spans the whole grid, starting under the mark. The masthead and the page have side margins of 32px (space md), the same as the gap between the nav’s items, so the mark and the grid start on the same line. Pages scroll smoothly with Lenis, at the site’s version and settings, except for anyone who asks for reduced motion.
+Why: Brad’s direction on 2026-12-12. Most visits are requests, and a long rule page reads better at a set measure.
+Affects: `_layouts/gg-playbook.html`, `_data/playbook_nav.yml`, `playbook/playbook.scss`, `tools/build-playbook.mjs`, `index.html`, `specs/`, `assets/index.md`, `_includes/gg/wordmark.html` and its contract and styles, `brand/visual/logo.md`.
+
+### D-074 Small type has a 20px line
+2026-12-12, Brad Nagle. Amends D-026 and D-027 for the small role. Keeper approval pending.
+Small type is 15/20 in both sets, down from 15/24. 20px stays on the 4px grid (TYPE-003). Body, captions and the other roles are unchanged.
+Why: Brad’s direction on 2026-12-12. At 24px, short notes in small type, such as the one beside the request menu, read as loose.
+Affects: `tokens/type.json`, `tokens/build/`, `_sass/gg/`, `brand/visual/typography.md`, the playbook Brand page, the GG Tokens plugin and Figma variables, the site with the next release.
+
+### D-075 A quarter flyer sheet takes up to four spots, its cards vary, and the glove tilts
+2026-12-21, Brad Nagle. Amends D-066, D-067 and D-070, for the quarter flyer except where it says both. Keeper approval pending.
+The requester may choose up to four spots for a quarter flyer; the full flyer keeps one. Every chosen spot is on the sheet, and one that repeats changes sides. The template varies the cards: each spot and each logo prints from 10% smaller to 10% larger than its base size, and the logo’s place beside the spot differs on every card where the spot leaves enough open places. The logo may now go in any open place that holds it with room around it, not only the largest. The logo’s base size on a card is 54pt, close to what the template set before, and it comes down only where long text leaves little height. The spot’s base size is a little smaller than before, so that its largest card still leaves room for the logo. On both flyers the glove is rotated 15°, clockwise or counterclockwise.
+Why: Brad’s direction on 2026-12-21. The four cards of a sheet read as four flyers, not one flyer repeated.
+Affects: `brand/formats/flyer.md` (FLY-008, FLY-009, FLY-014, FLY-015), `request/`, `request-app/`, `tools/flyer/`, `tools/request-dev.mjs`.
+
+### D-076 Social images: larger type, story words clear of the app’s controls, no buttons
+2026-12-21, Brad Nagle. Amends D-034 for social posts and D-036 for the social templates. Keeper approval pending.
+In a social image the event’s name takes the display size (119px) and its details heading 2’s (42px), at regular weight with the date in bold. On an event cover, which a phone shows smaller, the details take the lead’s size (59px). A name over 32 characters steps down to heading 1’s size, and a cover’s details to 42px when they are over 130 characters or the name is over 24. In a story, the logo and words sit at the top and the art runs below them, so the words stay out of the top 14%, the bottom 35% and 6% of each side; Meta asks for that in story ads, and these templates use it for every story. The cover’s art is 800px wide, down from 1040px, to make room for the words. No social image has a button: nothing in an image can be tapped, so the caption carries the call to action.
+Why: details were 21px, about 8px on a phone, and a story’s words sat where the app may cover them. Sizes stay on the type scale (TYPE-002).
+Affects: `_sass/gg/_formats.scss`, `_includes/gg/event-details.html` and its contract, `_data/request-formats.yml`, the playbook’s format pages, `tools/preflight.mjs`, `checks/preflight.md`, `formats/social.md` when it is written. The Figma templates are not changed (D-036); a person updates them to match.
+
+### D-077 Social media images are one request, with a title, details and one picture
+2026-12-21, Brad Nagle. Amends D-058, D-070 and D-076 for social images. Keeper approval pending.
+The request menu has one entry, social media images, in place of the feed post, story and event cover. It makes a post and a story, and a Facebook event banner when the requester ticks it, because not every post is about an event. The requester gives a title of up to 60 characters, and optional details of up to 160: for an event, the date and time, then the place. The post and the banner show only the title; the story shows the title and the details. The picture is an approved photo or illustration, renders included (D-024), whole or cut to the shape of a spot. With no image it is a spot, or else the logo. (The shapes changed in D-080.) No logo is added beside another picture. The older three formats stay for requests already made, off the menu. The layout, the type sizes and the plain neutral surface are provisional: Brad is supplying examples for layout, text, images and color.
+Why: Brad’s direction on 2026-12-21. The post’s caption and Facebook’s event page carry the details; a story has no caption, so it carries them itself.
+Affects: `_data/request-formats.yml`, `_data/components/social-image.yml`, `_includes/gg/social-image.html`, `_sass/gg/_formats.scss`, `tools/draft-request.mjs`, `tools/build-playbook.mjs`, `request/`, `request-app/app.mjs`, the playbook’s format pages, `brand/formats/social.md` when it is written.
+
+### D-078 A post and a story carry a small one-line logo
+2026-12-21, Brad Nagle. Amends D-077 and LOGO-002. Keeper approval pending.
+A social post and a story show the one-line mark, `hor-1`, above the title, 416px wide, whenever the picture is an image or a spot. When the logo is the picture, it is not repeated. The event banner has no logo. The place is provisional, with the rest of the layout, until Brad’s examples are in.
+Why: an image that is saved and posted again, or shared as a screenshot, loses the account’s name and picture, so the image has to say whose it is. An event is mostly shared as the event itself, with its own details. The one-line mark reads at about 150px wide on a phone; the primary mark, a circle, does not at a similar height.
+Affects: `brand/visual/logo.md` (LOGO-002), `_data/request-formats.yml`, `_data/components/social-image.yml`, `_data/components/wordmark.yml`, `_includes/gg/social-image.html`, `_sass/gg/_formats.scss`, `tools/draft-request.mjs`.
+
+### D-079 The requester chooses a post, a story or both
+2026-12-21, Brad Nagle. Amends D-077. Keeper approval pending.
+The social media images request opens with what to make: a post, a story and a Facebook event banner, each a checkbox with a line on what it is for. The post and the story start ticked, the banner does not, and at least one is needed. The details are asked for only with a story, the one image that shows them.
+Why: a post and a story do different jobs. A post reaches further and stays on the profile, so it announces; a story reaches mostly followers and is gone after a day, so it reminds. Not every piece of content needs both.
+Affects: `_data/request-formats.yml`, `request/`, `request-app/app.mjs`, `tools/draft-request.mjs`, `playbook/playbook.scss`.
+
+### D-080 A spot’s own ink cuts the image, and the requester places the image in it
+2026-12-21, Brad Nagle. Amends D-077. Keeper approval pending.
+An image cut to a spot shows through the spot’s ink, and every gap in the drawing stays open: the bird’s eyes, the leaf’s veins, the aster’s center. This replaces the filled silhouettes of D-077, and their files are gone. Once an image and a shape are chosen, the form shows the image inside the shape. The requester drags it to move it, and drags a corner, pinches or uses a slider to resize it, from just filling the shape to four times that. Buttons and keys do the same. The image can’t be moved or shrunk so far that part of the shape is empty. One place serves the post, the story and the banner. An alert shows when the image would be shown larger than its real size on any of the images being made (D-054), with the largest size that stays sharp. It warns and does not block; preflight checks the finished files.
+Why: Brad’s direction on 2026-12-21. The gaps are what make a drawing read as a bird and not a blob, and the middle of an image is not always its subject.
+Affects: `request/crop.js`, `request/cropper.js`, `request/app.js`, `request/lib.js`, `request-app/app.mjs`, `_data/request-formats.yml`, `_data/components/social-image.yml`, `_includes/gg/social-image.html`, `_sass/gg/_formats.scss`, `playbook/playbook.scss`, `tools/draft-request.mjs`, `tools/preflight.mjs`.
+
+### D-081 Three colors change: green 100, green 500 and gold 500
+2026-12-22, Brad Nagle. Refines D-062. Keeper approval pending.
+Green 500 goes from `#2d6431` to `#1f612e`. Gold 500 goes from `#70572f` to `#614b1b`. Green 100 goes from `#d8f0db` to `#d8eddd`. Nothing else in the ramp moves, and the roles and themes keep pointing at the same levels, so links, buttons, the green and gold accents, the pale green sections and the green and gold themes change with them. The seed files and the two reference pages keep the old values, as a record of where the ramp came from.
+Why: Brad’s direction on 2026-12-22.
+Affects: `tokens/color.json`, `tokens/build/`, the theme’s token Sass, the GG Tokens plugin and the Figma variables, the playbook brand page, the site with the next release.
+
+### D-082 The social post has its layout: one ink, four shapes, eleven color pairs
+2026-12-22, Brad Nagle. Amends D-077, D-078 and D-080. Keeper approval pending.
+A post is 1080×1350px, with its text at the top or the bottom. The text block is 960px wide: the one-line logo, 30px of space, a 4px rule, then the title in Alegreya Sans Bold at 104px on 98px lines, its first baseline 97px below the rule. At the top, the logo starts 45px down. At the bottom, the last baseline is 60px from the edge. A title takes up to three lines, and the picture area is 990px, 890px or 790px tall for one, two or three of them. The picture is one of three things: a photo or render cut to a shape (step, wave, stack or pebble, each drawn at the three heights); a spot, filling 95% of the area’s width or height, whichever comes first; or the primary mark at 95% of the width, and then the one-line logo is left out and the rule moves to 45px. Logo, rule, title and spot share one ink on one ground, from eleven color pairs, each at least 4.5:1. The form shows three designs, drawn as they will come out, with three more at a time on request, and suggests a spot from the title. A story and an event banner keep their layout for now, and take the post’s color pair and shape. An image is no longer cut to a spot’s drawing, or shown whole.
+Why: Brad’s specification on 2026-12-22, with the shapes and the color sheet. The heights run from tall to short as the title grows, because that is the only way they fit the frame. Red uses red 400 with red 100: red 300 on red 100 is 2.8:1, too low to read.
+Affects: `tokens/pairs.json`, `tokens/build/`, `assets/shapes/`, `_includes/gg/social-image.html`, `_sass/gg/`, `_data/components/social-image.yml`, `_data/request-formats.yml`, `request/`, `request-app/app.mjs`, `tools/draft-request.mjs`, `tools/preflight.mjs`, `tools/build-tokens.mjs`, `tools/check-tokens.mjs`, `checks/preflight.md`, `brand/visual/logo.md` (LOGO-002, LOGO-003), `brand/visual/imagery.md` (IMG-004), `brand/visual/spots-and-icons.md` (SPOT-002).

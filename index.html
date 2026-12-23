@@ -1,0 +1,22 @@
+---
+title: Request
+layout: null
+permalink: /
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grow Good brand playbook</title>
+  <meta http-equiv="refresh" content="0; url={{ '/request/' | relative_url }}">
+  <link rel="canonical" href="{{ '/request/' | relative_url }}">
+</head>
+<body>
+  <main>
+    <h1>Grow Good brand playbook</h1>
+    <p>The playbook opens on the <a href="{{ '/request/' | relative_url }}">request form</a>.</p>
+  </main>
+  <script>location.replace({{ '/request/' | relative_url | jsonify }});</script>
+</body>
+</html>

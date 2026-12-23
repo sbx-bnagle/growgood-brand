@@ -50,11 +50,154 @@
 .gg-social { display: flex; flex-direction: column; gap: var(--gg-space-md); padding: var(--gg-space-lg); }
 .gg-social > .gg-art { flex: 1 1 auto; }
 .gg-social--feed { width: 1080px; height: 1350px; }
-.gg-social--story { width: 1080px; height: 1920px; padding: var(--gg-space-xl) var(--gg-space-lg); }
+// The logo and words sit at the top, clear of what the app draws over a story: Meta asks for 14%
+// of the top (269px), 35% of the bottom and 6% of each side. The art runs below them (D-076).
+.gg-social--story {
+  width: 1080px;
+  height: 1920px;
+  padding-top: calc(2 * var(--gg-space-xl));
+  > .gg-art, > .gg-image { order: 1; }
+}
 .gg-social--cover { width: 1920px; height: 1005px; flex-direction: row; align-items: stretch; }
-.gg-social--cover > .gg-art { flex: 0 0 1040px; }
-.gg-social--cover > .gg-image { flex: 0 0 1040px; width: 1040px; height: 100%; }
-.gg-social--cover > .gg-social__side { display: flex; flex-direction: column; gap: var(--gg-space-md); justify-content: center; }
+.gg-social--cover > .gg-art { flex: 0 0 800px; }
+.gg-social--cover > .gg-image { flex: 0 0 800px; width: 800px; height: 100%; }
+.gg-social--cover > .gg-social__side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gg-space-md); justify-content: center; }
+
+// Type in a social image is read on a phone, at about a third of its size there (a cover at a
+// fifth). So the event’s name takes the display size and its details heading 2’s, at the weights
+// the component gives them; on a cover, the lead’s. Long words step down one size (D-076).
+.gg-social .gg-event {
+  gap: var(--gg-space-sm);
+  padding-bottom: var(--gg-space-xxs); // the last line’s letters reach 1px below its line
+  .gg-type-h2 { font-size: var(--gg-type-display-size); line-height: var(--gg-type-display-line); font-weight: var(--gg-type-display-weight); }
+  .gg-type-body { font-size: var(--gg-type-h2-size); line-height: var(--gg-type-h2-line); }
+}
+.gg-social .gg-event--long-name .gg-type-h2 { font-size: var(--gg-type-h1-size); line-height: var(--gg-type-h1-line); }
+.gg-social--cover .gg-event:not(.gg-event--long-details) .gg-type-body { font-size: var(--gg-type-lead-size); line-height: var(--gg-type-lead-line); }
+
+// A social image (D-077, D-082): one ground and one ink, the words, and one picture. Its sizes are
+// multiples of --u, one px of the finished image, so it draws the same in a frame, in the
+// playbook and in the request form’s previews. The story’s and the banner’s layouts are
+// provisional until Brad’s specs for them are in.
+.gg-social:has(> .gg-social-image) { padding: 0; gap: 0; }
+.gg-social-image {
+  --w: 1080;
+  --tall: 1350;
+  --gg-theme-logo: var(--gg-pair-ink);
+  container-type: inline-size;
+  flex: none;
+  width: 100%;
+  aspect-ratio: var(--w) / var(--tall);
+  background: var(--gg-pair-ground);
+  color: var(--gg-pair-ink);
+}
+.gg-social-image--story { --tall: 1920; }
+.gg-social-image--banner { --w: 1920; --tall: 1005; }
+.gg-social-image__frame {
+  --u: calc(100cqw / var(--w));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--tall) * var(--u));
+  text-align: left;
+}
+.gg-social-image__words { flex: none; }
+.gg-social-image__logo, .gg-social-image__mark {
+  .gg-wordmark { display: block; width: 100%; }
+  .gg-wordmark__mark { width: 100%; height: auto; mask-size: 100% 100%; }
+}
+.gg-social-image__title { margin: 0; color: inherit; overflow-wrap: break-word; }
+.gg-social-image__details { margin: 0; color: inherit; }
+// The picture’s room is what the words leave. Inside it, the image area is always 960 wide to
+// 990, 890 or 790 tall, and as large as the room allows.
+.gg-social-image__picture {
+  container-type: size;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+.gg-social-image__area {
+  --tall: 990;
+  --gg-mask: var(--gg-shape-990);
+  --gg-shape: calc(960 / var(--tall));
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: min(100cqw, 100cqh * 960 / var(--tall));
+  aspect-ratio: var(--gg-shape);
+}
+// A spot fills 95% of the area’s height or width, whichever it meets first.
+.gg-social-image__spot { width: 95%; height: 95%; background: currentColor; mask: var(--gg-mask) center / contain no-repeat; }
+// An image cut to a shape. --gg-x and --gg-y are the point of the image at the shape’s middle, and
+// --gg-zoom its size, where 1 just fills the shape (D-080). It is held so that no part of the
+// shape is empty, whichever height it has. The request form’s placing tool uses this too.
+.gg-social-image__cut {
+  --cut-w: calc(var(--gg-zoom) * max(1, var(--gg-photo) / var(--gg-shape)) * 100%);
+  --cut-h: calc(var(--gg-zoom) * max(1, var(--gg-shape) / var(--gg-photo)) * 100%);
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--gg-shape);
+  overflow: hidden;
+  mask: var(--gg-mask) center / 100% 100% no-repeat;
+  img {
+    position: absolute;
+    left: clamp(100% - var(--cut-w), 50% - var(--gg-x) * var(--cut-w), 0%);
+    top: clamp(100% - var(--cut-h), 50% - var(--gg-y) * var(--cut-h), 0%);
+    width: var(--cut-w);
+    max-width: none;
+    height: var(--cut-h);
+  }
+}
+
+// The post (D-082). The one-line logo is 960px wide, 45px from the top; a 4px rule sits 30px below
+// it; the title is Bold at 104px on 98px lines, its first baseline 97px below the rule. At the
+// bottom, the title’s last baseline is 60px from the edge. The picture keeps 45px from the edge
+// across from the words. With this type, a 98px line sets its baseline 80px below its top, and
+// its letters reach 13.4px past the line: hence the 17px, and the 13.4px that ends the words.
+.gg-social-image--post {
+  .gg-social-image__frame { padding: calc(45 * var(--u)) calc(60 * var(--u)); }
+  .gg-social-image__logo { margin-bottom: calc(30 * var(--u)); }
+  .gg-social-image__rule { height: calc(4 * var(--u)); background: currentColor; }
+  .gg-social-image__title { padding: calc(17 * var(--u)) 0 calc(13.4 * var(--u)); font-size: calc(104 * var(--u)); line-height: calc(98 * var(--u)); font-weight: var(--gg-font-weight-bold); }
+  .gg-social-image__picture { align-items: flex-end; }
+  .gg-social-image__mark { width: 95%; align-self: center; }
+}
+.gg-social-image--post.gg-social-image--bottom {
+  .gg-social-image__frame { flex-direction: column-reverse; padding-bottom: calc(28.6 * var(--u)); }
+  .gg-social-image__picture { align-items: flex-start; }
+}
+// The area’s height follows the title’s lines: 990 with one, 890 with two, 790 with three. The
+// words push the room to about 1030, 930 or 830 tall for its 960, which is what these ask.
+@container (min-aspect-ratio: 975 / 1000) { .gg-social-image--post .gg-social-image__area { --tall: 890; --gg-mask: var(--gg-shape-890); } }
+@container (min-aspect-ratio: 1085 / 1000) { .gg-social-image--post .gg-social-image__area { --tall: 790; --gg-mask: var(--gg-shape-790); } }
+
+// A story and an event banner: display type, which steps down to heading 1’s size when the title is
+// long; details at the lead’s size, then heading 2’s. In a story the logo and words sit at the
+// top, clear of what the app draws over it (D-076), and the small logo is about 150px wide on a
+// phone (D-078).
+.gg-social-image--story, .gg-social-image--banner {
+  .gg-social-image__frame { gap: calc(32 * var(--u)); padding: calc(80 * var(--u)); }
+  .gg-social-image__words { display: flex; flex-direction: column; gap: calc(20 * var(--u)); padding-top: calc(20 * var(--u)); } // the title’s letters reach above its line
+  .gg-social-image__logo { width: calc(416 * var(--u)); }
+  .gg-social-image__title { font-size: calc(119 * var(--u)); line-height: calc(112 * var(--u)); font-weight: var(--gg-type-display-weight); }
+  .gg-social-image__details { padding-bottom: calc(4 * var(--u)); font-size: calc(59 * var(--u)); line-height: calc(68 * var(--u)); }
+  &.gg-social-image--long-title .gg-social-image__title { font-size: calc(59 * var(--u)); line-height: calc(68 * var(--u)); }
+  &.gg-social-image--long-details .gg-social-image__details { font-size: calc(42 * var(--u)); line-height: calc(48 * var(--u)); }
+}
+.gg-social-image--story {
+  .gg-social-image__frame { padding-top: calc(272 * var(--u)); }
+  .gg-social-image__mark { align-self: flex-start; width: 40%; }
+}
+.gg-social-image--banner {
+  .gg-social-image__frame { flex-direction: row-reverse; align-items: stretch; }
+  .gg-social-image__words { flex: 1 1 0; min-width: 0; justify-content: center; }
+  .gg-social-image__area { --tall: 890; --gg-mask: var(--gg-shape-890); }
+  .gg-social-image__mark { width: 60%; }
+}
+@media (forced-colors: active) { .gg-social-image, .gg-social-image * { forced-color-adjust: none; } }
 
 @media print {
   @page { margin: 0; }

@@ -33,7 +33,7 @@ export const FORMATS = {
   'social-cover': { w: 1920, h: 1005, decision: 'D-008', name: 'event cover' },
 };
 export const MIN_PPI = 150;
-const LEVEL = { size: 'error', margin: 'error', pages: 'error', fonts: 'error', images: 'warn' };
+const LEVEL = { title: 'error', size: 'error', margin: 'error', pages: 'error', fonts: 'error', images: 'warn', safe: 'warn' };
 
 // Built pages that hold a format frame.
 export function formatPagesIn(root) {
@@ -51,7 +51,7 @@ const MEASURE = () => {
   if (kind === 'social') {
     frame = root.querySelector('.gg-social') || root;
     format = `social-${([...frame.classList].find((c) => c.startsWith('gg-social--')) || 'gg-social--feed').slice('gg-social--'.length)}`;
-    boxes = [frame];
+    boxes = [root.querySelector('.gg-social-image__frame') || frame]; // a social image keeps its own padding (D-082)
   }
   if (kind === 'sheet') boxes = [...root.querySelectorAll('.gg-sheet__card')];
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${[...el.classList].slice(0, 2).map((c) => `.${c}`).join('')}`;
@@ -68,6 +68,16 @@ const MEASURE = () => {
     const cs = getComputedStyle(el);
     const bg = cs.backgroundColor;
     return ['IMG', 'svg', 'CANVAS', 'VIDEO'].includes(el.tagName) || (bg && !/rgba\(.*, 0\)$|transparent/.test(bg)) || cs.backgroundImage !== 'none' || parseFloat(cs.borderTopWidth) > 0;
+  };
+  // The part of an element that shows: one cut to a shape runs past it, out of sight (D-080).
+  const visible = (el, box) => {
+    let { left, top, right, bottom } = el.getBoundingClientRect();
+    for (let e = el.parentElement; e && e !== box; e = e.parentElement) {
+      if (getComputedStyle(e).overflow !== 'hidden') continue;
+      const c = e.getBoundingClientRect();
+      left = Math.max(left, c.left); top = Math.max(top, c.top); right = Math.min(right, c.right); bottom = Math.min(bottom, c.bottom);
+    }
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
   };
   const outside = [];
   for (const box of boxes) {
@@ -93,16 +103,40 @@ const MEASURE = () => {
         range.selectNodeContents(n);
         for (const rect of range.getClientRects()) note(n.parentElement, rect, 'text');
       } else if (n !== box && shown(n) && painted(n)) {
-        note(n, n.getBoundingClientRect(), n.tagName === 'IMG' || n.tagName === 'svg' ? 'image' : 'box');
+        note(n, visible(n, box), n.tagName === 'IMG' || n.tagName === 'svg' ? 'image' : 'box');
       }
     }
   }
   const fr = frame.getBoundingClientRect();
+  // Words and the logo in a story that the app may draw over (D-076). The art may run under it.
+  const covered = [];
+  if (format === 'social-story') {
+    const lines = [...frame.querySelectorAll('.gg-wordmark img, .gg-wordmark__mark')].map((el) => [el, el.getBoundingClientRect()]);
+    const words = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT);
+    for (let n = words.nextNode(); n; n = words.nextNode()) {
+      if (!n.textContent.trim() || n.parentElement.closest('.gg-art') || !shown(n.parentElement)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const rect of range.getClientRects()) lines.push([n.parentElement, rect]);
+    }
+    for (const [el, r] of lines) {
+      const over = [['top', fr.top + fr.height * 0.14 - r.top], ['bottom', r.bottom - (fr.bottom - fr.height * 0.35)], ['left', fr.left + fr.width * 0.06 - r.left], ['right', r.right - (fr.right - fr.width * 0.06)]].filter(([, v]) => v > 0.5);
+      if (over.length && !covered.some((c) => c.target === name(el))) covered.push({ target: name(el), side: over.map(([s, v]) => `${Math.round(v)}px ${s}`).join(', ') });
+    }
+  }
+  // How many lines a post’s title takes: its image area is drawn for up to three (D-082).
+  let lines = 0;
+  const title = root.querySelector('.gg-social-image--post .gg-social-image__title');
+  if (title) {
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  }
   const images = [...root.querySelectorAll('img')].filter(shown).map((img) => {
     const r = img.getBoundingClientRect();
     return { src: img.currentSrc || img.src, natural: [img.naturalWidth, img.naturalHeight], placed: [r.width, r.height], fit: getComputedStyle(img).objectFit, target: name(img) };
   });
-  return { kind, format, size: [Math.round(fr.width * 100) / 100, Math.round(fr.height * 100) / 100], outside, images };
+  return { kind, format, size: [Math.round(fr.width * 100) / 100, Math.round(fr.height * 100) / 100], outside, covered, lines, images };
 };
 
 // The fonts in a PDF, as [base font name, embedded].
@@ -141,6 +175,8 @@ export async function judge(path, m, pdf = null) {
   if (!spec) { add('size', 'D-054', `unknown format ‘${m.format}’`); return out; }
   if (Math.abs(m.size[0] - spec.w) > 0.5 || Math.abs(m.size[1] - spec.h) > 0.5) add('size', spec.decision, `the ${spec.name} is ${m.size[0]}×${m.size[1]}px; it should be ${spec.w}×${spec.h}px`);
   for (const o of m.outside) add('margin', m.format === 'flyer' ? 'D-006' : 'D-054', `${o.what} outside the template’s padding by ${o.side}${o.clipped ? ', and cut off at the edge' : ''}`, o.target);
+  for (const c of m.covered || []) add('safe', 'D-076', `in the part of a story the app may cover, by ${c.side}`, c.target);
+  if (m.lines > 3) add('title', 'D-082', `the title takes ${m.lines} lines on a post; the most is three, so shorten it`);
   for (const img of m.images) {
     if (/\.svg(\?|$)|^data:image\/svg/i.test(img.src) || !img.natural[0]) continue;
     const sx = img.placed[0] / img.natural[0];

@@ -1,6 +1,6 @@
 # Request app
 
-The request pages in the playbook (`/request/`) and their API (D-057). A requester picks a format, fills in the event’s details, confirms the brief as it is read back (G1), and sends it. A GitHub workflow drafts it, renders it, checks it and posts it back. Leah approves it (G2), and the requester downloads it (G3).
+The request pages in the playbook (`/request/`) and their API (D-057). A requester picks a format, fills in the event’s details, confirms the brief as it is read back (G1), and sends it. A GitHub workflow drafts it, renders it, checks it and posts it back. Leah approves it (G2), and the requester downloads it (G3). A flyer is different (D-070): the form asks one step at a time, can draft and check the text with Claude, offers spots, and the drafter makes three options; the requester approves one and downloads it. A note asking for three more goes in the direction log at `/request/directions.html`, for admins.
 
 ## Parts
 
@@ -8,7 +8,9 @@ The request pages in the playbook (`/request/`) and their API (D-057). A request
 |---|---|
 | Pages: new request, queue, one request | `request/` |
 | Formats a requester can ask for | `_data/request-formats.yml` |
-| Shared rules (fields, validation, the brief) | `request/lib.js` |
+| Shared rules (fields, validation, the brief) | `request/lib.js`; a flyer’s fields, limits, checks and spots in `request/flyer.js` |
+| Flyer options | `tools/flyer/draft.mjs`; the rules the form’s drafting help reads, `request-app/flyer-guide.mjs`, made by `tools/build-request-guide.mjs` |
+| Trying it locally | `node tools/request-dev.mjs --stub` after a Jekyll build |
 | API: sign-in, storage, approval, files | `request-app/app.mjs`, `request-app/access.mjs`, routes in `functions/api/` |
 | Drafter | `tools/draft-request.mjs`, run by `.github/workflows/draft-request.yml` |
 | Tests | `tests/request-app.test.mjs` |
@@ -25,6 +27,8 @@ Brad does these once. No secret goes in this repo or in chat; each is typed into
    - `APPROVERS`: Leah’s Google email. More than one, comma-separated.
    - `DRAFTER_SECRET`, as a secret: a long random string, such as the output of `openssl rand -hex 32`.
    - `GITHUB_DISPATCH_TOKEN`, as a secret: a fine-grained GitHub token for `sbx-bnagle/growgood-brand` only, with Actions read and write.
+   - `ANTHROPIC_API_KEY`, as a secret: for the flyer form’s drafting help and field checks (D-070). Without it the form works, with the rules’ own checks only.
+   - `ADMINS`, optional: emails, comma-separated, who read the direction log besides the approvers.
 4. **GitHub, in this repo**, under Settings, then Secrets and variables, then Actions:
    - Secret `REQUEST_DRAFTER_SECRET`: the same value as `DRAFTER_SECRET`.
    - Secret `ANTHROPIC_API_KEY`: the key the drafter and the brand judge use. Add it to the site repo too, for the judge on site pull requests.
@@ -35,6 +39,8 @@ Brad does these once. No secret goes in this repo or in chat; each is typed into
 Until each step is done the app says what is missing: ‘Sign-in is not set up yet’, ‘Request storage is not set up yet’, or a history line saying drafting did not start.
 
 ## Notes
+
+- After a change to `brand/formats/flyer.md` or the verbal rules, run `node tools/build-request-guide.mjs`; a test fails until the copy is current.
 
 - The drafter logs only the request id and its outcome, and saves nothing to the workflow run, because this repo is public.
 - Preview deployments of the playbook get the pages but not the sign-in, so their API refuses every call.

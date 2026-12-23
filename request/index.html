@@ -1,23 +1,22 @@
 ---
 title: Request
 ---
-<h1>Ask for a flyer, postcard or post</h1>
-
-<p>Fill in the event’s details as you know them. The draft uses only what you write here and the facts in the claims register (CLAIM-001). You check the brief before it is sent (review gate G1), Leah reviews the draft (G2), then you download it (G3). <a href="{{ '/request/queue.html' | relative_url }}">See every request</a>.</p>
+<h1 id="rq-need-title">What do you need?</h1>
 
 <p class="rq-status" id="rq-status" role="status" aria-live="polite"></p>
 
 <form id="rq-form" class="rq-form" novalidate>
-  <fieldset>
-    <legend>What do you need?</legend>
-    <div id="rq-formats" class="rq-choices"></div>
-  </fieldset>
-  <div id="rq-fields"></div>
-  <p class="rq-field">
-    <label for="rq-notes">Anything else the draft should know</label>
-    <textarea id="rq-notes" name="notes" rows="4" maxlength="2000"></textarea>
-  </p>
-  <p><button type="submit" class="rq-button">Check the brief</button></p>
+  <div class="rq-step rq-need">
+    <div class="rq-select-row">
+      <select id="rq-format" name="format" class="rq-select-large" aria-labelledby="rq-need-title" aria-describedby="rq-format-about"></select>
+      <span class="rq-select-arrow" aria-hidden="true"></span>
+    </div>
+    <p class="rq-hint" id="rq-format-about"></p>
+    <p class="rq-need__other gg-type-small">Don’t see what you’re looking for?<br>Make a request to:<br><a href="mailto:contact@bradnagle.com">contact@bradnagle.com</a></p>
+  </div>
+  <div id="rq-step-fields" class="rq-step" hidden></div>
+  <div id="rq-step-spot" class="rq-step" hidden></div>
+  <div id="rq-step-send" class="rq-step" hidden></div>
 </form>
 
 <section id="rq-readback" class="rq-readback" hidden aria-labelledby="rq-readback-title">
